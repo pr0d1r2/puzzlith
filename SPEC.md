@@ -22,6 +22,7 @@ measure|measure trait & process wire, allowlist, exactness, ladder, cross checks
 synth|synthetic givens w/ planted answers, SplitMix64|solving in general, beyond its bounded search|-
 map|mapping checks: drops & adds, elements, direction, extensions, composition, hints|running sessions, the report|-
 lens|split briefs, gather fills, verdicts on original, report & exit code|mapping rules, measure internals|-
+cli|the puzzle binary: args, files, printing|any check or verdict|-
 
 ## §N NAV
 

@@ -17,6 +17,7 @@ sib|oracle|bounded solver: equivalence & fills over small domains
 sib|measure|measure trait & process wire, allowlist, exactness, ladder, cross checks, witnesses, worker priority
 sib|synth|synthetic givens w/ planted answers, SplitMix64
 sib|map|mapping checks: drops & adds, elements, direction, extensions, composition, hints
+sib|cli|the puzzle binary: args, files, printing
 
 ## §C CONSTRAINTS
 
