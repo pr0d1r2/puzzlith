@@ -3,13 +3,9 @@
 /// The spec node this module implements: its directory name.
 pub const NODE: &str = "exact";
 
-/// An exact rational: normalised so the gcd of numerator and denominator
-/// is 1 and the denominator is positive (V1). Its representation lands with
-/// wave 1; siblings name the type now.
-#[derive(Debug, Clone)]
-pub struct Rational {
-    _seam: (),
-}
+pub mod rational;
+
+pub use rational::Rational;
 
 /// An interval of reals, outward rounded so it encloses the true result
 /// (V2).
@@ -38,4 +34,6 @@ pub enum Side {
 pub enum ExactError {
     /// A division by zero.
     DivideByZero,
+    /// Text that is not a number: an integer `n` or a ratio `n/d`.
+    Malformed,
 }

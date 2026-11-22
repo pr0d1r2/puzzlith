@@ -15,3 +15,8 @@ path = "cli/main.rs"
 
 [workspace]
 members = ["suggest"]
+
+[dependencies]
+num-bigint = "0.4"
+num-integer = "0.1.47"
+num-traits = "0.2.19"

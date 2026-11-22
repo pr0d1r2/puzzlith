@@ -1,0 +1,57 @@
+//! Mirror test for `exact/rational.rs` (exact V1, V5).
+
+use num_bigint::BigInt;
+use puzzle_notation::exact::{ExactError, Rational};
+
+fn q(s: &str) -> Rational {
+    Rational::parse(s).unwrap_or_else(|e| panic!("{s}: {e:?}"))
+}
+
+#[test]
+fn normalises_so_equal_values_print_equal() {
+    assert_eq!(q("2/4"), q("1/2"));
+    assert_eq!(q("2/-4").to_string(), "-1/2");
+    assert_eq!(q("-6/3").to_string(), "-2");
+    assert_eq!(q("0/5").to_string(), "0");
+}
+
+#[test]
+fn new_refuses_a_zero_denominator() {
+    assert_eq!(
+        Rational::new(BigInt::from(1), BigInt::from(0)),
+        Err(ExactError::DivideByZero)
+    );
+}
+
+#[test]
+fn parse_refuses_what_is_not_a_number() {
+    for bad in ["", "1/", "/2", "1.5", "a", "1/2/3", "--1", "1/0"] {
+        assert!(Rational::parse(bad).is_err(), "{bad:?} parsed");
+    }
+    assert_eq!(Rational::parse("1/0"), Err(ExactError::DivideByZero));
+}
+
+#[test]
+fn arithmetic_is_exact() {
+    assert_eq!(q("1/3").add(&q("1/6")), q("1/2"));
+    assert_eq!(q("1/3").sub(&q("1/2")), q("-1/6"));
+    assert_eq!(q("2/3").mul(&q("9/4")), q("3/2"));
+    assert_eq!(q("1/2").checked_div(&q("1/4")), Ok(q("2")));
+    assert_eq!(q("1").checked_div(&q("0")), Err(ExactError::DivideByZero));
+}
+
+#[test]
+fn integers_and_order() {
+    assert_eq!(Rational::from_integer(-7), q("-7"));
+    assert!(q("1/3") < q("1/2"));
+    assert!(q("-1/2") < q("-1/3"));
+    let mut v = vec![q("3/2"), q("-1"), q("1/2")];
+    v.sort();
+    assert_eq!(v, vec![q("-1"), q("1/2"), q("3/2")]);
+}
+
+#[test]
+fn no_overflow_past_i64() {
+    let big = Rational::from_integer(i64::MAX).mul(&Rational::from_integer(i64::MAX));
+    assert_eq!(big.to_string(), "85070591730234615847396907784232501249");
+}

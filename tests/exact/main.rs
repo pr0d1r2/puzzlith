@@ -1,6 +1,8 @@
 //! Mirror test for `exact/mod.rs`: its public API, reached from outside
 //! the crate as every sibling and user reaches it (root V12).
 
+mod rational;
+
 use puzzle_notation::exact;
 
 #[test]
