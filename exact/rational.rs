@@ -5,7 +5,7 @@
 use super::ExactError;
 use num_bigint::{BigInt, Sign};
 use num_integer::Integer;
-use num_traits::{One, Zero};
+use num_traits::{One, ToPrimitive, Zero};
 
 /// An exact rational, always normalised.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -74,6 +74,25 @@ impl Rational {
         } else {
             Self::new(num, BigInt::one() << shift)
         }
+    }
+
+    /// A float near the value, within a few ulps; `Interval::from_rational`
+    /// widens it until exact comparison shows enclosure. Each part keeps
+    /// its top 1000 bits, and the dropped powers of two are put back as one
+    /// scale, applied in two steps so no intermediate overflows.
+    pub(super) fn approx_f64(&self) -> f64 {
+        let top = |x: &BigInt| x.bits().saturating_sub(1000);
+        let (sn, sd) = (top(&self.num), top(&self.den));
+        let part = |x: &BigInt, s: u64| {
+            (x >> usize::try_from(s).unwrap_or(usize::MAX))
+                .to_f64()
+                .unwrap_or(f64::NAN)
+        };
+        let ratio = part(&self.num, sn) / part(&self.den, sd);
+        let scale = i64::try_from(sn).unwrap_or(i64::MAX) - i64::try_from(sd).unwrap_or(i64::MAX);
+        let half = i32::try_from(scale / 2).unwrap_or(if scale < 0 { i32::MIN } else { i32::MAX });
+        let rest = i32::try_from(scale - i64::from(half)).unwrap_or(half);
+        ratio * 2_f64.powi(half) * 2_f64.powi(rest)
     }
 
     /// `self + other`, exact.

@@ -76,7 +76,7 @@ fn rationals_are_enclosed_exactly() {
         "1e308",
     ] {
         let q = Rational::parse(text).unwrap_or_else(|e| panic!("{text}: {e:?}"));
-        let i = Interval::from_rational(&q);
+        let i = Interval::from_rational(&q).unwrap_or_else(|e| panic!("{text}: {e:?}"));
         assert!(encloses(&i, &q), "{text}: {i:?}");
         assert!(
             i.hi() - i.lo() <= (i.hi().abs() + f64::MIN_POSITIVE) * 1e-14,
@@ -84,5 +84,7 @@ fn rationals_are_enclosed_exactly() {
         );
     }
     let half = Rational::parse("1/2").unwrap_or_else(|e| panic!("{e:?}"));
-    assert_eq!(Interval::from_rational(&half), iv(0.5, 0.5));
+    assert_eq!(Interval::from_rational(&half), Ok(iv(0.5, 0.5)));
+    let huge = Rational::parse("1e309").unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(Interval::from_rational(&huge), Err(ExactError::NotFinite));
 }

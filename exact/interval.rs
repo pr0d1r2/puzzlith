@@ -21,10 +21,23 @@ impl Interval {
         }
     }
 
-    /// The smallest float interval found to enclose `q`.
-    pub fn from_rational(q: &Rational) -> Self {
-        let _ = q;
-        todo!()
+    /// The float interval found to enclose `q`: the nearest float, widened
+    /// one ulp at a time until exact comparison shows `lo <= q <= hi`. A
+    /// value past the finite floats has no interval.
+    pub fn from_rational(q: &Rational) -> Result<Self, ExactError> {
+        let start = q.approx_f64();
+        let exact = |x: f64| Rational::from_f64_exact(x);
+        let (mut lo, mut hi) = (start, start);
+        // `approx_f64` keeps 1000 bits of each part, so the start is a few
+        // ulps from `q` and each loop ends after a few steps; past the
+        // finite floats the start is infinite and `exact` refuses it.
+        while exact(lo)? > *q {
+            lo = lo.next_down();
+        }
+        while exact(hi)? < *q {
+            hi = hi.next_up();
+        }
+        Self::new(lo, hi)
     }
 
     /// Lower end.
