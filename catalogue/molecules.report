@@ -1,0 +1,16 @@
+puzzle-notation 1
+report similar-molecules
+  lens spheres
+    via molecules-to-spheres.map
+    checked similar-molecules
+    direction exact
+    keeps Mol, Feature, Has, near, other
+    drops likeness
+    adds none
+    answered near
+    rule other holds
+    target likeness(near) >= 1/2 pass exact single step 1
+    resolved
+  conflicts none
+  dominates none
+  exit 0

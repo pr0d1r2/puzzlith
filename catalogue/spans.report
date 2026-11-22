@@ -1,0 +1,17 @@
+puzzle-notation 1
+report interval-match
+  lens pairing
+    via spans-to-pairing.map
+    checked interval-match
+    direction exact
+    keeps Span, twin, other
+    drops start, end, overlap
+    adds none
+    answered twin
+    rule other holds
+    target overlap(twin) >= 1/3 fail exact single step 1
+    hint overlap
+    unresolved
+  conflicts none
+  dominates none
+  exit 3

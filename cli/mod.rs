@@ -4,7 +4,9 @@
 use crate::eval::{EvalError, Evaluator};
 use crate::lens::{self, LensInput, Original};
 use crate::map::{self, MapReport};
-use crate::measure::{self, Confirmation, Context, GroupMax, Priority, Registry};
+use crate::measure::{
+    self, Confirmation, Context, GroupMax, IntervalIou, Priority, Registry, Tanimoto,
+};
 use crate::oracle::Bound;
 use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, MapLine, Name, Puzzle, Refusal};
 use crate::syntax::{
@@ -349,8 +351,8 @@ fn split(lenses: &str, given: &str, out_dir: &str) -> Done {
     Ok((0, String::new()))
 }
 
-/// The built-in catalogue (until measure T2): `group-max-<f>` for every
-/// implementation the puzzles name that way.
+/// The built-in catalogue: `group-max-<f>`, `tanimoto-<R>` and
+/// `interval-iou`, for every implementation the puzzles name that way.
 fn registry(puzzles: &[Puzzle]) -> Registry {
     catalogue(Registry::default(), puzzles)
 }
@@ -373,14 +375,23 @@ fn catalogue(mut r: Registry, puzzles: &[Puzzle]) -> Registry {
             impls.extend(steps.iter().map(|s| s.name.clone()));
         }
         for i in impls {
-            if let Some(weight) = i.0.strip_prefix("group-max-") {
-                r.register(
-                    i.clone(),
-                    Box::new(GroupMax {
-                        weight: Name(weight.to_owned()),
-                    }),
-                );
-            }
+            let m: Box<dyn measure::Measure> = if let Some(w) = i.0.strip_prefix("group-max-") {
+                Box::new(GroupMax {
+                    weight: Name(w.to_owned()),
+                })
+            } else if let Some(rel) = i.0.strip_prefix("tanimoto-") {
+                Box::new(Tanimoto {
+                    rel: Name(rel.to_owned()),
+                })
+            } else if i.0 == "interval-iou" {
+                Box::new(IntervalIou {
+                    start: Name("start".to_owned()),
+                    end: Name("end".to_owned()),
+                })
+            } else {
+                continue;
+            };
+            r.register(i.clone(), m);
         }
     }
     r
