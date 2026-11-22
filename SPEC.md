@@ -129,12 +129,12 @@ T2|x|dev shell: nix flake pins toolchain, `mth`, `sherd`, `itok`, `cargo-deny`, 
 T3|x|guardrail: `rustfmt` check|-
 T4|x|guardrail: `clippy -D warnings`|-
 T5|x|guardrail: `cargo test`|-
-T6|.|guardrail: coverage floor via `sherd coverage`|-
-T7|.|guardrail: `cargo-deny` licence list|V13
-T8|.|guardrail: fuzz targets run fixed time in CI|V5,V14
-T9|.|guardrail: run-twice harness ∀ command, byte compare|V2
-T10|.|guardrail: `fmt` idempotence property test|V3
-T11|.|guardrail: commit-msg hook refuses unknown `Paradigm-Stage:` via sherdwright|-
+T6|x|guardrail: coverage floor via `sherd coverage`, `.coverage` ratchet at 100.00%|-
+T7|x|guardrail: `cargo deny --workspace` licence list & bans|V13
+T8|.|guardrail: fuzz targets run fixed time in CI. lands w/ first parser in `syntax`: ⊥ target w/o a parser|V5,V14
+T9|.|guardrail: run-twice harness ∀ command, byte compare. lands w/ first `cli` command|V2
+T10|.|guardrail: `fmt` idempotence property test. lands w/ `syntax` printer|V3
+T11|x|guardrail: commit-msg hook refuses a message w/o exactly 1 `Paradigm-Stage:` in sherdwright's vocabulary|-
 T12|x|`.context-limits`: measure each chain, ceiling w/ ~15% slack|-
 T13|.|starter catalogue (D21): `party-tables`, `graph-colouring`, `exam-schedule`, Sudoku as exact cover, D16 index-topology lenses; each w/ `.given`, planted fill & expected `.report` as end-to-end test|V6,V8
 T14|.|after ship: propose D4 (⊥ LLM, solvers allowed) to paradigm; evidence for a Rust language page|V1
