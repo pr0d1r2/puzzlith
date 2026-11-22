@@ -31,7 +31,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - lib: `forth(&Map, src, &Given) -> Result<Given, String>`: source data in target names · `back(&Map, src, &Given, &Fill) -> Result<Fill, String>`: a target fill in source names, for the source's goal finds
 - lib: `hint(&Map, &Formula, rule: Option<&Name>) -> Vec<Name>`: what the failing part mentions that the map drops (V10)
 - lib: `extension(b: &Puzzle, a: &Puzzle) -> Result<Vec<Name>, String>`: the names an extension adds, refusing one that changes its base (V8)
-- lib: `compose(m1, m2) -> Map` (V9)
+- lib: `compose(&Map, &Map) -> Result<Map, String>`, `A -> B` then `B -> C`: lines & elements chained; drops = m1's + A items whose image m2 drops; adds = m2's + images of m1's adds (V9)
 - many-to-one elements of a sort lose its distinctions: the sort is then listed in `drops` as well as mapped (V3)
 
 ## §V INVARIANTS
