@@ -816,6 +816,10 @@ refused, 2 bad input, 3 unresolved, 4 impossible, 5 undecided.
     `find`s and uses only elements of its given data. Replaces the form
     of decision 29; its intent stands. Local.
 
+54. NCSA joins decision 44's permissive list, because `libfuzzer-sys`,
+    which decision 50's fuzz targets need, is "(MIT OR Apache-2.0) AND
+    NCSA". NCSA is a BSD-style licence. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
