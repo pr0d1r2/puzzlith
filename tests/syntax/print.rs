@@ -50,6 +50,8 @@ fn fmt_refuses_what_it_cannot_parse() {
         fmt("x", "puzzle-notation 1\nnonsense p\n").is_err_and(|r| r.reason.contains("header"))
     );
     assert!(fmt("x", "puzzle-notation 2\npuzzle p\n").is_err());
+    assert!(fmt("x", "puzzle-notation 1\n(p)\n").is_err_and(|r| r.reason.contains("header")));
+    assert!(fmt("x", "puzzle-notation 1\n").is_err_and(|r| r.reason.contains("header")));
 }
 
 const NAMES: [&str; 6] = ["a", "b", "Kid", "seat", "x-y", "R2"];
