@@ -655,6 +655,19 @@ input (cannot parse).
     raises the number; an upgrade command that rewrites files
     mechanically waits for v2. Local.
 
+52. Every command is deterministic: the same files in give
+    byte-identical output, with no hidden state. `fmt` is also
+    idempotent: formatting a formatted file changes nothing. `split`
+    writes the same briefs, `extend` the same skeleton and `synth` the
+    same files for one seed. `gather` over the same results gives the
+    same report; for measures declared `within`, the verdicts are
+    byte-identical and the raw values, which may move inside their
+    tolerance, are printed in a separate section. Re-running any
+    command on its own output changes nothing. The guardrails check it:
+    the test suite runs each command twice and compares, and a property
+    test checks `fmt(fmt(x)) = fmt(x)`. Sessions sit outside the tool
+    and need not be deterministic. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
