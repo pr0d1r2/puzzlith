@@ -162,14 +162,15 @@ impl eval::Measures for Bound<'_> {
 /// An output as `eval` sees it: exact as a number, a float within `q` as
 /// the interval `[v - q, v + q]` (V4).
 fn value(out: Output, tolerance: Option<&Number>) -> Result<Value, String> {
-    let err = |e: ExactError| format!("{e:?}");
     match (out, tolerance) {
         (Output::Exact(r), _) => Ok(Value::Num(r)),
-        (Output::Float(f), None) => Rational::from_f64_exact(f).map(Value::Num).map_err(err),
+        (Output::Float(f), None) => exact(&Output::Float(f)).map(Value::Num),
         (Output::Float(f), Some(q)) => {
-            let q = Interval::from_rational(&Rational::parse(&q.0).map_err(err)?).map_err(err)?;
-            let spread = Interval::new(-q.hi(), q.hi()).map_err(err)?;
-            Ok(Value::Real(Interval::new(f, f).map_err(err)?.add(&spread)))
+            let bad = |e: ExactError| format!("tolerance `{}`: {e}", q.0);
+            let q = Interval::from_rational(&Rational::parse(&q.0).map_err(bad)?).map_err(bad)?;
+            let spread = Interval::new(-q.hi(), q.hi()).map_err(bad)?;
+            let at = Interval::new(f, f).map_err(|e| format!("output {f}: {e}"))?;
+            Ok(Value::Real(at.add(&spread)))
         }
     }
 }
@@ -178,7 +179,9 @@ fn value(out: Output, tolerance: Option<&Number>) -> Result<Value, String> {
 fn tolerance(exactness: &Exactness) -> Result<Rational, String> {
     match exactness {
         Exactness::Exact => Ok(Rational::from_integer(0)),
-        Exactness::Within(q) => Rational::parse(&q.0).map_err(|e| format!("{e:?}")),
+        Exactness::Within(q) => {
+            Rational::parse(&q.0).map_err(|e| format!("tolerance `{}`: {e}", q.0))
+        }
         Exactness::Ladder(_) => Err("check each ladder step with its own tolerance".to_owned()),
     }
 }
@@ -186,7 +189,7 @@ fn tolerance(exactness: &Exactness) -> Result<Rational, String> {
 fn exact(o: &Output) -> Result<Rational, String> {
     match o {
         Output::Exact(r) => Ok(r.clone()),
-        Output::Float(f) => Rational::from_f64_exact(*f).map_err(|e| format!("{e:?}")),
+        Output::Float(f) => Rational::from_f64_exact(*f).map_err(|e| format!("output {f}: {e}")),
     }
 }
 
@@ -303,7 +306,7 @@ impl Measure for GroupMax {
             .map(|(e, v)| {
                 Rational::parse(&v.0)
                     .map(|r| (e, r))
-                    .map_err(|e| format!("{e:?}"))
+                    .map_err(|x| format!("`{}` of `{}` is `{}`: {x}", self.weight.0, e.0, v.0))
             })
             .collect::<Result<_, _>>()?;
         args.iter()
@@ -447,7 +450,7 @@ impl Measure for IntervalIou {
             .map(|a| {
                 least_pair(ctx, a, "IntervalIou", |x, y| {
                     interval_iou(span(x)?, span(y)?)
-                        .map_err(|e| format!("`{}` and `{}`: {e:?}", x.0, y.0))
+                        .map_err(|e| format!("`{}` and `{}`: {e}", x.0, y.0))
                 })
             })
             .collect()

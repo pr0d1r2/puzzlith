@@ -129,7 +129,7 @@ fn a_changed_executable_is_refused_before_it_runs() {
 fn hangs_crashes_and_nonsense_are_refusals_that_say_which_and_why() {
     let a = [Value::Elem(n("a"))];
     let ab = [Value::Elem(n("a")), Value::Elem(n("b"))];
-    let cases: [(&str, &str, u64, &[Value], &str); 8] = [
+    let cases: [(&str, &str, u64, &[Value], &str); 9] = [
         ("slow", "sleep 5", 1, &a, "timed out after 1 s"),
         (
             "crash",
@@ -139,6 +139,7 @@ fn hangs_crashes_and_nonsense_are_refusals_that_say_which_and_why() {
             "exited with status 3: no table named red",
         ),
         ("silent-crash", "exit 4", 30, &[], "exited with status 4"),
+        ("killed", "kill -9 $$", 30, &[], "was stopped by a signal"),
         (
             "short",
             "cat > /dev/null; echo '{\"values\":[]}'",
@@ -158,7 +159,7 @@ fn hangs_crashes_and_nonsense_are_refusals_that_say_which_and_why() {
             "cat > /dev/null; echo '{\"values\":[{\"exact\":\"1\"},{\"exact\":\"x\"}]}'",
             5,
             &ab,
-            "value 2: `x` is not a number: write an integer, n/d, a decimal or 1e-9",
+            "value 2: `x`: not a number: write an integer, n/d, a decimal or 1e-9",
         ),
         (
             "other",

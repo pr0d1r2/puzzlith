@@ -74,16 +74,44 @@ fn input(v: &Value) -> Json {
     }
 }
 
-fn output(v: &Json) -> Result<Output, String> {
+/// Value `place` (from 1) of a response.
+fn output(place: usize, v: &Json) -> Result<Output, String> {
     if let Some(text) = v.get("exact").and_then(Json::as_str) {
         return Rational::parse(text)
             .map(Output::Exact)
-            .map_err(|e| format!("`{text}`: {e:?}"));
+            .map_err(|e| format!("value {place}: `{text}`: {e}"));
     }
     v.get("float")
         .and_then(Json::as_f64)
         .map(Output::Float)
-        .ok_or_else(|| format!("{v} is neither `exact` nor `float`"))
+        .ok_or_else(|| format!("value {place}: {v} has neither `exact` nor `float`"))
+}
+
+/// Reads `pipe` to its end on its own thread; a failed read gives nothing.
+fn drain<R: std::io::Read + Send + 'static>(pipe: Option<R>) -> std::thread::JoinHandle<Vec<u8>> {
+    std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        if let Some(mut p) = pipe {
+            let _ = p.read_to_end(&mut buf);
+        }
+        buf
+    })
+}
+
+/// The last non-blank line of `bytes`, cut to 200 characters (V11).
+fn last_line(bytes: &[u8]) -> Option<String> {
+    let text = String::from_utf8_lossy(bytes);
+    let line = text.lines().rev().find(|l| !l.trim().is_empty())?;
+    Some(line.trim().chars().take(200).collect())
+}
+
+/// `n` and `word`, plural unless `n` is 1.
+fn count(n: usize, word: &str) -> String {
+    if n == 1 {
+        format!("1 {word}")
+    } else {
+        format!("{n} {word}s")
+    }
 }
 
 /// A fresh, empty working directory for one run.
@@ -99,10 +127,9 @@ impl ProcessMeasure {
     /// Runs the executable once on `request`, returning its stdout.
     fn call(&self, request: &str) -> Result<Vec<u8>, String> {
         if sha256_hex(&self.path)? != self.sha256 {
-            return Err(format!(
-                "`{}` does not match its allowlisted sha256",
-                self.path
-            ));
+            return Err(
+                "the executable changed: its sha256 no longer matches the allowlist".to_owned(),
+            );
         }
         let dir = workdir()?;
         let child = Command::new(&self.path)
@@ -110,19 +137,15 @@ impl ProcessMeasure {
             .current_dir(&dir)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(Stdio::piped())
             .spawn();
-        let mut child = sys(child).map_err(|e| format!("`{}`: {e}", self.path))?;
+        let mut child = sys(child).map_err(|e| format!("cannot start: {e}"))?;
         if self.priority == Priority::Background {
             background(child.id());
         }
-        // Stdout drains on its own thread, so a measure that answers before
-        // reading all its input cannot stall on a full pipe.
-        let mut stdout = child.stdout.take().ok_or("no stdout pipe")?;
-        let reader = std::thread::spawn(move || {
-            let mut buf = Vec::new();
-            std::io::Read::read_to_end(&mut stdout, &mut buf).map(|_| buf)
-        });
+        // Stdout and stderr drain on their own threads, so a measure that
+        // answers before reading all its input cannot stall on a full pipe.
+        let (stdout, stderr) = (drain(child.stdout.take()), drain(child.stderr.take()));
         // A measure that exits before reading its request closes the pipe;
         // its exit status decides, not the write.
         let _ = child
@@ -138,18 +161,23 @@ impl ProcessMeasure {
                 let _ = child.kill();
                 let _ = child.wait();
                 let _ = std::fs::remove_dir_all(&dir);
-                return Err(format!(
-                    "`{}` timed out after {} s",
-                    self.path, self.timeout
-                ));
+                return Err(format!("timed out after {} s", self.timeout));
             }
             std::thread::sleep(Duration::from_millis(5));
         };
         // A read that failed leaves no output, which then fails as non-JSON.
-        let out = reader.join().ok().and_then(Result::ok).unwrap_or_default();
+        let out = stdout.join().unwrap_or_default();
+        let err = stderr.join().unwrap_or_default();
         let _ = std::fs::remove_dir_all(&dir);
         if !status.success() {
-            return Err(format!("`{}` exited with {status}", self.path));
+            let how = status.code().map_or_else(
+                || "was stopped by a signal".to_owned(),
+                |c| format!("exited with status {c}"),
+            );
+            return Err(match last_line(&err) {
+                Some(line) => format!("{how}: {line}"),
+                None => how,
+            });
         }
         Ok(out)
     }
@@ -157,6 +185,14 @@ impl ProcessMeasure {
 
 impl Measure for ProcessMeasure {
     fn eval_batch(&self, ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
+        self.answer(ctx, args)
+            .map_err(|e| format!("measure `{}` ({}): {e}", self.name.0, self.path))
+    }
+}
+
+impl ProcessMeasure {
+    /// One batch, its refusal not yet saying which measure refused.
+    fn answer(&self, ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
         let request = json!({
             "v": 1,
             "measure": self.name.0,
@@ -165,21 +201,24 @@ impl Measure for ProcessMeasure {
             "inputs": args.iter().map(input).collect::<Vec<_>>(),
         });
         let stdout = self.call(&request.to_string())?;
-        let response: Json = serde_json::from_slice(&stdout)
-            .map_err(|e| format!("`{}` did not answer JSON: {e}", self.path))?;
+        let response: Json =
+            serde_json::from_slice(&stdout).map_err(|e| format!("did not answer JSON: {e}"))?;
         let values = response
             .get("values")
             .and_then(Json::as_array)
-            .ok_or_else(|| format!("`{}` answered no `values`", self.path))?;
+            .ok_or("answered no `values` list")?;
         if values.len() != args.len() {
             return Err(format!(
-                "`{}` answered {} values for {} inputs",
-                self.path,
-                values.len(),
-                args.len()
+                "answered {} for {}",
+                count(values.len(), "value"),
+                count(args.len(), "input")
             ));
         }
-        values.iter().map(output).collect()
+        values
+            .iter()
+            .enumerate()
+            .map(|(i, v)| output(i + 1, v))
+            .collect()
     }
 }
 

@@ -324,7 +324,9 @@ fn edge_cases_are_errors_or_exact() {
 
 #[test]
 fn every_failure_says_what_failed() {
-    let (p, g) = party("  measure nan: (Kid -> Table) -> Real exact by nan\n");
+    let (p, g) = party(
+        "  measure nan: (Kid -> Table) -> Real exact by nan\n  measure fuzzy: (Kid -> Table) -> Real within 0.1 by nan\n  measure wide: (Kid -> Table) -> Real within 1/0 by one\n",
+    );
     let seats = fill("ana red, ben blue, cai red, dan blue");
     let ctx = Context {
         given: &g,
@@ -332,11 +334,14 @@ fn every_failure_says_what_failed() {
     };
     let mut reg = registry();
     reg.register(n("nan"), Box::new(Fixed(f64::NAN)));
+    reg.register(n("one"), Box::new(Fixed(1.0)));
     let bound = Bound::new(&reg, &[&p], ctx, 0);
     let value =
         |m: &str| puzzle_notation::eval::Measures::value(&bound, &n(m), &Value::Func(n("seat")));
     assert!(value("nowhere").is_err_and(|e| e.contains("not a declared measure")));
     assert!(value("nan").is_err_and(|e| e.contains("output NaN: not finite")));
+    assert!(value("fuzzy").is_err_and(|e| e.contains("output NaN: not finite")));
+    assert!(value("wide").is_err_and(|e| e.contains("tolerance `1/0`: division by zero")));
     let args = [Value::Func(n("seat"))];
     let bad = Exactness::Within(Number("1/0".to_owned()));
     assert!(
