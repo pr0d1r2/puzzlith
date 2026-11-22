@@ -12,6 +12,7 @@ self|canon|canonical form of formulas, same-formula check
 sib|exact|rationals, outward-rounded intervals, reproducible sums, integer dot products
 sib|syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits
 sib|eval|rule evaluation on given data & fill
+sib|oracle|bounded solver: equivalence & fills over small domains
 
 ## §C CONSTRAINTS
 

@@ -17,6 +17,7 @@ exact|rationals, outward-rounded intervals, reproducible sums, integer dot produ
 syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits|meaning of formulas, evaluation|-
 canon|canonical form of formulas, same-formula check|evaluating formulas on data, the test solver|-
 eval|rule evaluation on given data & fill|measures, mapping, parsing|-
+oracle|bounded solver: equivalence & fills over small domains|canonical form, which it must stay independent of|-
 
 ## §N NAV
 
