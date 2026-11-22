@@ -22,15 +22,15 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §C CONSTRAINTS
 
-- depends on `syntax`, `eval`, `oracle`, `exact`.
+- depends on `syntax`, `eval`, `measure`, `oracle`, `exact`: a planted fill is checked against rules (eval) & targets (measure's catalogue).
 - ⊥ float in generation.
 
 ## §I INTERFACES
 
-- lib: `synth(&Puzzle, size, seed, tries) -> (Given, Fill) | Refusal`
-- generator: SplitMix64 — `x += 0x9E3779B97F4A7C15; z = x; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9; z = (z ^ (z >> 27)) * 0x94D049BB133111EB; z ^ (z >> 31)`, wrapping u64
-- catalogue puzzles: own planting rule (plant answer, then add only data it satisfies)
-- other puzzles: generate given from seed, `oracle::find_fill`; none → next seed `seed+1`, up to `tries`
+- lib: `SplitMix64::new(seed)`, `next_u64()`: `x += 0x9E3779B97F4A7C15; z = x; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9; z = (z ^ (z >> 27)) * 0x94D049BB133111EB; z ^ (z >> 31)`, wrapping u64; `below(n)` = `next_u64() % n`
+- lib: `synth(&Puzzle, size, seed) -> Result<(Given, Fill), String>`: catalogue puzzles by name: `party-tables` (size kids, 2 tables, quarrels only across tables, noise capped so no table passes 6), `graph-colouring` (size nodes, 3 colours, edges only across colours). The planted fill is checked by every rule & target before it is returned
+- any other puzzle: refused until oracle T3 (`find_fill`)
+- cmd (cli): `puzzle synth <x.puz> <size> <seed> <out-dir>` → `<out-dir>/<puzzle>.given` & `.fill`
 
 ## §V INVARIANTS
 
