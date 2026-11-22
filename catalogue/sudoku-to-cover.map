@@ -1,0 +1,15 @@
+puzzle-notation 1
+map sudoku -> exact-cover
+  sort Opt => Opt
+    elements same
+  sort Item => Item
+    elements same
+  sort Bit => Bit
+    elements same
+  given Covers => Covers
+  given Taken => Taken
+  find take => take
+  rule covered => covered
+  rule once => once
+  drops Clue, clues
+  adds none

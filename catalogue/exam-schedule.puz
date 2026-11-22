@@ -1,0 +1,9 @@
+puzzle-notation 1
+puzzle exam-schedule
+  sort Exam
+  sort Slot
+  given Clash(Exam, Exam)
+  given Prefers(Exam, Slot)
+  find slot: Exam -> Slot
+  rule apart: forall a: Exam, b: Exam. Clash(a, b) => slot(a) != slot(b)
+  goal slot

@@ -1,0 +1,11 @@
+puzzle-notation 1
+map exam-schedule -> graph-colouring
+  sort Exam => Node
+    elements maths => m, physics => p, history => h, art => a, music => u
+  sort Slot => Colour
+    elements monday => c1, tuesday => c2, wednesday => c3
+  given Clash => Edge
+  find slot => paint
+  rule apart => differ
+  drops Prefers
+  adds none

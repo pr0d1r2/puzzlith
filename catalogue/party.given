@@ -1,0 +1,6 @@
+puzzle-notation 1
+given party-tables
+  Kid = ana, ben, cai, dan
+  Table = red, blue
+  Quarrel = (ana, ben), (ben, cai), (cai, dan)
+  noise = ana 3, ben 1, cai 2, dan 4

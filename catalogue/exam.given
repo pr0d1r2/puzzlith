@@ -1,0 +1,6 @@
+puzzle-notation 1
+given exam-schedule
+  Exam = maths, physics, history, art, music
+  Slot = monday, tuesday, wednesday
+  Clash = (maths, physics), (physics, history), (history, maths), (art, music), (maths, art)
+  Prefers = (music, monday)

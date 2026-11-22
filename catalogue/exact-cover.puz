@@ -1,0 +1,11 @@
+puzzle-notation 1
+puzzle exact-cover
+  sort Opt
+  sort Item
+  sort Bit
+  given Covers(Opt, Item)
+  given Taken(Bit)
+  find take: Opt -> Bit
+  rule covered: forall i: Item. exists o: Opt, b: Bit. Covers(o, i) and Taken(b) and take(o) = b
+  rule once: forall i: Item, o: Opt, p: Opt, b: Bit. Covers(o, i) and Covers(p, i) and Taken(b) and take(o) = b and take(p) = b => o = p
+  goal take

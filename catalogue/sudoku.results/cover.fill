@@ -1,0 +1,3 @@
+puzzle-notation 1
+fill exact-cover
+  take = r1c1d1 yes, r1c1d2 no, r1c1d3 no, r1c1d4 no, r1c2d1 no, r1c2d2 yes, r1c2d3 no, r1c2d4 no, r1c3d1 no, r1c3d2 no, r1c3d3 yes, r1c3d4 no, r1c4d1 no, r1c4d2 no, r1c4d3 no, r1c4d4 yes, r2c1d1 no, r2c1d2 no, r2c1d3 yes, r2c1d4 no, r2c2d1 no, r2c2d2 no, r2c2d3 no, r2c2d4 yes, r2c3d1 yes, r2c3d2 no, r2c3d3 no, r2c3d4 no, r2c4d1 no, r2c4d2 yes, r2c4d3 no, r2c4d4 no, r3c1d1 no, r3c1d2 yes, r3c1d3 no, r3c1d4 no, r3c2d1 yes, r3c2d2 no, r3c2d3 no, r3c2d4 no, r3c3d1 no, r3c3d2 no, r3c3d3 no, r3c3d4 yes, r3c4d1 no, r3c4d2 no, r3c4d3 yes, r3c4d4 no, r4c1d1 no, r4c1d2 no, r4c1d3 no, r4c1d4 yes, r4c2d1 no, r4c2d2 no, r4c2d3 yes, r4c2d4 no, r4c3d1 no, r4c3d2 yes, r4c3d3 no, r4c3d4 no, r4c4d1 yes, r4c4d2 no, r4c4d3 no, r4c4d4 no

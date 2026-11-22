@@ -1,0 +1,3 @@
+puzzle-notation 1
+fill graph-colouring
+  paint = n1 one, n2 two, n3 one, n4 two

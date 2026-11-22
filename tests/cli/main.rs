@@ -549,3 +549,50 @@ fn show_prints_defs_too() {
         "{out}"
     );
 }
+
+/// Root T13: every lens set of `catalogue/` has a planted fill that holds,
+/// and `gather` prints its `.report` byte for byte, exiting as it says.
+#[test]
+fn the_starter_catalogue_gathers_to_its_reports() {
+    use puzzle_notation::measure::check_assignment;
+    use puzzle_notation::syntax::{parse_fill, parse_given, parse_lenses, parse_puzzle};
+    let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("catalogue");
+    let mut sets: Vec<PathBuf> = std::fs::read_dir(&cat)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .map(|e| e.unwrap_or_else(|e| panic!("{e}")).path())
+        .filter(|p| p.extension().is_some_and(|x| x == "lenses"))
+        .collect();
+    sets.sort();
+    let stems: Vec<String> = sets
+        .iter()
+        .map(|p| {
+            p.file_stem()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    assert_eq!(stems, ["exam", "party", "sudoku"]);
+    for x in &stems {
+        let file = |ext: &str| cat.join(format!("{x}.{ext}"));
+        let lenses = parse_lenses("l", &read(&file("lenses"))).unwrap_or_else(|r| panic!("{r:?}"));
+        let puz = cat.join(format!("{}.puz", lenses.puzzle.0));
+        let p = parse_puzzle("p", &read(&puz)).unwrap_or_else(|r| panic!("{r:?}"));
+        let g = parse_given("g", &read(&file("given"))).unwrap_or_else(|r| panic!("{r:?}"));
+        let f = parse_fill("f", &read(&file("fill"))).unwrap_or_else(|r| panic!("{r:?}"));
+        check_assignment(&[&p], &g, &f).unwrap_or_else(|e| panic!("{x}: planted fill: {e}"));
+        let expected = read(&file("report"));
+        let (code, out, err) = run(&[
+            "gather",
+            &file("lenses").display().to_string(),
+            &file("given").display().to_string(),
+            &file("results").display().to_string(),
+        ]);
+        assert_eq!(out, expected, "{x}: {err}");
+        let exit = expected
+            .lines()
+            .find_map(|l| l.trim().strip_prefix("exit "))
+            .unwrap_or_else(|| panic!("{x}: report has no exit line"));
+        assert_eq!(code.to_string(), exit, "{x}");
+    }
+}

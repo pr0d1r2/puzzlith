@@ -1,0 +1,3 @@
+puzzle-notation 1
+fill graph-colouring
+  paint = m c1, p c2, h c3, a c2, u c1

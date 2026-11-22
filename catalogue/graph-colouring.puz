@@ -1,0 +1,8 @@
+puzzle-notation 1
+puzzle graph-colouring
+  sort Node
+  sort Colour
+  given Edge(Node, Node)
+  find paint: Node -> Colour
+  rule differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)
+  goal paint
