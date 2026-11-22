@@ -143,7 +143,10 @@ fn bad_input_exits_2_with_a_reason() {
     let cases: [(&[&Path], &str); 5] = [
         (&[], "usage"),
         (&[&ok], "usage"),
-        (&[&d.join("missing.puz"), &party()], "missing.puz"),
+        (
+            &[&d.join("missing.puz"), &party()],
+            "missing.puz: cannot read it: no such file or directory\n",
+        ),
         (&[&d.join("broken.puz"), &party()], "broken.puz"),
         (&[&ok, &d], "broken.puz"),
     ];
@@ -151,6 +154,7 @@ fn bad_input_exits_2_with_a_reason() {
         let (code, out, err) = run(args);
         assert_eq!((code, out.as_str()), (2, ""), "{args:?}: {err}");
         assert!(err.contains(says), "{args:?}: {err}");
+        assert!(!err.contains("os error"), "{args:?}: {err}");
     }
     let (code, _, err) = run(&[&ok, &ok]);
     assert_eq!(code, 2, "{err}");
