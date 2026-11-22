@@ -75,6 +75,9 @@ struct LensReport {
     undecided: bool,
     failed: bool,
     fill: Fill,
+    /// The checked `.none` count and whether it proves the original has
+    /// no solution.
+    refuted: Option<(u64, bool)>,
 }
 
 /// A lens's data, translated through its map.
@@ -102,7 +105,18 @@ pub fn gather(original: &Original<'_>, lenses: &[LensInput<'_>]) -> Result<Repor
             }
         }
     }
-    let exit = if reports.iter().any(|r| r.resolved) {
+    let proven = reports
+        .iter()
+        .find(|r| matches!(r.refuted, Some((_, true))));
+    if let (Some(none), Some(solved)) = (proven, reports.iter().find(|r| r.resolved)) {
+        return Err(format!(
+            "contradiction: lens `{}` resolves the original, lens `{}` proves it has no solution",
+            solved.name.0, none.name.0
+        ));
+    }
+    let exit = if proven.is_some() {
+        4
+    } else if reports.iter().any(|r| r.resolved) {
         0
     } else if reports.iter().any(|r| r.undecided && !r.failed) {
         5
@@ -441,6 +455,9 @@ fn judge(
         undecided,
         failed,
         fill: back,
+        refuted: impossible::impossible(lens)?
+            .zip(lens.refuted)
+            .map(|(i, n)| (n, i)),
     })
 }
 
@@ -529,10 +546,13 @@ pub fn print_report(r: &Report) -> String {
         if !l.hints.is_empty() {
             out.push_str(&format!("    hint {}\n", names(&l.hints)));
         }
-        out.push_str(if l.resolved {
-            "    resolved\n"
-        } else {
-            "    unresolved\n"
+        if let Some((n, _)) = l.refuted {
+            out.push_str(&format!("    no solution certified exhausted {n}\n"));
+        }
+        out.push_str(match (l.resolved, l.refuted) {
+            (_, Some((_, true))) => "    impossible\n",
+            (true, _) => "    resolved\n",
+            _ => "    unresolved\n",
         });
     }
     let conflicts = if r.conflicts.is_empty() {

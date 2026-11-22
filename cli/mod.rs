@@ -7,8 +7,8 @@ use crate::measure::{GroupMax, Registry};
 use crate::oracle::Bound;
 use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, MapLine, Name, Puzzle, Refusal};
 use crate::syntax::{
-    self, check_given, check_puzzle, parse_fill, parse_lenses, parse_map, parse_puzzle, print_fill,
-    print_given, print_puzzle,
+    self, check_given, check_puzzle, parse_fill, parse_lenses, parse_map, parse_none, parse_puzzle,
+    print_fill, print_given, print_puzzle,
 };
 use crate::synth as synthetic;
 use std::io::Write;
@@ -281,6 +281,7 @@ fn registry(puzzles: &[Puzzle]) -> Registry {
 fn gather(lenses: &str, given: &str, results: &str) -> Done {
     let (src, data, loaded) = load(lenses, given)?;
     let mut fills: Vec<Option<Fill>> = Vec::new();
+    let mut refuted: Vec<Option<u64>> = Vec::new();
     for l in &loaded {
         let path = Path::new(results).join(format!("{}.fill", l.name.0));
         fills.push(match path.exists() {
@@ -289,6 +290,11 @@ fn gather(lenses: &str, given: &str, results: &str) -> Done {
             }
             false => None,
         });
+        refuted.push(none_claim(
+            results,
+            l,
+            fills.last().is_some_and(Option::is_some),
+        )?);
     }
     let reg = registry(&src);
     let original = Original {
@@ -299,7 +305,8 @@ fn gather(lenses: &str, given: &str, results: &str) -> Done {
     let inputs: Vec<LensInput<'_>> = loaded
         .iter()
         .zip(&fills)
-        .map(|(l, f)| LensInput {
+        .zip(&refuted)
+        .map(|((l, f), r)| LensInput {
             name: l.name.clone(),
             via: l.via.clone(),
             map: &l.map,
@@ -307,11 +314,33 @@ fn gather(lenses: &str, given: &str, results: &str) -> Done {
             puzzles: refs(&l.dst),
             brief: &l.brief,
             fill: f.as_ref(),
-            refuted: None,
+            refuted: *r,
         })
         .collect();
     let report = lens::gather(&original, &inputs).map_err(refusal)?;
     Ok((lens::exit_code(&report), lens::print_report(&report)))
+}
+
+/// The exhausted count of lens `l`'s `<results>/<lens>.none`, if any: a
+/// claim about the lens puzzle, never beside an answer.
+fn none_claim(results: &str, l: &Loaded, answered: bool) -> Result<Option<u64>, Stop> {
+    let path = Path::new(results).join(format!("{}.none", l.name.0));
+    if !path.exists() {
+        return Ok(None);
+    }
+    let file = path.display().to_string();
+    let claim = parse_none(&file, &read(&path)?).map_err(refused(2))?;
+    let lens = l.dst.first().map(|p| &p.name);
+    if answered || lens != Some(&claim.puzzle) {
+        return Err(Stop(
+            2,
+            format!(
+                "{file}: a claim of none is about lens `{}`'s own puzzle, and never beside its fill\n",
+                l.name.0
+            ),
+        ));
+    }
+    Ok(Some(claim.exhausted))
 }
 
 fn number(text: &str) -> Result<u64, Stop> {
