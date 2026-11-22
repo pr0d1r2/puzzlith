@@ -26,9 +26,13 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §I INTERFACES
 
-- lib: `check(&Puzzle, &Puzzle, &Map) -> MapReport{keeps, drops, adds, direction} | Refusal`
-- lib: `forth(&Map, &Given) -> Given` · `back(&Map, &Fill) -> Fill | Refusal{element}`
-- lib: `check_extension(b, a)` · `compose(m1, m2) -> Map` · `hint(&Map, component) -> Vec<Name>`
+- lib: `check(src: &[&Puzzle], dst: &[&Puzzle], file, text) -> Result<(Map, MapReport), Refusal>`; each slice top first, for extensions; `MapReport{keeps, drops, adds, direction}`
+- lib: `Direction` = `Exact` | `Relaxation` | `Restriction` | `Mixed`
+- lib: `forth(&Map, &Given) -> Result<Given, String>`: source data in target names · `back(&Map, src, &Given, &Fill) -> Result<Fill, String>`: a target fill in source names, for the source's goal finds
+- lib: `hint(&Map, &Formula, rule: Option<&Name>) -> Vec<Name>`: what the failing part mentions that the map drops (V10)
+- lib: `extension(b: &Puzzle, a: &Puzzle) -> Result<Vec<Name>, String>`: the names an extension adds, refusing one that changes its base (V8)
+- lib: `compose(m1, m2) -> Map` (V9)
+- many-to-one elements of a sort lose its distinctions: the sort is then listed in `drops` as well as mapped (V3)
 
 ## §V INVARIANTS
 
