@@ -1,4 +1,4 @@
-DRAFT INPUT
+HISTORICAL INPUT
 
 Paradigm: paradigm d771b5a (no tag yet). At that commit the seed is only
 a spec (`seed/SPEC.md`, no flake app), so this repository starts by hand,
