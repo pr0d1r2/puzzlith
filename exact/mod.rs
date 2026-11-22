@@ -44,3 +44,9 @@ pub enum ExactError {
     /// Two vectors of different lengths.
     LengthMismatch,
 }
+
+impl std::fmt::Display for ExactError {
+    fn fmt(&self, _f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        todo!("exact T8")
+    }
+}
