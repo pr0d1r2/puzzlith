@@ -2,6 +2,7 @@
 //! V1-V8, V10, V11), through the public API (root V12).
 
 mod impossible;
+mod report;
 mod share;
 
 use puzzle_notation::eval::Value;

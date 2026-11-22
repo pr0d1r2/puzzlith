@@ -2,7 +2,9 @@
 //! fills back, verdicts on the original, the report and its exit code.
 
 pub mod impossible;
+pub mod report;
 pub mod share;
+pub use report::{ReportFile, ReportLens, fmt_report, parse_report, print_report_file};
 pub use share::check_shares;
 
 use crate::eval::{Evaluator, NoMeasures, Outcome, Truth, Unknown, Value};
