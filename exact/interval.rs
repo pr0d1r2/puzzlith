@@ -14,42 +14,66 @@ pub struct Interval {
 impl Interval {
     /// `[lo, hi]`; refused unless both are finite and `lo <= hi`.
     pub fn new(lo: f64, hi: f64) -> Result<Self, ExactError> {
-        let _ = (lo, hi);
-        todo!()
+        if lo.is_finite() && hi.is_finite() && lo <= hi {
+            Ok(Self { lo, hi })
+        } else {
+            Err(ExactError::NotFinite)
+        }
     }
 
     /// Lower end.
     pub fn lo(&self) -> f64 {
-        todo!()
+        self.lo
     }
 
     /// Upper end.
     pub fn hi(&self) -> f64 {
-        todo!()
+        self.hi
     }
 
     /// Encloses `self + other`.
     pub fn add(&self, other: &Self) -> Self {
-        let _ = other;
-        todo!()
+        outward(self.lo + other.lo, self.hi + other.hi)
     }
 
     /// Encloses `self - other`.
     pub fn sub(&self, other: &Self) -> Self {
-        let _ = other;
-        todo!()
+        outward(self.lo - other.hi, self.hi - other.lo)
     }
 
-    /// Encloses `self * other`.
+    /// Encloses `self * other`: the extremes of the four end products.
     pub fn mul(&self, other: &Self) -> Self {
-        let _ = other;
-        todo!()
+        let p = [
+            self.lo * other.lo,
+            self.lo * other.hi,
+            self.hi * other.lo,
+            self.hi * other.hi,
+        ];
+        let lo = p.iter().copied().fold(f64::INFINITY, f64::min);
+        let hi = p.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        outward(lo, hi)
     }
 
     /// `Below` or `Above` only when the whole interval is strictly on that
-    /// side of `bound`; touching or containing it is `Straddles` (V3).
+    /// side of `bound`; touching or containing it is `Straddles` (V3). An
+    /// end that overflowed to infinity never decides.
     pub fn side_of(&self, bound: &Rational) -> Side {
-        let _ = bound;
-        todo!()
+        let exact = |x: f64| Rational::from_f64_exact(x).ok();
+        if exact(self.hi).is_some_and(|hi| hi < *bound) {
+            Side::Below
+        } else if exact(self.lo).is_some_and(|lo| lo > *bound) {
+            Side::Above
+        } else {
+            Side::Straddles
+        }
+    }
+}
+
+/// `[lo, hi]` widened by one ulp each way, so rounding inside the
+/// operation that produced the ends cannot leave the true result out.
+fn outward(lo: f64, hi: f64) -> Interval {
+    Interval {
+        lo: lo.next_down(),
+        hi: hi.next_up(),
     }
 }

@@ -52,8 +52,28 @@ impl Rational {
     /// The exact value of a finite float: every finite `f64` is a
     /// rational with a power-of-two denominator.
     pub fn from_f64_exact(x: f64) -> Result<Self, ExactError> {
-        let _ = x;
-        todo!()
+        if !x.is_finite() {
+            return Err(ExactError::NotFinite);
+        }
+        let bits = x.to_bits();
+        let biased = (bits >> 52) & 0x7ff;
+        let fraction = bits & ((1 << 52) - 1);
+        // Subnormals have no implicit leading bit and the smallest exponent.
+        let (mantissa, exponent) = if biased == 0 {
+            (fraction, -1074_i64)
+        } else {
+            (fraction | (1 << 52), i64::from(biased as u16) - 1075)
+        };
+        let mut num = BigInt::from(mantissa);
+        if bits >> 63 == 1 {
+            num = -num;
+        }
+        let shift = usize::try_from(exponent.unsigned_abs()).map_err(|_| ExactError::NotFinite)?;
+        if exponent >= 0 {
+            Self::new(num << shift, BigInt::one())
+        } else {
+            Self::new(num, BigInt::one() << shift)
+        }
     }
 
     /// `self + other`, exact.

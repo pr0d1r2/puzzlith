@@ -64,3 +64,11 @@ fn finite_floats_convert_exactly() {
         Err(ExactError::NotFinite)
     );
 }
+
+#[test]
+fn large_and_subnormal_floats_convert_exactly() {
+    assert_eq!(Rational::from_f64_exact(1e16), Ok(q("10000000000000000")));
+    let tiny = Rational::from_f64_exact(f64::from_bits(1)).unwrap_or_else(|e| panic!("{e:?}"));
+    assert!(tiny.to_string().starts_with("1/"));
+    assert!(tiny > Rational::from_integer(0));
+}
