@@ -61,7 +61,7 @@ self|.|-
 - file: `$XDG_CONFIG_HOME/puzzle-notation/measures` local measure allowlist: name → executable path + content hash + licence (D12, D44). ⊥ read from any puzzle
 - cmd: `puzzle check <file.puz> [<file.given>]` → puzzle well formed, data fits it
 - cmd: `puzzle check <file.map>` → mapping holds; lists kept, dropped, added
-- cmd: `puzzle check --deep <file.map>` → also bounded solver over small domains (D56)
+- cmd: `puzzle check --deep <size> <models> <file.map>` → also bounded solver over small domains, bound explicit (D56, D2)
 - cmd: `puzzle check --cross <measures-dir>` → every implementation of every measure agrees within declared exactness (D36, D38)
 - cmd: `puzzle show <file.map>` → source & target side by side
 - cmd: `puzzle fmt [--check] <file>` → canonical layout; idempotent (D52)
