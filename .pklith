@@ -17,6 +17,7 @@ cargo-deny|supply|cargo-deny|**/Cargo.toml, Cargo.lock, deny.toml|cargo deny --o
 shellcheck|lint|shellcheck|.githooks/*, .envrc|shellcheck --shell=bash {{files}}|-|-|shell script finding
 flake-lock-graph|supply|jq|flake.lock|jq -e '[.nodes[] \| select(.locked.repo? == "nixpkgs")] \| length == 1' flake.lock|-|-|flake.lock holds more or fewer than one nixpkgs (paradigm/V20)
 no-core-worktree|gate|git|-|test -z "$(git config --local --get core.worktree)"|-|-|core.worktree is set in the shared .git/config, so every wave worktree acts on one checkout (paradigm/V15)
+links|lint|lychee|**/*.md|git ls-files -z '*.md' \| xargs -0 lychee --offline --no-progress --include-fragments|-|-|a relative link or anchor is broken
 
 ## rules
 id|kind|select|target|except
@@ -47,7 +48,7 @@ gitattributes|-|-|written by pklith (seed or gen)
 gitignore|-|-|git configuration; hygiene steps only
 markdownlintignore|-|-|ignore patterns, no linter reads them
 yaml|yamllint|-|-
-md|markdownlint|-|-
+md|markdownlint, links|-|-
 nix|nixfmt, statix, deadnix|-|-
 path:**/Cargo.lock|cargo-universal|-|-
 path:**/Cargo.toml|taplo, cargo-deny, cargo-deployment-target, cargo-universal|-|-
