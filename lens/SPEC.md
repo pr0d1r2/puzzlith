@@ -29,6 +29,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - lib: `brief(&Map, src, &Given) -> Result<Given, String>`: a lens's data, translated; the lens puzzle files go out unchanged
 - lib: `gather(&Original, &[LensInput]) -> Result<Report, String>`; `Original` = the checked puzzle chain (top first: an extension, then its base), its given data, the measure registry; `LensInput` = name, `via`, map & its `MapReport`, the lens puzzle chain, its brief, the session's fill if any. `Err` = refused (exit 1)
 - lib: `print_report(&Report) -> String` · `exit_code(&Report) -> u8`
+- lib: `check_shares(&[Share], sides: &[(&[&Puzzle], &Given)]) -> Result<(), String>`; sides = original chain & given, each lens chain & brief. a share's puzzle ! name a side, its sort declared there; element names equal as sets. `split` & `gather` refuse first (exit 1)
 - report (D58), in the notation: `report <puzzle>`, then per lens `lens <name>` with lines `via`, `checked`, `direction`, `keeps`, `drops`, `adds`, `concepts dropped` (an extension's names the lens never maps, D30), `answered`/`unanswered` per goal find, `rule <name> holds | fails <binding> | unanswered <find>`, `target <component> pass | fail | undecided <exactness> single step <k>`, `hint <names>`, then `resolved` | `unresolved`; then `conflicts`, `dominates`, `exit`; raw `within` values last, in `values`
 - `impossible` (exit 4) waits for certified relaxations (D41, D42); until then no lens is impossible
 
