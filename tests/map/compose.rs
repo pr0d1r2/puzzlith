@@ -72,6 +72,18 @@ fn a_dropped_image_drops_its_source_and_a_lost_distinction_stays() {
 }
 
 #[test]
+fn what_one_step_adds_is_added_under_its_final_name() {
+    let m1 = map("puzzle-notation 1\nmap a -> b\n  sort K => K\n    elements same\n  adds x\n");
+    let m2 = map(
+        "puzzle-notation 1\nmap b -> c\n  sort K => K\n    elements same\n  given x => y\n  drops none\n  adds none\n",
+    );
+    assert_eq!(
+        compose(&m1, &m2).map(|m| print_map(&m)),
+        Ok("puzzle-notation 1\nmap a -> c\n  sort K => K\n    elements same\n  drops none\n  adds y\n".to_owned())
+    );
+}
+
+#[test]
 fn chains_that_do_not_meet_are_refused() {
     let m1 = map(&fixture("party-to-colouring.map"));
     assert!(compose(&m1, &m1).is_err_and(|e| e.contains("graph-colouring")));

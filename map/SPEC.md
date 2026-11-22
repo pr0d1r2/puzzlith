@@ -56,7 +56,7 @@ T3|x|rule check via `canon`|V5
 T4|x|goal & target travel|V6
 T5|x|direction|V7
 T6|x|extensions|V8
-T7|.|composition|V9
+T7|x|composition|V9
 T8|x|hints|V10
 
 ## §B BUGS
