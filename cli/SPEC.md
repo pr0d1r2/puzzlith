@@ -36,7 +36,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - files by name: puzzle `p` is `p.puz` beside the file that names it (a map's header, an `extends`, a lens set); a lens `via` path is relative to its lens set; a session's fill for lens `l` is `<results-dir>/l.fill`
 - `split` writes `<out-dir>/<lens>/` holding the lens puzzle files and `<lens puzzle>.given`, nothing of the original (`lens:V1`)
 - `fmt` rewrites the file in place; `--check` writes nothing, exit 1 when it would change
-- measures: built-in catalogue only until `measure` T2: `group-max-<f>` = `GroupMax` over given function `f`
+- measures: built-in catalogue: `group-max-<f>` = `GroupMax` over given fn `f` · `tanimoto-<R>` = `Tanimoto` over relation `R` · `interval-iou` = `IntervalIou` over given fns `start`, `end`
 - out: reports & printed files on stdout; refusals on stderr as `file:line:col: reason`; parse failures exit 2, check failures exit 1
 
 ## §V INVARIANTS
