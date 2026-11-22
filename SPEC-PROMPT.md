@@ -1,0 +1,196 @@
+DRAFT INPUT
+
+Paradigm: paradigm d771b5a (no tag yet), with the Rust seed
+(`nix run github:pr0d1r2/paradigm/d771b5a#seed -- rust`). This file states
+only the product and its deviations.
+
+An agent drafted this file on 2026-11-26 from the owner's one-paragraph
+ask (decision 1). Every line past decision 1 is a proposal until the owner
+answers it in a gap round.
+
+# puzzle-notation
+
+A small, strict text notation for writing any problem down as a puzzle
+(pieces, relations, rules, goal), and for writing an explicit mapping from
+one puzzle to another. A Rust tool checks both: that a puzzle is well
+formed, and that a mapping really carries the structure across, listing
+exactly what it keeps, what it drops and what it adds.
+
+# Problem and goals
+
+A hard problem is often an easy problem in disguise: exam timetabling is
+graph colouring, Sudoku is exact cover, Tower of Hanoi is a Gray code. The
+step that matters is seeing the disguise, and today that step lives in a
+head, a whiteboard or a chat, where nobody can check it. A wrong analogy
+looks exactly as convincing as a right one.
+
+The owner wants:
+
+- one notation that can state a problem from any domain as a puzzle,
+  with nothing left implicit
+- a way to write "problem A is problem B under this renaming" as a file,
+  and have a tool say whether that holds
+- "similar enough but different" made precise: a mapping may lose or add
+  structure, but it must say so, line by line, and the tool must agree
+- inference free, as far as possible (decision 2): the tool checks what
+  is written; it does not guess, search for or suggest analogies
+- an implementation in Rust (decision 1)
+
+# Naming
+
+- `puzzle-notation`: the directory name the owner chose. Says what it is.
+  Not a `-lith` name; open question 1 asks whether it should be.
+- Availability, 2026-11-26:
+  - GitHub `pr0d1r2/puzzle-notation`: free
+    (`gh repo view pr0d1r2/puzzle-notation` fails with "Could not
+    resolve").
+  - `gh search repos "puzzle notation"`: 0 results.
+  - crates.io `puzzle-notation`: free (`/api/v1/crates/puzzle-notation`
+    returns 404).
+  - crates.io `puzzlenotation`: free (same check, 404).
+- Rejected: `analogize` (crates.io returns 200, taken; same check).
+
+# Survey (2026-11-26)
+
+Recount each with
+`gh repo view <repo> --json stargazerCount,pushedAt,licenseInfo`.
+
+- Structure-Mapping Engine (Falkenhainer, Forbus and Gentner, 1989): the
+  classic account of analogy as a mapping that preserves relations, not
+  surface attributes. Open implementations are small and old:
+  `svdm/SME-clj` has 12 stars, last push 2011-02-23; `slburson/SME4` has
+  5, last push 2023-10-30. SME *finds* mappings by scoring; this tool only
+  *checks* mappings a human wrote. That difference is decision 2.
+- Copycat (Hofstadter and Mitchell): analogy-making by stochastic search.
+  `fargonauts/copycat` has 129 stars, last push 2025-04-23. Inference
+  heavy by design; the opposite of this tool.
+- egg (`egraphs-good/egg`, Rust): equality saturation over e-graphs, 1,874
+  stars, last push 2026-09-28. Proves two terms equal under rewrite
+  rules. Close in spirit (structure-preserving rewrites) but works on
+  terms, not on whole problem statements, and it searches.
+- Catlab.jl (`AlgebraicJulia/Catlab.jl`): applied category theory, 734
+  stars, last push 2026-11-24. Its schemas and functors are the
+  mathematical form of "a puzzle" and "a mapping". Julia, and far broader
+  than this tool. The notation borrows the idea (a mapping is a
+  structure-preserving functor), not the library.
+- TRIZ: a catalogue of inventive principles for recasting engineering
+  problems. `gh search repos TRIZ --sort stars` returns no tool for it in
+  its top 3 (an AUR helper, an ideation skill, a fiction mapper). It is a
+  checklist, not a checked notation.
+- Pólya, "How to Solve It" (1945): "do you know a related problem?" is the
+  heuristic this tool makes checkable.
+
+# Notation sketch
+
+A puzzle declares sorts (kinds of piece), relations with fixed arity and
+sorts, unknowns, rules and a goal. Nothing is implicit: every name has a
+declared sort, every quantifier names its variables and their sorts, and
+there are no defaults.
+
+```
+puzzle exam-schedule
+  sort Exam
+  sort Slot
+  rel  SharesStudent(Exam, Exam)
+  find at: Exam -> Slot
+  rule r1: forall a: Exam, b: Exam. SharesStudent(a, b) => at(a) != at(b)
+  goal at
+```
+
+```
+puzzle graph-colouring
+  sort Node
+  sort Colour
+  rel  Edge(Node, Node)
+  find paint: Node -> Colour
+  rule c1: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)
+  goal paint
+```
+
+A mapping names every element of the source and where it goes. Anything
+not carried over is listed under `drops`; anything the target needs that
+the source lacks is listed under `adds`. A mapping with empty `drops` and
+`adds` is an exact disguise; otherwise it is "similar enough but
+different", and the difference is on the page.
+
+```
+map exam-schedule -> graph-colouring
+  sort Exam => Node
+  sort Slot => Colour
+  rel  SharesStudent => Edge
+  find at => paint
+  rule r1 => c1
+  drops none
+  adds  none
+```
+
+# Config sketch
+
+None planned. A puzzle file and a mapping file are the whole input. Open
+question 4 asks whether a project file is needed to group them.
+
+# CLI sketch
+
+```
+puzzle check  exam-schedule.puz             # well-formed? exit 0 or list errors
+puzzle check  exam-to-colouring.map         # mapping holds? list kept/dropped/added
+puzzle show   exam-to-colouring.map         # print source and target side by side
+puzzle fmt    exam-schedule.puz             # canonical layout, one form only
+```
+
+Exit codes: 0 holds, 1 refused (with each reason, file and line), 2 bad
+input (cannot parse).
+
+# Decisions, round 1 (2026-11-26): the owner's stated intent
+
+1. Implementation in Rust, under the paradigm's Rust seed. Local.
+2. "As inference free as possible." Proposed reading, to confirm in gap
+   round 1 (open question 2): the tool never guesses. It does not search
+   for mappings, infer missing sorts, fill defaults or score similarity.
+   Everything it reports follows mechanically from what the files say.
+   Local.
+3. Purpose: abstract any problem into another that is the same or
+   "similar enough but different", with the difference stated. Local.
+
+# Non-goals
+
+- Solving puzzles. The tool checks statements and mappings; a solver can
+  come later, behind its own decision.
+- Finding analogies automatically, by search, scoring or an LLM
+  (decision 2).
+- A general theorem prover. Rule checking stays syntactic and
+  structural (open question 3).
+- A GUI.
+
+# Prior art and rejected designs
+
+- Reuse SME's scoring to rank candidate mappings: rejected by decision 2;
+  a score is inference.
+- Embed the notation in Rust as a macro DSL: rejected for now; a puzzle
+  should be readable and writable by someone who does not know Rust.
+- Use an existing format (JSON, YAML, KDL) for puzzles: rejected for now;
+  their defaults, implicit typing and optional keys work against
+  decision 2. Open question 5 keeps this open.
+
+# Open questions
+
+1. Name: keep `puzzle-notation`, or a `-lith` fleet name? Binary name
+   `puzzle`, or something less generic?
+2. Decision 2's reading. Does "inference free" mean (a) the tool never
+   guesses or searches (proposed), (b) Rust code with no type inference,
+   i.e. explicit types on every `let` and closure, or (c) both? Note: no
+   clippy lint forces types on `let`, so (b) needs its own checker.
+3. How deep does mapping checking go? (a) structural only: sorts, arities
+   and rule shapes line up under the renaming (proposed for v1); (b) also
+   that each mapped rule is the same formula after renaming; (c) semantic
+   equivalence, which needs a prover and is inference.
+4. Is a mapping allowed to be partial, many-to-one, or to map one
+   relation to a formula (e.g. `Edge(u, v) => SharesStudent(u, v) or
+   SharesStudent(v, u)`)? Each step adds power and checking cost.
+5. Own text format (proposed) versus a strict subset of an existing one.
+6. Do mappings compose (`A -> B` and `B -> C` gives `A -> C`), and should
+   the tool check a chain?
+7. A starter catalogue of known disguises (Sudoku as exact cover, Hanoi
+   as Gray code, scheduling as colouring) shipped as examples and tests?
+8. Library crate plus CLI, or CLI only?
+9. Public on GitHub from the start, or private until the spec run?
