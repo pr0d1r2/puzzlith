@@ -28,13 +28,14 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §I INTERFACES
 
-- lib: `equivalent(a, b, bound) -> Equal | Differ{model} | Unknown`
-- lib: `find_fill(&Puzzle, &Given, bound) -> Found(Fill) | None | Unknown`
+- lib: `equivalent(a, b, &Bound) -> Verdict`: `Equal{models}` | `Differ{model, a, b}`; `Bound{size, models}`: each sort 1..=size elements, `models` interpretations tried
+- model: a deterministic interpretation, numbered: sort sizes, relations, functions & free constants drawn from SplitMix64 of (model number, symbol, arguments); free constants & function values are integers -2..=2. both formulas are evaluated on the same model, by the oracle's own evaluator, independent of `canon` & `eval`
+- lib: `find_fill(..)` for `synth` of any puzzle (D56): waits for T3
 
 ## §V INVARIANTS
 
-V1: `Differ` carries a model on which `eval` gives the 2 formulas different values.
-V2: `Equal` claims only "equal ∀ domains ≤ bound"; reported w/ bound.
+V1: `Differ` carries the model number on which the 2 formulas take different truth values, & both values; re-evaluating that model reproduces it.
+V2: `Equal` claims only "equal on every model tried", reported w/ the bound & count; ⊥ a proof.
 V3: search order fixed ∴ same inputs → same answer & same model (`.:V2`).
 V4: `Found` fill checked by `eval` before return.
 
