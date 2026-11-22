@@ -17,7 +17,7 @@ lens       4200
 map        4000
 measure    4300
 oracle     3800
-suggest    3200
+suggest    3700
 syntax     4500
 synth      3400
 
@@ -41,3 +41,7 @@ synth      3400
 # 2026-11-27: eval raised 3400 -> 3700 and oracle 3400 -> 3800. Neither
 # node grew: the root chain both load gained `--deep`'s bound and the
 # `.none` claim file. oracle keeps room for its optional `z3` (T4).
+
+# 2026-11-27: suggest raised 3200 -> 3700. Stating the embedding, the
+# exact ranking and the catalogue argument (T1, T2) fills it to 3,291;
+# room is left for a learned local model behind the same ranking.
