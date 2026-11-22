@@ -227,6 +227,7 @@ input (cannot parse).
    (dense ANN search into atom spheres, Tanimoto, interval IoU) becomes a
    catalogue mapping with explicit `drops`. For example, approximate
    nprobe modes drop exact recall. Pending owner go-ahead. Local.
+   Superseded by decision 16.
 
 # Decisions, round 4 (2026-11-27): scope
 
@@ -301,6 +302,14 @@ input (cannot parse).
     the paradigm's habit (open question 15). This file names no author
     and links no post; it may name public repositories that serve as
     examples. Closes open question 15. Local.
+
+16. No separate index-topology round. Its recastings ship as example
+    lenses in the catalogue of open question 7: dense ANN search as atom
+    spheres, Tanimoto similarity and interval IoU, each a mapping whose
+    `drops` name the guarantee it gives up (approximate nprobe modes drop
+    exact recall). They are the catalogue's tests for mappings that drop
+    a guarantee and for distance components (decision 11). Supersedes
+    decision 7. Local.
 
 # Non-goals
 
