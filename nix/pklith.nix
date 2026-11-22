@@ -9,6 +9,7 @@ catalog: [
   catalog.gnugrep
   catalog.itok
   catalog.markdownlint-cli
+  catalog.microlith
   catalog.nixfmt
   catalog.ripsecrets
   catalog.rustfmt
