@@ -89,6 +89,85 @@ Recount each with
 - Pólya, "How to Solve It" (1945): "do you know a related problem?" is the
   heuristic this tool makes checkable.
 
+## Extended 2026-11-27: modelling languages, mappings, Rust crates
+
+Recount repositories as above; recount crates with
+`curl -s -H 'User-Agent: survey-script' https://crates.io/api/v1/crates/<name>`
+(recent is about 90 days; a 404 means no such crate).
+
+Closest prior art, any language:
+
+- Essence and Conjure (`conjure-cp/conjure`, Haskell): 120 stars, last
+  push 2026-11-12, BSD-3-Clause style. Essence has `given` (parameters,
+  data in separate `.param` files), `find` and `such that`; this
+  notation's `given`/`find` split follows it (decision 45). Conjure
+  refines one spec into several models by built-in rules, translates
+  data down (`translate-parameter`) and answers back up
+  (`translate-solution`). Every refinement is meant to be equivalent and
+  goes only downward; mappings are not written or checked one by one,
+  and nothing lists drops or adds. Its refinements look like one kind of
+  lens: exact, representation-changing.
+- conjure-oxide (`conjure-cp/conjure-oxide`, Rust): 28 stars, last push
+  2026-11-27, MPL-2.0 by its LICENSE file; none of its crates is on
+  crates.io (`conjure-cp`: 404). A rewrite engine from Essence to
+  solvers, not a mapping checker. The closest Rust project.
+- Specware (`KestrelInstitute/Specware`): 29 stars, last push
+  2022-02-25, BSD-2-Clause. Spec morphisms rename symbols and turn axioms
+  into proof obligations, the classical form of decision 10's "same
+  formula after renaming". No data, no answers, no drops or adds;
+  inactive.
+- Hets (`spechub/Hets`): 64 stars, last push 2025-10-07, GPL-2.0.
+  Checked translations between specifications and logics; proof
+  oriented, no answers mapped back. Copyleft, so idea only (decision 44).
+- TLA+ (`tlaplus/tlaplus`): 3,309 stars, last push 2026-11-26, MIT.
+  Refinement mappings (`INSTANCE ... WITH`) checked by TLC, for state
+  machines, not for answers.
+- MiniZinc (`MiniZinc/libminizinc`): 706 stars, last push 2026-11-25,
+  MPL-2.0. Solver-independent modelling; its checker models re-check
+  every solver answer, prior art for decision 6. No mappings between
+  models.
+- Alloy (`AlloyTools/org.alloytools.alloy`): 894 stars, last push
+  2026-06-11, MIT by its LICENSE file. Sorts and relations with bounded
+  checking through SAT, the shape of decision 37's oracle.
+- clingo (`potassco/clingo`): 866 stars, last push 2026-11-26, MIT; a
+  solver language without mappings.
+- RPX (arXiv 2611.15035, 2026-11-11): checks agent-made MILP
+  reformulations in exact arithmetic, both ways, mapping answers back;
+  certified all 240 MIPLIB 2017 instances. MILP only, no notation, no
+  code found. The closest current work.
+- EquivaMap (arXiv 2502.14760, ICML 2025): an LLM proposes a variable
+  mapping between two optimisation models and a light check confirms
+  it. The proposer is untrusted and the checker decides, as in
+  decision 33.
+
+Rust crates that may serve as dependencies (licence in brackets):
+
+- Solvers: `pumpkin-solver` 0.5.0, 21,705 recent, proof logging [MIT OR
+  Apache-2.0]; `huub` 100.1.0 [MPL-2.0]; `z3` 0.25.0, 854,800 recent
+  [MIT]; `varisat` 0.2.2, last release 2020 [MIT/Apache-2.0];
+  `splr` 0.19.0 [MPL-2.0]; `rustsat` 0.7.5 [MIT].
+- Canonical forms: `canonical-form` 0.12.0, pure Rust [MIT];
+  `nauty-pet` 0.15.0, nauty through FFI [Apache-2.0].
+- Exact numbers: `num-rational` 0.4.2 with `num-bigint` 0.5.1
+  [MIT/Apache-2.0]; `dashu-ratio` 0.6.1 [MIT OR Apache-2.0]. Rejected as
+  copyleft: `rug` [LGPL-3.0+], `malachite` [LGPL-3.0-only].
+- Intervals and sums: `inari` 2.0.0 [MIT]; `xsum` 0.1.6, exact float
+  summation, a candidate for decision 43 [MIT].
+- Testing: `proptest` 1.12.0 [MIT OR Apache-2.0]; `cargo-fuzz` 0.13.2
+  [MIT OR Apache-2.0]; `libfuzzer-sys` 0.4.13 [(MIT OR Apache-2.0) AND
+  NCSA]; `arbitrary` 1.5.0 [MIT OR Apache-2.0].
+- Formulas: `egg` 0.11.0 and `egglog` 3.0.0 [MIT]: equality modulo
+  rewrites, a canonical form only with deterministic extraction.
+- Nearest in spirit: `panproto-lens` 0.78.0 [MIT] (`panproto/panproto`,
+  84 stars, last push 2026-11-26): schema lenses that keep what they
+  drop in a "complement", for data schemas, not problems.
+
+Searches of crates.io for "problem reformulation", "analogy",
+"structure mapping" and "abstraction refinement" found nothing
+relevant. No project found, in Rust or elsewhere, combines written
+lenses with explicit drops and adds, a canonical-form check of each
+lens, and answers mapped back and re-checked without an LLM.
+
 # Notation sketch
 
 One running example, small enough to check by hand: a class party.
