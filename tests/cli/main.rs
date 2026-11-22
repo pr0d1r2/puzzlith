@@ -797,7 +797,7 @@ fn fmt_lays_out_a_report() {
     let (code, _, err) = run(&["fmt", &f]);
     assert_eq!(code, 2);
     assert!(
-        err.ends_with("party.report:15:1: the report ends before its `exit` line\n"),
+        err.ends_with("party.report:16:1: the report ends before its `exit` line\n"),
         "{err}"
     );
 }

@@ -379,7 +379,17 @@ fn load_map(path: &Path, src: Option<&[Puzzle]>) -> Result<(Lens, MapReport), St
 fn fmt(file: &str, check_only: bool) -> Done {
     let path = Path::new(file);
     let text = read(path)?;
-    let canonical = syntax::fmt(file, &text).map_err(refused(2))?;
+    // A report's format belongs to `lens`, which reads it back (D58).
+    let report = text
+        .lines()
+        .nth(1)
+        .is_some_and(|l| l.split_whitespace().next() == Some("report"));
+    let canonical = if report {
+        lens::fmt_report(file, &text)
+    } else {
+        syntax::fmt(file, &text)
+    }
+    .map_err(refused(2))?;
     if canonical == text {
         return Ok((0, String::new()));
     }
