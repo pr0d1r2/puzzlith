@@ -167,15 +167,22 @@ fn decl() -> impl Strategy<Value = Decl> {
             params,
             body
         }),
-        (name(), ty(), ty(), exactness, name()).prop_map(|(name, input, output, exactness, by)| {
-            Decl::Measure {
+        (
+            name(),
+            ty(),
+            ty(),
+            exactness,
+            name(),
+            prop::collection::vec(name(), 0..3)
+        )
+            .prop_map(|(name, input, output, exactness, by, also)| Decl::Measure {
                 name,
                 input,
                 output,
                 exactness,
                 by,
-            }
-        }),
+                also,
+            }),
         (prop::collection::vec(name(), 1..3), objective)
             .prop_map(|(finds, objective)| Decl::Goal { finds, objective }),
         prop::collection::vec(formula(), 1..3).prop_map(Decl::Target),

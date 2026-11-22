@@ -91,6 +91,7 @@ fn the_party_puzzle_parses() {
                 output: Type::Int,
                 exactness: Exactness::Exact,
                 by: n("group-max-noise"),
+                also: vec![],
             },
             Decl::Goal {
                 finds: vec![n("seat")],
@@ -467,4 +468,18 @@ fn a_no_solution_claim_parses_or_says_why_not() {
             "{bad:?}: {r:?}"
         );
     }
+}
+
+#[test]
+fn a_measure_names_more_implementations_with_also() {
+    let p = parse_puzzle(
+        "p",
+        "puzzle-notation 1\npuzzle p\n  measure m: (K -> T) -> Int exact by a also b, c\n",
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    assert!(
+        matches!(p.decls.first(), Some(Decl::Measure { by, also, .. }) if by == &n("a") && also == &vec![n("b"), n("c")]),
+        "{:?}",
+        p.decls
+    );
 }

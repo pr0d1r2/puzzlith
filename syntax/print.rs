@@ -169,10 +169,16 @@ fn decl(d: &Decl) -> String {
             output,
             exactness: e,
             by,
+            also,
         } => {
             let t = Type::Func(Box::new(input.clone()), Box::new(output.clone()));
+            let also = if also.is_empty() {
+                String::new()
+            } else {
+                format!(" also {}", names(also))
+            };
             format!(
-                "measure {}: {} {} by {}",
+                "measure {}: {} {} by {}{also}",
                 name.0,
                 ty(&t),
                 exactness(e),

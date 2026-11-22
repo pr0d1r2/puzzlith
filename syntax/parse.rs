@@ -520,6 +520,7 @@ impl<'f> Cursor<'f> {
             output,
             exactness,
             by: self.name()?,
+            also: Vec::new(),
         })
     }
 

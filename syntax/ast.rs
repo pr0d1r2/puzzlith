@@ -170,13 +170,15 @@ pub enum Decl {
         params: Vec<Binder>,
         body: Formula,
     },
-    /// `measure m: A -> B <exactness> by <impl>`
+    /// `measure m: A -> B <exactness> by <impl> [also <impl>, ..]`
     Measure {
         name: Name,
         input: Type,
         output: Type,
         exactness: Exactness,
         by: Name,
+        /// `also <name>, ..`: more implementations, for cross checks.
+        also: Vec<Name>,
     },
     /// `goal f, .. [minimise m | maximise m]`
     Goal {
