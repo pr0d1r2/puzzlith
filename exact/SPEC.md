@@ -57,7 +57,7 @@ T4|x|`repro_sum` by exact accumulation & 1 round to nearest|V4
 T5|x|`exact_dot`|V5
 T6|x|`Rational::parse` reads decimal & scientific literals, exactly (`1e-9` = 1/10^9)|V1,V5
 T7|x|`Interval::from_rational`: nearest floats, widened until exact comparison shows enclosure|V2
-T8|.|`ExactError` `Display` in plain words; callers print it ⊥ `{:?}`|-
+T8|x|`ExactError` `Display` in plain words; callers print it ⊥ `{:?}`|-
 
 ## §B BUGS
 

@@ -46,7 +46,14 @@ pub enum ExactError {
 }
 
 impl std::fmt::Display for ExactError {
-    fn fmt(&self, _f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!("exact T8")
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::DivideByZero => "division by zero",
+            Self::Malformed => "not a number: write an integer, n/d, a decimal or 1e-9",
+            Self::NotFinite => {
+                "not finite: infinite, NaN, too large, or an interval whose ends are out of order"
+            }
+            Self::LengthMismatch => "the two vectors have different lengths",
+        })
     }
 }
