@@ -494,7 +494,7 @@ input (cannot parse).
     declare a precision ladder, cheapest step first, each step with its
     own tolerance checked by decision 38, for example
     `measure tm: Protein -> Real ladder (f32 within 0.001, f64 within
-    1e-9, exact)`. `gather` runs the first step on the whole batch,
+    1e-9, exact)`. Decision 43 adds a reproducible step. `gather` runs the first step on the whole batch,
     then re-runs only the components that read `undecided` (decision
     38), or whose implementations disagree (decision 36), on the next
     step, until each is decided or the ladder ends; then it stays
@@ -543,6 +543,16 @@ input (cannot parse).
     `certified`, above `confirmed` (decision 36): it no longer rests on
     trusting the measure. A witness that fails its check refuses the
     component. Local.
+
+43. A precision ladder (decision 39) may include a reproducible
+    summation step, after binned reproducible summation (Demmel and
+    Nguyen, ReproBLAS, 2013) and Kulisch's exact accumulator (1970s).
+    Such a step gives bit-identical floating-point sums in any order and
+    on any hardware, so it counts as `exact` under decision 31 even on a
+    GPU, at far less cost than exact rationals. It sits between f64 and
+    exact on the ladder. ReproBLAS is recent enough for a patent to be
+    in force, so decision 44's patent search comes before the step
+    ships. Local.
 
 # Non-goals
 
