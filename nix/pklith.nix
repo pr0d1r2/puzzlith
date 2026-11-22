@@ -3,6 +3,7 @@
 # with pklith's catalog namespace (nixpkgs plus the tools nixpkgs lacks).
 catalog: [
   catalog.cargo
+  catalog.cargo-deny
   catalog.cargo-deployment-target
   catalog.cargo-universal
   catalog.clippy

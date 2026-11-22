@@ -13,6 +13,7 @@ no-stash|gate|gnugrep|-|! grep -nE 'stash *= *(true\|"git"\|"patch-file")' hk.pk
 cargo-test|test|cargo|**/*.rs, **/Cargo.toml, Cargo.lock|cargo test --workspace --all-targets --quiet|-|-|a test fails (root T5)
 tdd-order|test|-|-|pklith check --range "$(cat .tdd-base)..HEAD"|-|-|a commit changed a module file before its mirror test; commit the test first or with it
 coverage|coverage|sherd|**/*.rs, **/Cargo.toml, .coverage|sherd coverage --check|-|-|line coverage fell below the floor in .coverage (root T6)
+cargo-deny|supply|cargo-deny|**/Cargo.toml, Cargo.lock, deny.toml|cargo deny --offline --workspace check licenses bans|-|-|a dependency licence is off the permissive list, or a ban is broken (root V13)
 
 ## rules
 id|kind|select|target|except
@@ -34,6 +35,7 @@ mirror-order-suggest|tdd-order|suggest/main.rs|suggest/tests/main.rs|-
 type|checks|min|exempt
 *|trailing-whitespace, final-newline, line-endings, no-bom, no-merge-conflict, no-case-conflict, no-broken-symlinks, no-private-key, ripsecrets, typos, editorconfig-checker, no-local-paths, itok|-|-
 LICENSE|-|-|MIT licence text, never edited; hygiene steps only
+path:deny.toml|taplo, cargo-deny|-|-
 editorconfig|-|-|written by pklith (seed or gen)
 coverage|coverage|-|-
 envrc|-|-|two-line direnv entry (`use flake`); hygiene steps only
@@ -45,11 +47,11 @@ yaml|yamllint|-|-
 md|markdownlint|-|-
 nix|nixfmt, statix, deadnix|-|-
 path:**/Cargo.lock|cargo-universal|-|-
-path:**/Cargo.toml|taplo, cargo-deployment-target, cargo-universal|-|-
+path:**/Cargo.toml|taplo, cargo-deny, cargo-deployment-target, cargo-universal|-|-
 path:**/SPEC.md|markdownlint, mth-fmt, mth-check, sherd-check, sherd-nav, sherd-budget|-|-
 path:.cargo/config.toml|taplo, cargo-deployment-target|-|-
 path:.context-limits|sherd-budget|-|-
-path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal|-|-
+path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal, cargo-deny|-|-
 path:flake.lock|-|-|written by `nix flake lock`; hygiene steps only
 pklith|gen-check, pklith-check, confirm, tdd-order|-|-
 pkl|no-stash|-|-

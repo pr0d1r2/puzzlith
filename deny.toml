@@ -1,0 +1,25 @@
+# Dependency policy (root §C, V13, decisions 44 and 54): permissive
+# licences only. GPL, LGPL, AGPL and proprietary code are refused; a
+# technique only available in such code is reimplemented from its paper.
+
+[licenses]
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "CC0-1.0",
+  "NCSA",
+  "MPL-2.0",
+]
+confidence-threshold = 0.93
+# The list is the policy, not an inventory: most entries match no
+# dependency yet.
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
