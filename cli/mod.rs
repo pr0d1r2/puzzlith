@@ -10,8 +10,8 @@ use crate::measure::{
 use crate::oracle::Bound;
 use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, MapLine, Name, Puzzle, Refusal};
 use crate::syntax::{
-    self, check_given, check_puzzle, parse_fill, parse_lenses, parse_map, parse_none, parse_puzzle,
-    print_fill, print_given, print_puzzle,
+    self, check_fill, check_given, check_puzzle, parse_fill, parse_lenses, parse_map, parse_none,
+    parse_puzzle, print_fill, print_given, print_puzzle,
 };
 use crate::synth as synthetic;
 use std::io::Write;
@@ -73,6 +73,14 @@ fn refused(code: u8) -> impl Fn(Refusal) -> Stop {
             format!("{}:{}:{}: {}\n", r.file, r.pos.line, r.pos.col, r.reason),
         )
     }
+}
+
+/// The fill at `path`, parsed (exit 2) and checked against `chain` and the
+/// data it answers (exit 1), refused at its line either way (root V14).
+fn fill(path: &Path, chain: &[&Puzzle], given: &Given) -> Result<Fill, Stop> {
+    let (file, text) = (path.display().to_string(), read(path)?);
+    parse_fill(&file, &text).map_err(refused(2))?;
+    check_fill(chain, given, &file, &text).map_err(refused(1))
 }
 
 fn dir(path: &Path) -> PathBuf {
@@ -185,8 +193,7 @@ fn cross_check(dir: &str) -> Done {
         )
         .map_err(refused(1))?;
         let fill_path = side("fill");
-        let fill =
-            parse_fill(&fill_path.display().to_string(), &read(&fill_path)?).map_err(refused(2))?;
+        let fill = fill(&fill_path, &chain, &given)?;
         let reg = catalogue(allowlist()?, &puzzles);
         let ctx = Context {
             given: &given,
@@ -404,9 +411,7 @@ fn gather(lenses: &str, given: &str, results: &str) -> Done {
     for l in &loaded {
         let path = Path::new(results).join(format!("{}.fill", l.name.0));
         fills.push(match path.exists() {
-            true => {
-                Some(parse_fill(&path.display().to_string(), &read(&path)?).map_err(refused(2))?)
-            }
+            true => Some(fill(&path, &refs(&l.dst), &l.brief)?),
             false => None,
         });
         refuted.push(none_claim(

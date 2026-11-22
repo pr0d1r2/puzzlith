@@ -425,7 +425,13 @@ fn split_and_gather_refuse_what_they_cannot_do() {
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let (code, _, err) = run(&["gather", &lenses, &given, &results.display().to_string()]);
-    assert!(code == 1 && err.contains("names `party-tables`"), "{err}");
+    assert!(
+        code == 1
+            && err.ends_with(
+                "colouring.fill:2:1: this fill is for `party-tables`, not `graph-colouring`\n"
+            ),
+        "{err}"
+    );
     let partial = read(&d.join("party-to-colouring.map")).replace(
         "elements ana => n1, ben => n2, cai => n3, dan => n4",
         "elements ana => n1",
