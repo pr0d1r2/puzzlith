@@ -374,6 +374,11 @@ input (cannot parse).
     stage can lose is listed under `drops`, as in decision 16. Closes
     open question 14. Local.
 
+29. A session returns the lens puzzle in the notation with its `find`s
+    filled in (open question 20). `gather` parses it like any puzzle
+    file and refuses a result that changes anything but the fills.
+    Closes open question 20. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -415,7 +420,4 @@ input (cannot parse).
 17. Closed by decision 12.
 18. Closed by decision 13.
 19. Closed by decision 14.
-20. Result format from a session: the lens puzzle's own notation with
-    the `find`s filled in (proposed), so `gather` parses it like any
-    other file and rejects a result that changed anything but the
-    fills.
+20. Closed by decision 29.
