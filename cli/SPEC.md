@@ -29,7 +29,7 @@ sib|suggest|optional lens-suggestion companion, local model
 
 - lib: `run(args, stdout, stderr) -> u8`: the whole command in process, so tests reach it; `main` only passes `std::env::args` & exits with the code
 - cmd: `puzzle check <x.puz> [<x.given>]` · `puzzle check <m.map>` · `puzzle fmt [--check] <file>` · `puzzle split <l.lenses> <x.given> <out-dir>` · `puzzle gather <l.lenses> <x.given> <results-dir>` · `puzzle synth <x.puz> <size> <seed> <out-dir>` · `puzzle extend <m.map>` · `puzzle show <m.map>`
-- `check --deep <size> <models> <m.map>`: `check`'s lines, then per mapped rule `deep <a> => <b> equal <models> models size <size>`; `Differ` → exit 1 naming model & both truths
+- `check --deep <size> <models> <m.map>`: `check`'s lines, then per mapped rule `deep <a> => <b> equal <models> models size <size>`; `Differ` → exit 1 naming model & both truths; size or models 0 → exit 2 naming it (0 models proves nothing)
 - `check --cross <dir>`: each `<p>.puz` in dir, name order, w/ `<p>.given` & `<p>.fill`; registry = catalogue + allowlist `$XDG_CONFIG_HOME/puzzle-notation/measures` if present, background; targets evaluated, every measure call rerun by `by` + `also` impls via `measure::cross`; 1 line per call `cross <p> <measure> confirmed | single`; disagree → exit 1 w/ every value
 - `extend` prints `puzzle <src>-extended extends <src>` w/ the target's declaration of every name the map adds: a skeleton, ⊥ checked (D30)
 - `show` prints 1 line per mapped item: source declaration `=>` target declaration, then the drops & adds
@@ -37,7 +37,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - `split` writes `<out-dir>/<lens>/` holding the lens puzzle files and `<lens puzzle>.given`, nothing of the original (`lens:V1`)
 - `fmt` rewrites the file in place; `--check` writes nothing, exit 1 when it would change; a `report` header → `lens::fmt_report`
 - measures: built-in catalogue: `group-max-<f>` = `GroupMax` over given fn `f` · `tanimoto-<R>` = `Tanimoto` over relation `R` · `interval-iou` = `IntervalIou` over given fns `start`, `end`
-- out: reports & printed files on stdout; refusals on stderr as `file:line:col: reason`; parse failures exit 2, check failures exit 1
+- out: reports & printed files on stdout; refusals on stderr as `file:line:col: reason`; unreadable file → `<path>: cannot read it: <reason>`, ⊥ `os error` codes; parse failures exit 2, check failures exit 1
 - args: `help` → usage on stdout, exit 0, 1 form per line + purpose. bad args → stderr, exit 2: unknown command named as unknown; known command → args it got + only its forms
 
 ## §V INVARIANTS
