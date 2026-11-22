@@ -12,7 +12,6 @@ local all = (generated.steps) { ...generated.push }
 hooks {
   ["pre-commit"] {
     fix = true
-    stash = "git"
     steps = generated.steps
   }
   ["pre-push"] {

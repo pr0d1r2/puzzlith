@@ -9,6 +9,7 @@ id|category|nix|glob|check|fix|env|msg
 gen-check|gate|-|-|pklith gen --check|-|-|a step in hk.pklith.pkl no longer matches .pklith; run `pklith gen`
 pklith-check|gate|-|-|pklith check|-|-|a tracked file type has no row in .pklith, or a row matches nothing
 confirm|gate|-|-|pklith confirm|-|-|the gate is incomplete, stale, unrunnable or evaluates to no steps
+no-stash|gate|gnugrep|-|! grep -nE 'stash *= *(true\|"git"\|"patch-file")' hk.pkl|-|-|hk.pkl stashes in a hook; parallel wave worktrees share git stash (paradigm/V15)
 
 ## types
 type|checks|min|exempt
@@ -29,7 +30,7 @@ path:.context-limits|sherd-budget|-|-
 path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal|-|-
 path:flake.lock|-|-|written by `nix flake lock`; hygiene steps only
 pklith|gen-check, pklith-check, confirm|-|-
-pkl|-|-|written by pklith (seed or gen)
+pkl|no-stash|-|-
 pre-commit|-|-|written by pklith (seed or gen)
 pre-push|-|-|written by pklith (seed or gen)
 rs|rustfmt, clippy, cargo-universal, sherd-check|-|-
