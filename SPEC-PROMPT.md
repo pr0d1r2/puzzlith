@@ -345,6 +345,10 @@ input (cannot parse).
     API; the CLI is a thin layer over it. Closes open question 8.
     Local.
 
+23. The repository stays private until the spec run, then goes public
+    on GitHub as `pr0d1r2/puzzle-notation` (open question 9). Closes
+    open question 9. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -375,7 +379,7 @@ input (cannot parse).
 6. Closed by decision 20.
 7. Closed by decision 21.
 8. Closed by decision 22.
-9. Public on GitHub from the start, or private until the spec run?
+9. Closed by decision 23.
 10. Hard versus soft gates. Should every rule declare `hard` (fails to
     zero) or `graded` (a factor), with the tool refusing a graded rule
     named as a gate? In the upstream fold gate, TM 0.333 gives factor
