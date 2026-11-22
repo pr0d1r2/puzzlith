@@ -148,9 +148,18 @@ input (cannot parse).
    round 1 (open question 2): the tool never guesses. It does not search
    for mappings, infer missing sorts, fill defaults or score similarity.
    Everything it reports follows mechanically from what the files say.
-   Local.
+   Local. Reading settled by decision 4.
 3. Purpose: abstract any problem into another that is the same or
    "similar enough but different", with the difference stated. Local.
+
+# Decisions, round 2 (2026-11-26): gap round 1
+
+4. "Inference" in decision 2 means LLM inference, not Rust type
+   inference. Use as little LLM as possible, zero where it can be done:
+   most things get a deterministic implementation. Rust type inference
+   stays allowed. A deterministic solver (SAT, bounded model check) is an
+   implementation, not inference, so decision 4 does not rule one out.
+   Closes open question 2. Candidate for the paradigm.
 
 # Non-goals
 
@@ -176,14 +185,12 @@ input (cannot parse).
 
 1. Name: keep `puzzle-notation`, or a `-lith` fleet name? Binary name
    `puzzle`, or something less generic?
-2. Decision 2's reading. Does "inference free" mean (a) the tool never
-   guesses or searches (proposed), (b) Rust code with no type inference,
-   i.e. explicit types on every `let` and closure, or (c) both? Note: no
-   clippy lint forces types on `let`, so (b) needs its own checker.
+2. Closed by decision 4.
 3. How deep does mapping checking go? (a) structural only: sorts, arities
-   and rule shapes line up under the renaming (proposed for v1); (b) also
-   that each mapped rule is the same formula after renaming; (c) semantic
-   equivalence, which needs a prover and is inference.
+   and rule shapes line up under the renaming; (b) also that each mapped
+   rule is the same formula after renaming, up to a canonical form
+   (proposed for v1); (c) semantic equivalence by a deterministic solver,
+   bounded to finite domain sizes, with "unknown" as a possible answer.
 4. Is a mapping allowed to be partial, many-to-one, or to map one
    relation to a formula (e.g. `Edge(u, v) => SharesStudent(u, v) or
    SharesStudent(v, u)`)? Each step adds power and checking cost.
