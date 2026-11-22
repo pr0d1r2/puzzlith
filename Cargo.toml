@@ -1,0 +1,17 @@
+[package]
+name = "puzzle-notation"
+description = "Puzzles, lenses and answers mapped back, checked deterministically"
+edition = "2024"
+license = "MIT"
+version = "0.0.0"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[[bin]]
+name = "puzzle"
+path = "cli/main.rs"
+
+[workspace]
+members = ["suggest"]

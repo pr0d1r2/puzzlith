@@ -124,7 +124,7 @@ V14: fill, given & map from others = untrusted input: refused w/ reason, file & 
 ## §T TASKS
 
 id|status|task|cites
-T1|.|scaffold: root `Cargo.toml` (package `puzzle-notation`, `[lib] path = "lib.rs"`, bin `puzzle`, workspace member `suggest`), 10 module dirs w/ `mod.rs`, MIT `LICENSE`|V12,V13
+T1|x|scaffold: root `Cargo.toml` (package `puzzle-notation`, `[lib] path = "lib.rs"`, bin `puzzle`, workspace member `suggest`), 10 module dirs w/ `mod.rs`, MIT `LICENSE`|V12,V13
 T2|x|dev shell: nix flake pins toolchain, `mth`, `sherd`, `itok`, `cargo-deny`, `cargo-fuzz`, `hk`|-
 T3|.|guardrail: `rustfmt` check|-
 T4|.|guardrail: `clippy -D warnings`|-
