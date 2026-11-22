@@ -15,6 +15,7 @@ LINEAGE: `SPEC-PROMPT.md` (HISTORICAL after this run). where prompt & spec diffe
 dir|owns|⊥owns|tokens
 exact|rationals, outward-rounded intervals, reproducible sums, integer dot products|parsing, rules, measures themselves|-
 syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits|meaning of formulas, evaluation|-
+canon|canonical form of formulas, same-formula check|evaluating formulas on data, the test solver|-
 
 ## §N NAV
 

@@ -10,6 +10,7 @@ rel|path|lens
 up|.|-
 self|syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits
 sib|exact|rationals, outward-rounded intervals, reproducible sums, integer dot products
+sib|canon|canonical form of formulas, same-formula check
 
 ## §C CONSTRAINTS
 
