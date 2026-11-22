@@ -67,7 +67,8 @@ struct LensReport {
     direction: Direction,
     report: MapReport,
     concepts: Vec<Name>,
-    answered: Vec<(Name, bool)>,
+    /// Per goal find, the original's elements it leaves without a value.
+    answered: Vec<(Name, Vec<Name>)>,
     lines: Vec<String>,
     hints: Vec<Name>,
     resolved: bool,
@@ -322,10 +323,14 @@ fn judge(
                     .filter(|(x, _)| x == f)
                     .flat_map(|(_, p)| p.iter().map(|(e, _)| e))
                     .collect();
-                let all = from
+                let missing: Vec<Name> = from
                     .and_then(|s| domains.get(s))
-                    .is_some_and(|es| es.iter().all(|e| given.contains(&e)));
-                answered.push((f.clone(), all));
+                    .into_iter()
+                    .flat_map(|es| es.iter())
+                    .filter(|e| !given.contains(e))
+                    .cloned()
+                    .collect();
+                answered.push((f.clone(), missing));
             }
         }
     }
@@ -374,7 +379,7 @@ fn judge(
     };
     let missing: BTreeSet<Name> = answered
         .iter()
-        .filter(|(_, a)| !a)
+        .filter(|(_, m)| !m.is_empty())
         .map(|(f, _)| f.clone())
         .collect();
     for d in &decls {
@@ -439,7 +444,7 @@ fn judge(
             ));
         }
     }
-    let resolved = !failed && !undecided && answered.iter().all(|(_, a)| *a);
+    let resolved = !failed && !undecided && answered.iter().all(|(_, m)| m.is_empty());
     Ok(LensReport {
         name: lens.name.clone(),
         via: lens.via.clone(),
@@ -533,12 +538,11 @@ pub fn print_report(r: &Report) -> String {
         if !l.concepts.is_empty() {
             out.push_str(&format!("    concepts dropped {}\n", names(&l.concepts)));
         }
-        for (f, a) in &l.answered {
-            out.push_str(&format!(
-                "    {} {}\n",
-                if *a { "answered" } else { "unanswered" },
-                f.0
-            ));
+        for (f, missing) in &l.answered {
+            out.push_str(&match missing.as_slice() {
+                [] => format!("    answered {}\n", f.0),
+                _ => format!("    unanswered {} missing {}\n", f.0, first_ten(missing)),
+            });
         }
         for line in &l.lines {
             out.push_str(&format!("    {line}\n"));
@@ -582,6 +586,15 @@ pub fn print_report(r: &Report) -> String {
         }
     }
     out
+}
+
+/// The first ten of `names`, then how many more there are.
+fn first_ten(names: &[Name]) -> String {
+    let shown: Vec<&str> = names.iter().take(10).map(|n| n.0.as_str()).collect();
+    match names.len().saturating_sub(10) {
+        0 => shown.join(", "),
+        more => format!("{} and {more} more", shown.join(", ")),
+    }
 }
 
 /// The exit code `gather` ends with (root V8).
