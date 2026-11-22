@@ -45,6 +45,19 @@ fn fmt_keeps_needed_parentheses_only() {
 }
 
 #[test]
+fn a_formula_prints_as_a_rule_body() {
+    let p = parse_puzzle(
+        "p",
+        "puzzle-notation 1\npuzzle p\n  rule r: (A or B) and C\n",
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    let Some(Decl::Rule { body, .. }) = p.decls.first() else {
+        panic!("{:?}", p.decls);
+    };
+    assert_eq!(print_formula(body), "(A or B) and C");
+}
+
+#[test]
 fn fmt_refuses_what_it_cannot_parse() {
     assert!(
         fmt("x", "puzzle-notation 1\nnonsense p\n").is_err_and(|r| r.reason.contains("header"))

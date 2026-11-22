@@ -43,11 +43,11 @@ V5: `canonical(canonical(x)) = canonical(x)`.
 ## §T TASKS
 
 id|status|task|cites
-T1|.|`def` expansion, recursion refused|-
-T2|.|normaliser per V3|V3,V4
-T3|.|`same` w/ reason on `Differs`|V2
+T1|x|`def` expansion, recursion refused|-
+T2|x|normaliser per V3|V3,V4
+T3|x|`same` w/ reason on `Differs`|V2
 T4|.|proptest pair generator; soundness test vs `oracle`; candidate log file|V1,V2
-T5|.|idempotence property test|V5
+T5|x|idempotence property test|V5
 
 ## §B BUGS
 

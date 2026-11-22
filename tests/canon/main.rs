@@ -170,3 +170,32 @@ proptest! {
         prop_assert_eq!(same(&f, &d, &c.formula(), &Defs::new(), &Renaming::default()), Ok(Same::Same));
     }
 }
+
+#[test]
+fn constant_division_by_zero_stays_and_bad_literals_are_refused() {
+    assert!(is_same("x = 1 / 0", "x = 1 / 0"));
+    assert!(!is_same("x = 1 / 0", "x = 2 / 0"));
+    let (f, d) = rule("x = 1/0", "");
+    assert!(canonical(&f, &d, &Renaming::default()).is_err_and(|e| e.0.contains("1/0")));
+}
+
+#[test]
+fn exists_constants_and_round_trips() {
+    assert!(is_same(
+        "exists a: K. exists b: K. R(a, b)",
+        "exists x: K, y: K. R(x, y)"
+    ));
+    assert!(!is_same("exists a: K. R(a)", "forall a: K. R(a)"));
+    assert!(is_same("x = 3 - 1", "x = 2"));
+    assert!(is_same("x = y / z", "x = y / z"));
+    assert!(is_same("x + 0 = y", "x = y"));
+    for text in ["exists a: K. R(a)", "A <=> B", "x = y / z", "x * 2 = y"] {
+        let (f, d) = rule(text, "");
+        let c = canonical(&f, &d, &Renaming::default()).unwrap_or_else(|e| panic!("{e:?}"));
+        assert_eq!(
+            canonical(&c.formula(), &Defs::new(), &Renaming::default()),
+            Ok(c),
+            "{text}"
+        );
+    }
+}

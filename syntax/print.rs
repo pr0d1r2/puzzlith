@@ -89,6 +89,11 @@ pub fn print_fill(f: &Fill) -> String {
     file(&format!("fill {}", f.puzzle.0), f.finds.iter().map(line))
 }
 
+/// One formula in canonical layout, as a rule body prints.
+pub fn print_formula(f: &Formula) -> String {
+    formula(f, 0)
+}
+
 /// Any notation file in canonical layout, its kind read from the header.
 pub fn fmt(file: &str, text: &str) -> Result<String, Refusal> {
     let lines = lex::lines(file, text)?;
