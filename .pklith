@@ -15,6 +15,7 @@ tdd-order|test|-|-|pklith check --range "$(cat .tdd-base)..HEAD"|-|-|a commit ch
 coverage|coverage|sherd|**/*.rs, **/Cargo.toml, .coverage|sherd coverage --check|-|-|line coverage fell below the floor in .coverage (root T6)
 cargo-deny|supply|cargo-deny|**/Cargo.toml, Cargo.lock, deny.toml|cargo deny --offline --workspace check licenses bans|-|-|a dependency licence is off the permissive list, or a ban is broken (root V13)
 shellcheck|lint|shellcheck|.githooks/*, .envrc|shellcheck --shell=bash {{files}}|-|-|shell script finding
+flake-lock-graph|supply|jq|flake.lock|jq -e '[.nodes[] \| select(.locked.repo? == "nixpkgs")] \| length == 1' flake.lock|-|-|flake.lock holds more or fewer than one nixpkgs (paradigm/V20)
 
 ## rules
 id|kind|select|target|except
@@ -53,7 +54,7 @@ path:**/SPEC.md|markdownlint, mth-fmt, mth-check, sherd-check, sherd-nav, sherd-
 path:.cargo/config.toml|taplo, cargo-deployment-target|-|-
 path:.context-limits|sherd-budget|-|-
 path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal, cargo-deny|-|-
-path:flake.lock|-|-|written by `nix flake lock`; hygiene steps only
+path:flake.lock|flake-lock-graph|-|-
 pklith|gen-check, pklith-check, confirm, tdd-order|-|-
 pkl|no-stash|-|-
 commit-msg|shellcheck|-|-
