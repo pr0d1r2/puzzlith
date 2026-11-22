@@ -8,6 +8,7 @@ catalog: [
   catalog.editorconfig-checker
   catalog.gnugrep
   catalog.itok
+  catalog.markdownlint-cli
   catalog.nixfmt
   catalog.ripsecrets
   catalog.rustfmt
