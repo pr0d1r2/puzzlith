@@ -14,6 +14,15 @@ hooks {
     fix = true
     steps = generated.steps
   }
+  // Every commit names exactly one paradigm stage (root T11), spelled as
+  // sherdwright's vocabulary: plain stages, or a numbered round.
+  ["commit-msg"] {
+    steps {
+      ["stage-trailer"] {
+        check = #"n=$(grep -c '^Paradigm-Stage:' {{commit_msg_file}}); [ "$n" = 1 ] && grep -qE '^Paradigm-Stage: (intent|spec-run|dev-shell|guardrails|gate|release|backprop|propagation|(gap-round|ck-check-round|wave|reconcile)-[1-9][0-9]*)$' {{commit_msg_file}} || { echo 'stage-trailer: a commit needs exactly one Paradigm-Stage: trailer naming a paradigm stage' >&2; exit 1; }"#
+      }
+    }
+  }
   ["pre-push"] {
     steps = all
   }

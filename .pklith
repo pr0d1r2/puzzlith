@@ -56,6 +56,7 @@ path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal, cargo-d
 path:flake.lock|-|-|written by `nix flake lock`; hygiene steps only
 pklith|gen-check, pklith-check, confirm, tdd-order|-|-
 pkl|no-stash|-|-
+commit-msg|shellcheck|-|-
 pre-commit|shellcheck|-|-
 pre-push|shellcheck|-|-
 tdd-base|tdd-order|-|-
