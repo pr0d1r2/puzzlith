@@ -279,6 +279,14 @@ proptest! {
     }
 
     #[test]
+    fn no_solution_claims_round_trip(puzzle in name(), exhausted in 0u64..1_000_000) {
+        let n = NoSolution { puzzle, exhausted };
+        let text = print_none(&n);
+        prop_assert_eq!(parse_none("n", &text), Ok(n), "{}", text);
+        prop_assert_eq!(fmt("n", &text), Ok(text.clone()));
+    }
+
+    #[test]
     fn givens_maps_lenses_and_fills_round_trip(g in given(), m in map(), l in lenses(), f in fill()) {
         let (gt, mt, lt, ft) = (print_given(&g), print_map(&m), print_lenses(&l), print_fill(&f));
         prop_assert_eq!(parse_given("g", &gt), Ok(g), "{}", gt);
