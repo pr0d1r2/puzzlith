@@ -1,14 +1,279 @@
 //! The `puzzle` command: a thin layer over the modules (D22). Files in,
 //! printed results out, exit codes from the root (root V8).
 
+use crate::lens::{self, LensInput, Original};
+use crate::map::{self, MapReport};
+use crate::measure::{GroupMax, Registry};
+use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, Name, Puzzle, Refusal};
+use crate::syntax::{
+    self, check_given, check_puzzle, parse_fill, parse_lenses, parse_map, parse_puzzle, print_given,
+};
 use std::io::Write;
+use std::path::{Path, PathBuf};
 
 /// The spec node this module implements: its directory name.
 pub const NODE: &str = "cli";
 
+const USAGE: &str = "usage: puzzle check <x.puz> [<x.given>] | check <m.map> | fmt [--check] <file> | split <l.lenses> <x.given> <out-dir> | gather <l.lenses> <x.given> <results-dir>\n";
+
+/// Why a command stopped: its exit code and what to print on stderr.
+struct Stop(u8, String);
+
+type Done = Result<(u8, String), Stop>;
+
 /// Runs the command `args` (without the program name); returns its exit
 /// code.
 pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
-    let _ = (args, out, err);
-    todo!()
+    let a: Vec<&str> = args.iter().map(String::as_str).collect();
+    let result = match a.as_slice() {
+        ["check", file] => check(file, None),
+        ["check", file, given] => check(file, Some(given)),
+        ["fmt", "--check", file] => fmt(file, true),
+        ["fmt", file] if *file != "--check" => fmt(file, false),
+        ["split", lenses, given, dir] => split(lenses, given, dir),
+        ["gather", lenses, given, dir] => gather(lenses, given, dir),
+        _ => Err(Stop(2, USAGE.to_owned())),
+    };
+    let (code, text, problem) = match result {
+        Ok((code, text)) => (code, text, String::new()),
+        Err(Stop(code, msg)) => (code, String::new(), msg),
+    };
+    // A closed pipe is not the command's verdict; the code still is.
+    let _ = out.write_all(text.as_bytes());
+    let _ = err.write_all(problem.as_bytes());
+    code
+}
+
+fn read(path: &Path) -> Result<String, Stop> {
+    std::fs::read_to_string(path).map_err(|e| Stop(2, format!("{}: {e}\n", path.display())))
+}
+
+fn write(path: &Path, text: &str) -> Result<(), Stop> {
+    std::fs::write(path, text).map_err(|e| Stop(2, format!("{}: {e}\n", path.display())))
+}
+
+/// A refusal as `file:line:col: reason`, with its exit code.
+fn refused(code: u8) -> impl Fn(Refusal) -> Stop {
+    move |r| {
+        Stop(
+            code,
+            format!("{}:{}:{}: {}\n", r.file, r.pos.line, r.pos.col, r.reason),
+        )
+    }
+}
+
+fn dir(path: &Path) -> PathBuf {
+    // `x.puz` has the parent `""`, which joins as the working directory.
+    path.parent().map(Path::to_path_buf).unwrap_or_default()
+}
+
+/// A puzzle file and the chain below it, top first, each found by name
+/// beside the file that names it. A file that does not parse exits 2; one
+/// that parses but fails its checks exits 1.
+fn chain(path: &Path) -> Result<(Vec<Puzzle>, Vec<String>), Stop> {
+    let file = path.display().to_string();
+    let text = read(path)?;
+    let parsed = parse_puzzle(&file, &text).map_err(refused(2))?;
+    let (mut below, mut texts) = match &parsed.extends {
+        Some(base) => chain(&dir(path).join(format!("{}.puz", base.0)))?,
+        None => (Vec::new(), Vec::new()),
+    };
+    let top = check_puzzle(&file, &text, below.first()).map_err(refused(1))?;
+    below.insert(0, top);
+    texts.insert(0, text);
+    Ok((below, texts))
+}
+
+fn refs(v: &[Puzzle]) -> Vec<&Puzzle> {
+    v.iter().collect()
+}
+
+fn names(n: &[Name]) -> String {
+    if n.is_empty() {
+        return "none".to_owned();
+    }
+    let parts: Vec<&str> = n.iter().map(|x| x.0.as_str()).collect();
+    parts.join(", ")
+}
+
+fn check(file: &str, given: Option<&str>) -> Done {
+    let path = Path::new(file);
+    if file.ends_with(".map") {
+        let (_, report) = load_map(path, None)?;
+        let direction = format!("{:?}", report.direction).to_lowercase();
+        return Ok((
+            0,
+            format!(
+                "keeps {}\ndrops {}\nadds {}\ndirection {direction}\n",
+                names(&report.keeps),
+                names(&report.drops),
+                names(&report.adds)
+            ),
+        ));
+    }
+    let (puzzles, _) = chain(path)?;
+    if let Some(g) = given {
+        check_given(&refs(&puzzles), g, &read(Path::new(g))?).map_err(refused(1))?;
+    }
+    Ok((0, "ok\n".to_owned()))
+}
+
+/// A checked map, its target chain and that chain's file texts.
+type Lens = (Map, Vec<Puzzle>, Vec<String>);
+
+/// A map file checked against its puzzles, found by name beside it; the
+/// source chain may be given already.
+fn load_map(path: &Path, src: Option<&[Puzzle]>) -> Result<(Lens, MapReport), Stop> {
+    let file = path.display().to_string();
+    let text = read(path)?;
+    let header = parse_map(&file, &text).map_err(refused(2))?;
+    let here = dir(path);
+    // Over an extension, a lens maps from a puzzle further down the chain
+    // (D30): it is checked against the chain from that puzzle down.
+    let owned;
+    let src = match src.and_then(|s| {
+        s.iter()
+            .position(|p| p.name == header.from)
+            .and_then(|at| s.get(at..))
+    }) {
+        Some(s) => s,
+        None => {
+            owned = chain(&here.join(format!("{}.puz", header.from.0)))?.0;
+            &owned
+        }
+    };
+    let (dst, dst_texts) = chain(&here.join(format!("{}.puz", header.to.0)))?;
+    let (m, report) = map::check(&refs(src), &refs(&dst), &file, &text).map_err(refused(1))?;
+    Ok(((m, dst, dst_texts), report))
+}
+
+fn fmt(file: &str, check_only: bool) -> Done {
+    let path = Path::new(file);
+    let text = read(path)?;
+    let canonical = syntax::fmt(file, &text).map_err(refused(2))?;
+    if canonical == text {
+        return Ok((0, String::new()));
+    }
+    if check_only {
+        return Err(Stop(
+            1,
+            format!("{file}: not in canonical layout; run `puzzle fmt`\n"),
+        ));
+    }
+    write(path, &canonical)?;
+    Ok((0, String::new()))
+}
+
+/// One lens of a lens set, loaded and checked.
+struct Loaded {
+    name: Name,
+    via: String,
+    map: Map,
+    report: MapReport,
+    dst: Vec<Puzzle>,
+    dst_texts: Vec<String>,
+    brief: Given,
+}
+
+/// The lens set's puzzle chain, its checked data and every lens.
+fn load(lenses: &str, given: &str) -> Result<(Vec<Puzzle>, Given, Vec<Loaded>), Stop> {
+    let path = Path::new(lenses);
+    let set = parse_lenses(lenses, &read(path)?).map_err(refused(2))?;
+    let here = dir(path);
+    let (src, _) = chain(&here.join(format!("{}.puz", set.puzzle.0)))?;
+    let data = check_given(&refs(&src), given, &read(Path::new(given))?).map_err(refused(1))?;
+    let mut out = Vec::new();
+    for l in &set.lenses {
+        let ((map, dst, dst_texts), report) = load_map(&here.join(&l.via), Some(&src))?;
+        let brief = lens::brief(&map, &refs(&src), &data)
+            .map_err(|e| Stop(1, format!("lens `{}`: {e}\n", l.name.0)))?;
+        out.push(Loaded {
+            name: l.name.clone(),
+            via: l.via.clone(),
+            map,
+            report,
+            dst,
+            dst_texts,
+            brief,
+        });
+    }
+    Ok((src, data, out))
+}
+
+fn split(lenses: &str, given: &str, out_dir: &str) -> Done {
+    let (_, _, loaded) = load(lenses, given)?;
+    for l in &loaded {
+        let brief_dir = Path::new(out_dir).join(&l.name.0);
+        std::fs::create_dir_all(&brief_dir)
+            .map_err(|e| Stop(2, format!("{}: {e}\n", brief_dir.display())))?;
+        for (p, text) in l.dst.iter().zip(&l.dst_texts) {
+            write(&brief_dir.join(format!("{}.puz", p.name.0)), text)?;
+        }
+        write(
+            &brief_dir.join(format!("{}.given", l.brief.puzzle.0)),
+            &print_given(&l.brief),
+        )?;
+    }
+    Ok((0, String::new()))
+}
+
+/// The built-in catalogue (until measure T2): `group-max-<f>` for every
+/// implementation the puzzles name that way.
+fn registry(puzzles: &[Puzzle]) -> Registry {
+    let mut r = Registry::default();
+    for d in puzzles.iter().flat_map(|p| &p.decls) {
+        let Decl::Measure { by, exactness, .. } = d else {
+            continue;
+        };
+        let mut impls = vec![by.clone()];
+        if let Exactness::Ladder(steps) = exactness {
+            impls.extend(steps.iter().map(|s| s.name.clone()));
+        }
+        for i in impls {
+            if let Some(weight) = i.0.strip_prefix("group-max-") {
+                r.register(
+                    i.clone(),
+                    Box::new(GroupMax {
+                        weight: Name(weight.to_owned()),
+                    }),
+                );
+            }
+        }
+    }
+    r
+}
+
+fn gather(lenses: &str, given: &str, results: &str) -> Done {
+    let (src, data, loaded) = load(lenses, given)?;
+    let mut fills: Vec<Option<Fill>> = Vec::new();
+    for l in &loaded {
+        let path = Path::new(results).join(format!("{}.fill", l.name.0));
+        fills.push(match path.exists() {
+            true => {
+                Some(parse_fill(&path.display().to_string(), &read(&path)?).map_err(refused(2))?)
+            }
+            false => None,
+        });
+    }
+    let reg = registry(&src);
+    let original = Original {
+        puzzles: refs(&src),
+        given: &data,
+        registry: &reg,
+    };
+    let inputs: Vec<LensInput<'_>> = loaded
+        .iter()
+        .zip(&fills)
+        .map(|(l, f)| LensInput {
+            name: l.name.clone(),
+            via: l.via.clone(),
+            map: &l.map,
+            report: &l.report,
+            puzzles: refs(&l.dst),
+            brief: &l.brief,
+            fill: f.as_ref(),
+        })
+        .collect();
+    let report = lens::gather(&original, &inputs).map_err(|e| Stop(1, format!("{e}\n")))?;
+    Ok((lens::exit_code(&report), lens::print_report(&report)))
 }

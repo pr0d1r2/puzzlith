@@ -44,10 +44,11 @@ V3: ⊥ check or verdict computed here; all from libs (D22).
 ## §T TASKS
 
 id|status|task|cites
-T1|.|arg parsing, ⊥ defaults|V1
-T2|.|`check`, `show`, `fmt`|V2,V3
-T3|.|`split`, `gather`, `extend`|V2,V3
+T1|x|arg parsing, ⊥ defaults|V1
+T2|x|`check`, `fmt`|V2,V3
+T3|x|`split`, `gather`|V2,V3
 T4|.|`synth`, `check --deep`, `check --cross`|V2,V3
+T5|.|`show`, `extend`|V2,V3
 
 ## §B BUGS
 

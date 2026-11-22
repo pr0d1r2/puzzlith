@@ -193,3 +193,69 @@ fn the_binary_forwards_its_exit_code() {
         .unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(status.code(), Some(2));
 }
+
+#[test]
+fn lenses_over_an_extension_use_its_ladders() {
+    let d = party("sunny");
+    let data = read(&d.join("party.given")).replace("given party-tables", "given party-sunny")
+        + "  LikesSun = (dan)\n  Sunny = (blue)\n";
+    std::fs::write(d.join("sunny.given"), data).unwrap_or_else(|e| panic!("{e}"));
+    std::fs::write(
+        d.join("sunny.lenses"),
+        "puzzle-notation 1\nlenses party-sunny\n  lens colouring via party-to-colouring.map\n",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let results = d.join("results");
+    std::fs::create_dir_all(&results).unwrap_or_else(|e| panic!("{e}"));
+    std::fs::write(
+        results.join("colouring.fill"),
+        "puzzle-notation 1\nfill graph-colouring\n  paint = n1 two, n2 one, n3 two, n4 one\n",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let (code, out, err) = run(&[
+        "gather",
+        &path(&d, "sunny.lenses"),
+        &path(&d, "sunny.given"),
+        &results.display().to_string(),
+    ]);
+    assert_eq!(
+        code, 1,
+        "no implementation for the ladder's steps: {out}{err}"
+    );
+    assert!(err.contains("no implementation `f32`"), "{err}");
+}
+
+#[test]
+fn split_and_gather_refuse_what_they_cannot_do() {
+    let d = party("refusals");
+    let lenses = path(&d, "party.lenses");
+    let given = path(&d, "party.given");
+    std::fs::write(d.join("blocked"), "a file, not a directory").unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(run(&["split", &lenses, &given, &path(&d, "blocked")]).0, 2);
+    let out = d.join("briefs");
+    std::fs::create_dir_all(out.join("colouring").join("graph-colouring.given"))
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        run(&["split", &lenses, &given, &out.display().to_string()]).0,
+        2
+    );
+    let results = d.join("results");
+    std::fs::create_dir_all(&results).unwrap_or_else(|e| panic!("{e}"));
+    std::fs::write(
+        results.join("colouring.fill"),
+        "puzzle-notation 1\nfill party-tables\n  seat = ana red\n",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let (code, _, err) = run(&["gather", &lenses, &given, &results.display().to_string()]);
+    assert!(code == 1 && err.contains("names `party-tables`"), "{err}");
+    let partial = read(&d.join("party-to-colouring.map")).replace(
+        "elements ana => n1, ben => n2, cai => n3, dan => n4",
+        "elements ana => n1",
+    );
+    std::fs::write(d.join("party-to-colouring.map"), partial).unwrap_or_else(|e| panic!("{e}"));
+    let (code, _, err) = run(&["split", &lenses, &given, &out.display().to_string()]);
+    assert!(
+        code == 1 && err.contains("`ben` of `Kid` has no element map"),
+        "{err}"
+    );
+}
