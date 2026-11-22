@@ -247,7 +247,10 @@ impl<'a> Checker<'a> {
             let mapped = self.mapped.contains_key(*name);
             let dropped = self.drops.contains(name);
             if !mapped && !dropped {
-                return Err(format!("`{}` is neither mapped nor dropped", name.0));
+                return Err(format!(
+                    "`{}` is neither mapped nor dropped: map it, or list it in `drops`",
+                    name.0
+                ));
             }
             if mapped && dropped && *kind != "sort" {
                 return Err(format!("`{}` is both mapped and dropped", name.0));
@@ -261,7 +264,10 @@ impl<'a> Checker<'a> {
         }
         for (name, ..) in &self.dst {
             if !self.mapped_to.contains(*name) && !self.adds.contains(name) {
-                return Err(format!("`{}` is neither mapped to nor added", name.0));
+                return Err(format!(
+                    "`{}` is neither mapped to nor added: map a source item to it, or list it in `adds`",
+                    name.0
+                ));
             }
         }
         Ok(())
