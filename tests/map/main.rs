@@ -197,7 +197,10 @@ fn answers_come_back_in_source_names() {
         "puzzle-notation 1\nfill graph-colouring\n  paint = n1 three\n",
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
-    assert!(back(&m, &[&p], &g, &stray).is_err_and(|e| e.contains("`three` has no way back")));
+    assert_eq!(
+        back(&m, &[&p], &g, &stray),
+        Err("the answer `three` has no way back: no `Table` element maps to it".to_owned())
+    );
 }
 
 #[test]
@@ -291,7 +294,8 @@ fn merging_elements_drops_their_distinctions() {
         *elements = puzzle_notation::syntax::ast::Elements::List(vec![(n("ana"), n("a"))]);
     }
     assert!(
-        forth(&partial, &[&p], &g).is_err_and(|e| e.contains("`ben` of `Kid` has no element map"))
+        forth(&partial, &[&p], &g).is_err_and(|e| e
+            == "`ben` of `Kid` is in the data but not in the map: add `ben => <element>` to the `elements` of `sort Kid`")
     );
 }
 

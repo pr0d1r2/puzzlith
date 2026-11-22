@@ -512,9 +512,13 @@ fn split_and_gather_refuse_what_they_cannot_do() {
     );
     std::fs::write(d.join("party-to-colouring.map"), partial).unwrap_or_else(|e| panic!("{e}"));
     let (code, _, err) = run(&["split", &lenses, &given, &out.display().to_string()]);
-    assert!(
-        code == 1 && err.contains("`ben` of `Kid` has no element map"),
-        "{err}"
+    assert_eq!(code, 1, "{err}");
+    assert_eq!(
+        err,
+        format!(
+            "{}: lens `colouring`: `ben` of `Kid` is in the data but not in the map: add `ben => <element>` to the `elements` of `sort Kid`\n",
+            d.join("party-to-colouring.map").display()
+        )
     );
 }
 
