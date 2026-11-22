@@ -41,6 +41,19 @@ fn sys<T>(r: std::io::Result<T>) -> Result<T, String> {
     r.map_err(|e| e.to_string())
 }
 
+/// Lowers process `pid` to nice 19, and on macOS to `PRIO_DARWIN_BG` (V8).
+/// It runs before the request is written, so the worker, blocked on its
+/// stdin, has done nothing yet. A failure means the child already exited,
+/// which its exit status reports; priority never changes a result.
+fn background(pid: u32) {
+    // SAFETY: `setpriority` takes plain integers and touches no memory.
+    unsafe {
+        #[cfg(target_os = "macos")]
+        libc::setpriority(libc::PRIO_DARWIN_PROCESS, pid, libc::PRIO_DARWIN_BG);
+        libc::setpriority(libc::PRIO_PROCESS, pid, 19);
+    }
+}
+
 /// SHA-256 of a file, lowercase hex.
 pub fn sha256_hex(path: &str) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
@@ -98,6 +111,9 @@ impl ProcessMeasure {
             .stderr(Stdio::null())
             .spawn();
         let mut child = sys(child).map_err(|e| format!("`{}`: {e}", self.path))?;
+        if self.priority == Priority::Background {
+            background(child.id());
+        }
         // Stdout drains on its own thread, so a measure that answers before
         // reading all its input cannot stall on a full pipe.
         let mut stdout = child.stdout.take().ok_or("no stdout pipe")?;

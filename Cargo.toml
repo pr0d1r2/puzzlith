@@ -17,6 +17,7 @@ path = "cli/main.rs"
 members = ["suggest"]
 
 [dependencies]
+libc = "0.2.191"
 num-bigint = "0.4"
 num-integer = "0.1.47"
 num-traits = "0.2.19"
