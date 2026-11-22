@@ -15,7 +15,7 @@ eval       3700
 exact      3900
 lens       4200
 map        4000
-measure    4300
+measure    4800
 oracle     3800
 suggest    3700
 syntax     4500
@@ -50,3 +50,7 @@ synth      3700
 # 3400 -> 3700. None of them grew: the root chain each loads gained the
 # starter catalogue's layout (T13) and the D16 lenses (T15), and all
 # three sat within 130 tokens of their ceilings.
+
+# 2026-11-27: measure raised 4300 -> 4800. Clear wire refusals (V11,
+# T10, owner: "messaging is important") filled it to 4,299; a crash's
+# own stderr line joins the refusal text.
