@@ -598,6 +598,21 @@ input (cannot parse).
     way back (a colour the original has no table for) is refused, naming
     the element. Local.
 
+47. Goal and target are different things. The goal is the question:
+    which `find`s make up the answer, and optionally an objective,
+    `minimise m` or `maximise m`. Rules say what any answer must obey.
+    The target says when an answer is good enough: bounds on measures.
+    The goal travels through every mapping, because a lens must answer
+    the same question (or drop part of it, decision 14). The target never
+    travels: a lens is judged on the original target after its fill is
+    mapped back, so a lens puzzle needs no target of its own. A puzzle
+    without a target is resolved when its rules hold and every goal
+    `find` is filled. An objective without a bound never resolves a
+    puzzle on its own; a claim that an answer is optimal counts only
+    with a checked witness (decision 42). In the party example the goal
+    is "a seat for every kid", the rule is "no quarrelling kids at one
+    table" and the target is "no table louder than 6". Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
