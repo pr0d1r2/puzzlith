@@ -23,6 +23,7 @@ synth|synthetic givens w/ planted answers, SplitMix64|solving in general, beyond
 map|mapping checks: drops & adds, elements, direction, extensions, composition, hints|running sessions, the report|-
 lens|split briefs, gather fills, verdicts on original, report & exit code|mapping rules, measure internals|-
 cli|the puzzle binary: args, files, printing|any check or verdict|-
+suggest|optional lens-suggestion companion, local model|anything a core crate or check reads|-
 
 ## §N NAV
 

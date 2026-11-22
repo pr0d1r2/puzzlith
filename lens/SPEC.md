@@ -18,6 +18,7 @@ sib|measure|measure trait & process wire, allowlist, exactness, ladder, cross ch
 sib|synth|synthetic givens w/ planted answers, SplitMix64
 sib|map|mapping checks: drops & adds, elements, direction, extensions, composition, hints
 sib|cli|the puzzle binary: args, files, printing
+sib|suggest|optional lens-suggestion companion, local model
 
 ## §C CONSTRAINTS
 
