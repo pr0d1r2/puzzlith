@@ -712,3 +712,9 @@ input (cannot parse).
 19. Closed by decision 14.
 20. Closed by decision 29.
 21. Closed by decision 31.
+22. How expressive is the rule language? (a) propositional, over the
+    ground facts only; (b) first-order over finite sorts, with equality
+    and no arithmetic; (c) (b) plus integer and exact rational
+    arithmetic; (d) (c) plus floating-point reals. Proposed: (c), with
+    real values coming only from measures and compared only through
+    target bounds, so rules stay exact.
