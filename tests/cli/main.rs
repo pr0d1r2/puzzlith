@@ -1,17 +1,195 @@
-//! Mirror test for `cli/mod.rs`: its public API, reached from outside
-//! the crate as every sibling and user reaches it (root V12).
+//! Mirror test for `cli/mod.rs`: every command on the party files, in
+//! process and through the binary, each run twice (root V2, T9).
 
 use puzzle_notation::cli;
+use std::path::{Path, PathBuf};
 
 #[test]
 fn node_names_its_directory() {
     assert_eq!(cli::NODE, "cli");
 }
 
+/// A fresh copy of the party fixtures in its own directory.
+fn party(test: &str) -> PathBuf {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("cli")
+        .join(test);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/party");
+    for entry in std::fs::read_dir(&fixtures).unwrap_or_else(|e| panic!("{e}")) {
+        let path = entry.unwrap_or_else(|e| panic!("{e}")).path();
+        let name = path.file_name().unwrap_or_default();
+        std::fs::copy(&path, dir.join(name)).unwrap_or_else(|e| panic!("{e}"));
+    }
+    dir
+}
+
+/// Runs `args` twice in process; both runs must print the same bytes and
+/// exit the same way (root V2). Returns code, stdout, stderr.
+fn run(args: &[&str]) -> (u8, String, String) {
+    let once = || {
+        let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let code = cli::run(&args, &mut out, &mut err);
+        (
+            code,
+            String::from_utf8_lossy(&out).into_owned(),
+            String::from_utf8_lossy(&err).into_owned(),
+        )
+    };
+    let first = once();
+    assert_eq!(once(), first, "{args:?} differs between runs");
+    first
+}
+
+fn path(dir: &Path, name: &str) -> String {
+    dir.join(name).display().to_string()
+}
+
+fn read(p: &Path) -> String {
+    std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+}
+
 #[test]
-fn binary_runs() {
+fn check_accepts_the_party_and_its_data() {
+    let d = party("check");
+    assert_eq!(
+        run(&[
+            "check",
+            &path(&d, "party-tables.puz"),
+            &path(&d, "party.given")
+        ]),
+        (0, "ok\n".to_owned(), String::new())
+    );
+    assert_eq!(
+        run(&["check", &path(&d, "party-sunny.puz")]).0,
+        0,
+        "the base is found by name"
+    );
+}
+
+#[test]
+fn check_refuses_with_position_and_code() {
+    let d = party("refuse");
+    std::fs::write(
+        d.join("bad.puz"),
+        "puzzle-notation 1\npuzzle bad\n  rule r: Q(a)\n",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let (code, out, err) = run(&["check", &path(&d, "bad.puz")]);
+    assert_eq!((code, out.as_str()), (1, ""));
+    assert!(
+        err.starts_with(&format!("{}:3:3: ", path(&d, "bad.puz"))) && err.contains("`Q`"),
+        "{err}"
+    );
+    std::fs::write(
+        d.join("broken.puz"),
+        "puzzle-notation 1\npuzzle broken\n  rule r: (\n",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(run(&["check", &path(&d, "broken.puz")]).0, 2);
+    assert_eq!(run(&["check", &path(&d, "missing.puz")]).0, 2);
+}
+
+#[test]
+fn check_reports_what_a_map_keeps() {
+    let d = party("map");
+    let (code, out, _) = run(&["check", &path(&d, "party-to-colouring.map")]);
+    assert_eq!(code, 0);
+    assert_eq!(
+        out,
+        "keeps Kid, Table, Quarrel, seat, apart\ndrops noise, loudness\nadds none\ndirection exact\n"
+    );
+}
+
+#[test]
+fn fmt_rewrites_and_checks() {
+    let d = party("fmt");
+    let file = d.join("messy.puz");
+    std::fs::write(&file, "puzzle-notation 1\npuzzle  messy\n\n  sort   S\n")
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(run(&["fmt", "--check", &path(&d, "messy.puz")]).0, 1);
+    assert_eq!(
+        read(&file),
+        "puzzle-notation 1\npuzzle  messy\n\n  sort   S\n",
+        "--check writes nothing"
+    );
+    assert_eq!(run(&["fmt", &path(&d, "messy.puz")]).0, 0);
+    assert_eq!(read(&file), "puzzle-notation 1\npuzzle messy\n  sort S\n");
+    assert_eq!(run(&["fmt", "--check", &path(&d, "messy.puz")]).0, 0);
+    assert_eq!(run(&["fmt", "--check", &path(&d, "party.lenses")]).0, 0);
+}
+
+#[test]
+fn split_writes_one_brief_per_lens() {
+    let d = party("split");
+    let out = d.join("briefs");
+    assert_eq!(
+        run(&[
+            "split",
+            &path(&d, "party.lenses"),
+            &path(&d, "party.given"),
+            &out.display().to_string()
+        ])
+        .0,
+        0
+    );
+    let brief = out.join("colouring");
+    assert_eq!(
+        read(&brief.join("graph-colouring.puz")),
+        read(&d.join("graph-colouring.puz"))
+    );
+    assert_eq!(
+        read(&brief.join("graph-colouring.given")),
+        "puzzle-notation 1\ngiven graph-colouring\n  Node = n1, n2, n3, n4\n  Colour = one, two\n  Edge = (n1, n2), (n2, n3), (n3, n4)\n"
+    );
+    assert!(!brief.join("party-tables.puz").exists());
+}
+
+#[test]
+fn gather_resolves_with_the_colouring_answer() {
+    let d = party("gather");
+    let results = d.join("results");
+    std::fs::create_dir_all(&results).unwrap_or_else(|e| panic!("{e}"));
+    let lenses = path(&d, "party.lenses");
+    let given = path(&d, "party.given");
+    let (code, out, _) = run(&["gather", &lenses, &given, &results.display().to_string()]);
+    assert_eq!(code, 3, "no answers yet: {out}");
+    std::fs::write(
+        results.join("colouring.fill"),
+        "puzzle-notation 1\nfill graph-colouring\n  paint = n1 one, n2 two, n3 one, n4 two\n",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let (code, out, err) = run(&["gather", &lenses, &given, &results.display().to_string()]);
+    assert_eq!(code, 0, "{err}");
+    assert!(
+        out.starts_with("puzzle-notation 1\nreport party-tables\n  lens colouring\n")
+            && out.contains("    resolved\n"),
+        "{out}"
+    );
+}
+
+#[test]
+fn usage_errors_exit_2() {
+    for args in [
+        vec![],
+        vec!["nonsense"],
+        vec!["check"],
+        vec!["fmt", "--check"],
+        vec!["split", "a"],
+        vec!["gather", "a", "b"],
+    ] {
+        let (code, _, err) = run(&args);
+        assert_eq!(code, 2, "{args:?}");
+        assert!(err.contains("usage"), "{args:?}: {err}");
+    }
+}
+
+#[test]
+fn the_binary_forwards_its_exit_code() {
     let status = std::process::Command::new(env!("CARGO_BIN_EXE_puzzle"))
         .status()
-        .expect("`puzzle` binary starts");
-    assert!(status.success());
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(status.code(), Some(2));
 }
