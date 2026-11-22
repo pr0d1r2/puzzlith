@@ -9,17 +9,17 @@
 # ceiling must hold for both, so it is set from itok's count: 5000.
 
 SPEC.md    5000
-canon      3500
+canon      3800
 cli        3800
 eval       3700
-exact      3600
+exact      3900
 lens       4200
 map        4000
 measure    4300
 oracle     3800
 suggest    3700
 syntax     4500
-synth      3400
+synth      3700
 
 # 2026-11-27: syntax raised 3900 -> 4500. Writing the parser added the
 # lexis, precedence and check rules (syntax §I, V8, V9) the grammar had
@@ -45,3 +45,8 @@ synth      3400
 # 2026-11-27: suggest raised 3200 -> 3700. Stating the embedding, the
 # exact ranking and the catalogue argument (T1, T2) fills it to 3,291;
 # room is left for a learned local model behind the same ranking.
+
+# 2026-11-27: canon raised 3500 -> 3800, exact 3600 -> 3900, synth
+# 3400 -> 3700. None of them grew: the root chain each loads gained the
+# starter catalogue's layout (T13) and the D16 lenses (T15), and all
+# three sat within 130 tokens of their ceilings.
