@@ -30,6 +30,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - lib: `run(args, stdout, stderr) -> u8`: the whole command in process, so tests reach it; `main` only passes `std::env::args` & exits with the code
 - cmd: `puzzle check <x.puz> [<x.given>]` · `puzzle check <m.map>` · `puzzle fmt [--check] <file>` · `puzzle split <l.lenses> <x.given> <out-dir>` · `puzzle gather <l.lenses> <x.given> <results-dir>` · `puzzle synth <x.puz> <size> <seed> <out-dir>` · `puzzle extend <m.map>` · `puzzle show <m.map>`
 - `check --deep <size> <models> <m.map>`: `check`'s lines, then per mapped rule `deep <a> => <b> equal <models> models size <size>`; `Differ` → exit 1 naming model & both truths
+- `check --cross <dir>`: each `<p>.puz` in dir, name order, w/ `<p>.given` & `<p>.fill`; registry = catalogue + allowlist `$XDG_CONFIG_HOME/puzzle-notation/measures` if present, background; targets evaluated, every measure call rerun by `by` + `also` impls via `measure::cross`; 1 line per call `cross <p> <measure> confirmed | single`; disagree → exit 1 w/ every value
 - `extend` prints `puzzle <src>-extended extends <src>` w/ the target's declaration of every name the map adds: a skeleton, ⊥ checked (D30)
 - `show` prints 1 line per mapped item: source declaration `=>` target declaration, then the drops & adds
 - files by name: puzzle `p` is `p.puz` beside the file that names it (a map's header, an `extends`, a lens set); a lens `via` path is relative to its lens set; a session's fill for lens `l` is `<results-dir>/l.fill`
