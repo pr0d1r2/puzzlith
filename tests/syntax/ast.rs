@@ -57,3 +57,15 @@ fn a_refusal_names_file_and_position() {
     };
     assert!(r.pos < Pos { line: 3, col: 8 });
 }
+
+#[test]
+fn atoms_are_ordered() {
+    use puzzle_notation::syntax::ast::{Atom, Number};
+    let mut v = [
+        Atom::Number(Number("3".to_owned())),
+        Atom::Name(n("blue")),
+        Atom::Name(n("red")),
+    ];
+    v.sort();
+    assert_eq!(v[0], Atom::Name(n("blue")));
+}

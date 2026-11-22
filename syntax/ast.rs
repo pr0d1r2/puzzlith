@@ -27,8 +27,8 @@ pub struct Refusal {
 pub struct Name(pub String);
 
 /// A number literal, kept as written (`3`, `-2`, `7/4`): `exact` reads it,
-/// so this node needs no arithmetic.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+/// so this node needs no arithmetic. Ordered by its text.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Number(pub String);
 
 /// A type in a `given`, `find` or `measure` declaration.
@@ -287,8 +287,9 @@ pub struct Lenses {
     pub shares: Vec<Share>,
 }
 
-/// A value in a fill: an element or a number.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+/// A value in a fill: an element or a number. Ordered, so values can key
+/// a map deterministically.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Atom {
     /// An element of a sort.
     Name(Name),

@@ -277,3 +277,87 @@ fn tanimoto_and_interval_iou_are_exact() {
     assert_eq!(interval_iou((3, 3), (3, 3)), Err(ExactError::DivideByZero));
     assert_eq!(interval_iou((4, 2), (0, 1)), Err(ExactError::NotFinite));
 }
+
+#[test]
+fn edge_cases_are_errors_or_exact() {
+    let (p, g) = party("  measure plain: (Kid -> Table) -> Real exact by rough\n");
+    let f = fill("ana red");
+    let ctx = Context {
+        given: &g,
+        fill: &f,
+    };
+    let reg = registry();
+    let bound = Bound::new(&reg, &[&p], ctx, 0);
+    let v = puzzle_notation::eval::Measures::value(&bound, &n("plain"), &Value::Func(n("seat")));
+    assert_eq!(
+        v,
+        Ok(Value::Num(
+            Rational::from_f64_exact(5.95).unwrap_or_else(|e| panic!("{e:?}"))
+        ))
+    );
+    let args = [Value::Func(n("seat"))];
+    let ladder = Exactness::Ladder(vec![]);
+    assert!(
+        check_twice(&Fixed(1.0), &ctx, &args, &ladder).is_err_and(|e| e.contains("ladder step"))
+    );
+    assert!(
+        cross(&[], &ctx, &args, &Exactness::Exact).is_err_and(|e| e.contains("no implementation"))
+    );
+    let not_a_find = GroupMax { weight: n("noise") }.eval_batch(&ctx, &[Value::Num(q("1"))]);
+    assert!(not_a_find.is_err_and(|e| e.contains("takes a find")));
+}
+
+#[test]
+fn every_failure_says_what_failed() {
+    let (p, g) = party("  measure nan: (Kid -> Table) -> Real exact by nan\n");
+    let seats = fill("ana red, ben blue, cai red, dan blue");
+    let ctx = Context {
+        given: &g,
+        fill: &seats,
+    };
+    let mut reg = registry();
+    reg.register(n("nan"), Box::new(Fixed(f64::NAN)));
+    let bound = Bound::new(&reg, &[&p], ctx, 0);
+    let value =
+        |m: &str| puzzle_notation::eval::Measures::value(&bound, &n(m), &Value::Func(n("seat")));
+    assert!(value("nowhere").is_err_and(|e| e.contains("not a declared measure")));
+    assert!(value("nan").is_err_and(|e| e.contains("NotFinite")));
+    let args = [Value::Func(n("seat"))];
+    let bad = Exactness::Within(Number("1/0".to_owned()));
+    assert!(check_twice(&Fixed(1.0), &ctx, &args, &bad).is_err_and(|e| e.contains("DivideByZero")));
+    assert!(
+        check_twice(&Fixed(f64::NAN), &ctx, &args, &Exactness::Exact)
+            .is_err_and(|e| e.contains("NotFinite"))
+    );
+    let loud = |weight: &str, f: &Fill| {
+        GroupMax { weight: n(weight) }.eval_batch(&Context { given: &g, fill: f }, &args)
+    };
+    assert!(loud("height", &seats).is_err_and(|e| e.contains("no values for `height`")));
+    let other = parse_fill(
+        "f",
+        "puzzle-notation 1\nfill party-tables\n  place = ana red\n",
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    assert!(loud("noise", &other).is_err_and(|e| e.contains("is not filled")));
+    let stranger = fill("eve red");
+    assert!(loud("noise", &stranger).is_err_and(|e| e.contains("`eve` has no `noise`")));
+    let empty = Fill {
+        puzzle: n("party-tables"),
+        finds: vec![(n("seat"), vec![])],
+    };
+    assert!(loud("noise", &empty).is_err_and(|e| e.contains("groups nothing")));
+    let mut odd = g.clone();
+    if let Some(puzzle_notation::syntax::ast::GivenLine::Values { pairs, .. }) =
+        odd.lines.get_mut(3)
+    {
+        pairs[0].1 = Number("x".to_owned());
+    }
+    let r = GroupMax { weight: n("noise") }.eval_batch(
+        &Context {
+            given: &odd,
+            fill: &seats,
+        },
+        &args,
+    );
+    assert!(r.is_err_and(|e| e.contains("Malformed")));
+}

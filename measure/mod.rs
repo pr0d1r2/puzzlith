@@ -3,8 +3,9 @@
 //! and the catalogue's exact measures.
 
 use crate::eval::{self, Value};
-use crate::exact::{ExactError, Rational};
-use crate::syntax::ast::{Exactness, Fill, Given, Name, Puzzle};
+use crate::exact::{ExactError, Interval, Rational, exact_dot};
+use crate::syntax::ast::{Atom, Decl, Exactness, Fill, Given, GivenLine, Name, Number, Puzzle};
+use num_bigint::BigInt;
 use std::collections::BTreeMap;
 
 /// The spec node this module implements: its directory name.
@@ -37,48 +38,130 @@ pub trait Measure {
 /// Implementations by name.
 #[derive(Default)]
 pub struct Registry {
-    _impls: BTreeMap<Name, Box<dyn Measure>>,
+    impls: BTreeMap<Name, Box<dyn Measure>>,
 }
 
 impl Registry {
     /// Adds `m` as implementation `name`.
     pub fn register(&mut self, name: Name, m: Box<dyn Measure>) {
-        let _ = (name, m);
-        todo!()
+        self.impls.insert(name, m);
     }
 
     /// Implementation `name`, if registered.
     pub fn get(&self, name: &Name) -> Option<&dyn Measure> {
-        let _ = name;
-        todo!()
+        self.impls.get(name).map(AsRef::as_ref)
     }
 }
 
 /// A registry bound to the puzzles' measure declarations and one fill, at
 /// one ladder step: `eval`'s `Measures` callback.
 pub struct Bound<'a> {
-    _seam: std::marker::PhantomData<&'a ()>,
+    registry: &'a Registry,
+    decls: BTreeMap<Name, (Name, Exactness)>,
+    ctx: Context<'a>,
+    step: usize,
 }
 
 impl<'a> Bound<'a> {
     /// The measures `puzzles` declare, at ladder step `step` (0 first).
     pub fn new(registry: &'a Registry, puzzles: &[&Puzzle], ctx: Context<'a>, step: usize) -> Self {
-        let _ = (registry, puzzles, ctx, step);
-        todo!()
+        let decls = puzzles
+            .iter()
+            .flat_map(|p| &p.decls)
+            .filter_map(|d| match d {
+                Decl::Measure {
+                    name,
+                    exactness,
+                    by,
+                    ..
+                } => Some((name.clone(), (by.clone(), exactness.clone()))),
+                _ => None,
+            })
+            .collect();
+        Self {
+            registry,
+            decls,
+            ctx,
+            step,
+        }
     }
 
     /// How many steps measure `name` has: its ladder's length, else 1.
     pub fn steps(&self, name: &Name) -> usize {
-        let _ = name;
-        todo!()
+        match self.decls.get(name) {
+            Some((_, Exactness::Ladder(steps))) => steps.len(),
+            _ => 1,
+        }
     }
 }
 
 impl eval::Measures for Bound<'_> {
     fn value(&self, name: &Name, arg: &Value) -> Result<Value, String> {
-        let _ = (name, arg);
-        todo!()
+        let (by, exactness) = self
+            .decls
+            .get(name)
+            .ok_or_else(|| format!("`{}` is not a declared measure", name.0))?;
+        let (implementation, tolerance) = match exactness {
+            Exactness::Exact => (by, None),
+            Exactness::Within(q) => (by, Some(q)),
+            Exactness::Ladder(steps) => {
+                let step = steps
+                    .get(self.step)
+                    .or(steps.last())
+                    .ok_or("an empty ladder")?;
+                (&step.name, step.within.as_ref())
+            }
+        };
+        let m = self
+            .registry
+            .get(implementation)
+            .ok_or_else(|| format!("no implementation `{}`", implementation.0))?;
+        let out = m.eval_batch(&self.ctx, std::slice::from_ref(arg))?;
+        let first = out
+            .into_iter()
+            .next()
+            .ok_or("a measure returned no value")?;
+        value(first, tolerance)
     }
+}
+
+/// An output as `eval` sees it: exact as a number, a float within `q` as
+/// the interval `[v - q, v + q]` (V4).
+fn value(out: Output, tolerance: Option<&Number>) -> Result<Value, String> {
+    let err = |e: ExactError| format!("{e:?}");
+    match (out, tolerance) {
+        (Output::Exact(r), _) => Ok(Value::Num(r)),
+        (Output::Float(f), None) => Rational::from_f64_exact(f).map(Value::Num).map_err(err),
+        (Output::Float(f), Some(q)) => {
+            let q = Interval::from_rational(&Rational::parse(&q.0).map_err(err)?).map_err(err)?;
+            let spread = Interval::new(-q.hi(), q.hi()).map_err(err)?;
+            Ok(Value::Real(Interval::new(f, f).map_err(err)?.add(&spread)))
+        }
+    }
+}
+
+/// The tolerance two outputs may differ by: 0 for `exact`.
+fn tolerance(exactness: &Exactness) -> Result<Rational, String> {
+    match exactness {
+        Exactness::Exact => Ok(Rational::from_integer(0)),
+        Exactness::Within(q) => Rational::parse(&q.0).map_err(|e| format!("{e:?}")),
+        Exactness::Ladder(_) => Err("check each ladder step with its own tolerance".to_owned()),
+    }
+}
+
+fn exact(o: &Output) -> Result<Rational, String> {
+    match o {
+        Output::Exact(r) => Ok(r.clone()),
+        Output::Float(f) => Rational::from_f64_exact(*f).map_err(|e| format!("{e:?}")),
+    }
+}
+
+fn shown(outputs: &[Output]) -> String {
+    let parts: Vec<String> = outputs
+        .iter()
+        .map(|o| exact(o).map_or_else(|e| e, |r| r.to_string()))
+        .collect();
+    parts.join(", ")
 }
 
 /// Runs `m` twice on `args`: `exact` must give equal outputs, `within q`
@@ -89,8 +172,17 @@ pub fn check_twice(
     args: &[Value],
     exactness: &Exactness,
 ) -> Result<(), String> {
-    let _ = (m, ctx, args, exactness);
-    todo!()
+    let limit = tolerance(exactness)?;
+    let (a, b) = (m.eval_batch(ctx, args)?, m.eval_batch(ctx, args)?);
+    if worst_difference(&a, &b)? > limit {
+        let kind = if matches!(exactness, Exactness::Exact) {
+            "an `exact` measure"
+        } else {
+            "a measure"
+        };
+        return Err(format!("{kind} gave [{}] then [{}]", shown(&a), shown(&b)));
+    }
+    Ok(())
 }
 
 /// How a value is confirmed (V6).
@@ -110,14 +202,49 @@ pub fn cross(
     args: &[Value],
     exactness: &Exactness,
 ) -> Result<Confirmation, String> {
-    let _ = (impls, ctx, args, exactness);
-    todo!()
+    let limit = tolerance(exactness)?;
+    let runs = impls
+        .iter()
+        .map(|m| m.eval_batch(ctx, args))
+        .collect::<Result<Vec<_>, _>>()?;
+    let Some(first) = runs.first() else {
+        return Err("no implementation to run".to_owned());
+    };
+    for other in runs.iter().skip(1) {
+        if worst_difference(other, first)? > limit {
+            let all: Vec<String> = runs.iter().map(|r| format!("[{}]", shown(r))).collect();
+            return Err(format!("implementations disagree: {}", all.join(" vs ")));
+        }
+    }
+    Ok(if runs.len() == 1 {
+        Confirmation::Single
+    } else {
+        Confirmation::Confirmed
+    })
 }
 
 /// The largest difference between `outputs` and a `reference`, exactly.
 pub fn worst_difference(outputs: &[Output], reference: &[Output]) -> Result<Rational, String> {
-    let _ = (outputs, reference);
-    todo!()
+    if outputs.len() != reference.len() {
+        return Err(format!(
+            "{} outputs against {} reference values",
+            outputs.len(),
+            reference.len()
+        ));
+    }
+    let mut worst = Rational::from_integer(0);
+    for (a, b) in outputs.iter().zip(reference) {
+        let d = exact(a)?.sub(&exact(b)?);
+        let d = if d < Rational::from_integer(0) {
+            Rational::from_integer(0).sub(&d)
+        } else {
+            d
+        };
+        if d > worst {
+            worst = d;
+        }
+    }
+    Ok(worst)
 }
 
 /// The largest per-group sum of given function `weight` when a find groups
@@ -129,20 +256,78 @@ pub struct GroupMax {
 
 impl Measure for GroupMax {
     fn eval_batch(&self, ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
-        let _ = (ctx, args);
-        todo!()
+        let weights: BTreeMap<&Name, Rational> = ctx
+            .given
+            .lines
+            .iter()
+            .find_map(|l| match l {
+                GivenLine::Values { func, pairs } if *func == self.weight => Some(pairs),
+                _ => None,
+            })
+            .ok_or_else(|| format!("no values for `{}`", self.weight.0))?
+            .iter()
+            .map(|(e, v)| {
+                Rational::parse(&v.0)
+                    .map(|r| (e, r))
+                    .map_err(|e| format!("{e:?}"))
+            })
+            .collect::<Result<_, _>>()?;
+        args.iter()
+            .map(|a| self.loudest(ctx, &weights, a))
+            .collect()
+    }
+}
+
+impl GroupMax {
+    /// The largest group sum under the find `arg` names.
+    fn loudest(
+        &self,
+        ctx: &Context<'_>,
+        weights: &BTreeMap<&Name, Rational>,
+        arg: &Value,
+    ) -> Result<Output, String> {
+        let Value::Func(find) = arg else {
+            return Err("`GroupMax` takes a find".to_owned());
+        };
+        let pairs = ctx
+            .fill
+            .finds
+            .iter()
+            .find(|(f, _)| f == find)
+            .map(|(_, p)| p)
+            .ok_or_else(|| format!("`{}` is not filled", find.0))?;
+        let mut sums: BTreeMap<&Atom, Rational> = BTreeMap::new();
+        for (element, group) in pairs {
+            let w = weights
+                .get(element)
+                .ok_or_else(|| format!("`{}` has no `{}`", element.0, self.weight.0))?;
+            let total = sums
+                .entry(group)
+                .or_insert_with(|| Rational::from_integer(0));
+            *total = total.add(w);
+        }
+        sums.into_values()
+            .max()
+            .map(Output::Exact)
+            .ok_or_else(|| format!("`{}` groups nothing", find.0))
     }
 }
 
 /// Tanimoto similarity of two 0/1 fingerprints, `c / (a + b - c)`, exact
 /// (D32, V9).
 pub fn tanimoto(a: &[i64], b: &[i64]) -> Result<Rational, ExactError> {
-    let _ = (a, b);
-    todo!()
+    let c = exact_dot(a, b)?;
+    let union = exact_dot(a, a)? + exact_dot(b, b)? - &c;
+    Rational::new(c, union)
 }
 
 /// Overlap over union of two closed integer intervals, exact.
 pub fn interval_iou(a: (i64, i64), b: (i64, i64)) -> Result<Rational, ExactError> {
-    let _ = (a, b);
-    todo!()
+    if a.0 > a.1 || b.0 > b.1 {
+        return Err(ExactError::NotFinite);
+    }
+    let len = |x: (i64, i64)| BigInt::from(x.1) - BigInt::from(x.0);
+    let overlap = (BigInt::from(a.1.min(b.1)) - BigInt::from(a.0.max(b.0))).max(BigInt::from(0));
+    let union = len(a) + len(b) - &overlap;
+    Rational::new(overlap, union)
 }
