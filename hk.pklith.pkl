@@ -59,6 +59,11 @@ steps: Mapping<String, Config.Step> = new {
     check = "command -v cargo >/dev/null 2>&1 || { echo 'rustfmt: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo-fmt >/dev/null 2>&1 || { echo 'rustfmt: cargo-fmt is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo fmt --check || { echo 'rustfmt: Rust not formatted' >&2; exit 1; }"
     fix = "cargo fmt"
   }
+  ["notation-fmt"] {
+    glob = List("**/*.puz", "**/*.given", "**/*.map", "**/*.lenses", "**/*.fill")
+    check = #"command -v cargo >/dev/null 2>&1 || { echo 'notation-fmt: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; for f in {{files}}; do cargo run -q --bin puzzle -- fmt --check "$f" || exit 1; done || { echo 'notation-fmt: a notation file is not in canonical layout; run `puzzle fmt`' >&2; exit 1; }"#
+    fix = #"for f in {{files}}; do cargo run -q --bin puzzle -- fmt "$f" || exit 1; done"#
+  }
   ["typos"] {
     glob = List("**/*")
     check = "command -v typos >/dev/null 2>&1 || { echo 'typos: typos is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; typos --force-exclude {{files}} || { echo 'typos: misspelling; fix it or teach .typos.toml' >&2; exit 1; }"
