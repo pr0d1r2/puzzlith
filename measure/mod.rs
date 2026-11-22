@@ -347,6 +347,34 @@ impl GroupMax {
     }
 }
 
+/// The least Tanimoto similarity over the pairs of a find `X -> X`, each
+/// element's fingerprint drawn from given relation `rel` (T9). Exact.
+pub struct Tanimoto {
+    /// The relation `rel(x, p)` whose second places fingerprint `x`.
+    pub rel: Name,
+}
+
+impl Measure for Tanimoto {
+    fn eval_batch(&self, _ctx: &Context<'_>, _args: &[Value]) -> Result<Vec<Output>, String> {
+        todo!("measure T9")
+    }
+}
+
+/// The least interval IoU over the pairs of a find `X -> X`, each element's
+/// interval `[start x, end x]` from two given integer functions (T9). Exact.
+pub struct IntervalIou {
+    /// The given function of each interval's start.
+    pub start: Name,
+    /// The given function of each interval's end.
+    pub end: Name,
+}
+
+impl Measure for IntervalIou {
+    fn eval_batch(&self, _ctx: &Context<'_>, _args: &[Value]) -> Result<Vec<Output>, String> {
+        todo!("measure T9")
+    }
+}
+
 /// Tanimoto similarity of two 0/1 fingerprints, `c / (a + b - c)`, exact
 /// (D32, V9).
 pub fn tanimoto(a: &[i64], b: &[i64]) -> Result<Rational, ExactError> {
