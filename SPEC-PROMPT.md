@@ -335,6 +335,11 @@ input (cannot parse).
     each step accumulated, never cancelled. Lenses need no chains.
     Closes open question 6. Local.
 
+21. The tool ships a small starter catalogue, each entry a test
+    (open question 7): exam schedule as graph colouring, Sudoku as
+    exact cover, and the example lenses of decision 16. Closes open
+    question 7. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -363,8 +368,7 @@ input (cannot parse).
 4. Closed by decision 18.
 5. Closed by decision 19.
 6. Closed by decision 20.
-7. A starter catalogue of known disguises (Sudoku as exact cover, Hanoi
-   as Gray code, scheduling as colouring) shipped as examples and tests?
+7. Closed by decision 21.
 8. Library crate plus CLI, or CLI only?
 9. Public on GitHub from the start, or private until the spec run?
 10. Hard versus soft gates. Should every rule declare `hard` (fails to
