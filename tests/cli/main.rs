@@ -775,3 +775,29 @@ fn a_long_unanswered_list_is_cut_after_ten() {
         "{out}"
     );
 }
+
+/// lens T9: `fmt` takes a report like any other file.
+#[test]
+fn fmt_lays_out_a_report() {
+    let d = party("fmt-report");
+    let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("catalogue/party.report");
+    let canonical = read(&cat);
+    let file = d.join("party.report");
+    std::fs::write(&file, canonical.replace("  exit 0", "  exit   0"))
+        .unwrap_or_else(|e| panic!("{e}"));
+    let f = file.display().to_string();
+    assert_eq!(run(&["fmt", "--check", &f]).0, 1);
+    assert_eq!(run(&["fmt", &f]), (0, String::new(), String::new()));
+    assert_eq!(read(&file), canonical);
+    assert_eq!(
+        run(&["fmt", "--check", &f]),
+        (0, String::new(), String::new())
+    );
+    std::fs::write(&file, canonical.replace("  exit 0\n", "")).unwrap_or_else(|e| panic!("{e}"));
+    let (code, _, err) = run(&["fmt", &f]);
+    assert_eq!(code, 2);
+    assert!(
+        err.ends_with("party.report:15:1: the report ends before its `exit` line\n"),
+        "{err}"
+    );
+}
