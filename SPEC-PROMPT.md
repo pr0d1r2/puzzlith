@@ -290,6 +290,13 @@ input (cannot parse).
     one lens is at least as good as another on every component, which
     needs no weights. Closes open question 18. Local.
 
+14. A lens may drop a gap (open question 19). A dropped gap shows in
+    the lens's vector as unanswered, so a lens may cover one angle of a
+    problem. `gather` does not merge partial fills from several lenses
+    in v1. When two lenses fill the same gap differently, the tool
+    reports both fills and their vectors and chooses neither. Closes
+    open question 19. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -346,9 +353,7 @@ input (cannot parse).
 16. Closed by decision 11.
 17. Closed by decision 12.
 18. Closed by decision 13.
-19. Mapping back needs the inverse of a lens on the gaps. Must every
-    lens map its `find`s one-to-one, or may a lens drop a gap, which
-    then shows up in the vector as unanswered?
+19. Closed by decision 14.
 20. Result format from a session: the lens puzzle's own notation with
     the `find`s filled in (proposed), so `gather` parses it like any
     other file and rejects a result that changed anything but the
