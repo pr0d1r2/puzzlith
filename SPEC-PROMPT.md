@@ -478,6 +478,18 @@ input (cannot parse).
     oracle only; it reaches users later through `--deep`, if at all.
     Local.
 
+38. Precision is confirmed too. A measure declared `within
+    <tolerance>` may name a reference implementation at higher precision
+    (f64 against an f32 or f16 GPU kernel, or exact rationals or
+    interval arithmetic). `puzzle check --cross` runs both on the same
+    batch and refuses when the worst difference exceeds the declared
+    tolerance, and it reports that worst difference, so a tolerance is
+    measured rather than guessed. When a value lies within its tolerance
+    of a bound, the component reads `undecided`, neither pass nor fail:
+    a hard bound (decision 24) cannot be decided by a value less precise
+    than the margin. An undecided component keeps `resolved` false.
+    Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
