@@ -233,7 +233,7 @@ impl Evaluator {
 }
 
 fn number(n: &Number) -> Result<Rational, EvalError> {
-    Rational::parse(&n.0).map_err(|e| EvalError(format!("`{}` is not a number: {e:?}", n.0)))
+    Rational::parse(&n.0).map_err(|e| EvalError(format!("`{}` is not a number: {e}", n.0)))
 }
 
 /// Each find's values, by element.
@@ -339,8 +339,9 @@ impl Env<'_> {
                 Ok(Value::Elem(e)) => elements.push(e),
                 Ok(other) => {
                     return Err(EvalError(format!(
-                        "`{}` takes elements, not {other:?}",
-                        name.0
+                        "`{}` takes elements, not {}",
+                        name.0,
+                        shown(&other)
                     )));
                 }
                 Err(find) => return Ok(Truth::Unknown(Unknown::Unanswered(find))),
@@ -407,12 +408,22 @@ fn extend(vars: &[(Name, Name)], more: Vec<(Name, Name)>) -> Vec<(Name, Name)> {
     all
 }
 
+/// A value as a message names it: `element `ana``, `number 3`.
+fn shown(v: &Value) -> String {
+    match v {
+        Value::Elem(e) => format!("element `{}`", e.0),
+        Value::Num(q) => format!("number {q}"),
+        Value::Real(i) => format!("real [{}, {}]", i.lo(), i.hi()),
+        Value::Func(f) => format!("function `{}`", f.0),
+    }
+}
+
 /// A real, or a number as the interval enclosing it.
 fn interval(v: &Value) -> Result<Interval, EvalError> {
     match v {
         Value::Real(i) => Ok(*i),
-        Value::Num(q) => Interval::from_rational(q).map_err(|e| EvalError(format!("{e:?}"))),
-        other => Err(EvalError(format!("{other:?} is not a number"))),
+        Value::Num(q) => Interval::from_rational(q).map_err(|e| EvalError(format!("{q}: {e}"))),
+        other => Err(EvalError(format!("{} is not a number", shown(other)))),
     }
 }
 

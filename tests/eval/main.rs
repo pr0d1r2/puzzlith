@@ -212,6 +212,14 @@ fn unchecked_misuse_is_an_error_not_a_verdict() {
             "forall a: Kid. Quarrel(noise(a), a)",
             "`Quarrel` takes elements, not number 3",
         ),
+        (
+            "forall a: Kid. Quarrel(calm(seat), a)",
+            "`Quarrel` takes elements, not real [6, 6]",
+        ),
+        (
+            "forall a: Kid. Quarrel(seat, a)",
+            "`Quarrel` takes elements, not function `seat`",
+        ),
         ("forall a: Kid. noise(a, a) = 1", "takes one argument"),
         (
             "forall a: Kid. noise(seat(a)) = 1",
