@@ -260,6 +260,14 @@ input (cannot parse).
     `puzzle check --deep`, behind its own decision, without changing the
     notation. Closes open question 3. Local.
 
+11. A target is a vector of components, each with its own bound (open
+    question 16, option c). A component may be a distance to a point,
+    `distance(fill, centroid) <= r`, with the metric (cosine, Tanimoto,
+    L2 and so on) declared as a measure, never assumed. The notation
+    therefore has vector values. The tool reports every component, so a
+    failure always names the component that failed. Closes open
+    question 16. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -313,10 +321,7 @@ input (cannot parse).
 15. Source attribution. The ideas come from one upstream author's public
     posts. Name the posts and author in this file, or state the ideas
     anonymously (the paradigm's habit)?
-16. What "vector-like target" means: (a) a box, one bound per
-    component (proposed in the sketch); (b) a point in a feature space
-    with a declared metric and radius, like a nearest-centroid match;
-    (c) both, with (b) as a declared measure inside (a)?
+16. Closed by decision 11.
 17. Where measures live: written in the notation (a small expression
     language), or named functions in a Rust library or external
     executable the tool runs, with the notation only declaring their
