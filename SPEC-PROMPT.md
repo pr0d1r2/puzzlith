@@ -349,6 +349,11 @@ input (cannot parse).
     on GitHub as `pr0d1r2/puzzle-notation` (open question 9). Closes
     open question 9. Local.
 
+24. Every bound is hard (open question 10). A graded factor, such as
+    the fold gate's 0.544 at TM 0.333, is a measure value; the bound on
+    it decides pass or fail. The tool refuses a rule that passes on a
+    graded value without a bound. Closes open question 10. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -380,10 +385,7 @@ input (cannot parse).
 7. Closed by decision 21.
 8. Closed by decision 22.
 9. Closed by decision 23.
-10. Hard versus soft gates. Should every rule declare `hard` (fails to
-    zero) or `graded` (a factor), with the tool refusing a graded rule
-    named as a gate? In the upstream fold gate, TM 0.333 gives factor
-    0.544, not zero.
+10. Closed by decision 24.
 11. Conservation and flow invariants (mass sums to S0; the sink outruns
     upstream, kcat2 > kcat1) as a first-class rule kind?
 12. "No transform, no pass": does a mapping that keeps the source
