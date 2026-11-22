@@ -16,6 +16,7 @@ sib|eval|rule evaluation on given data & fill
 sib|oracle|bounded solver: equivalence & fills over small domains
 sib|measure|measure trait & process wire, allowlist, exactness, ladder, cross checks, witnesses, worker priority
 sib|map|mapping checks: drops & adds, elements, direction, extensions, composition, hints
+sib|lens|split briefs, gather fills, verdicts on original, report & exit code
 
 ## §C CONSTRAINTS
 
