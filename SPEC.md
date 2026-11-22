@@ -47,7 +47,7 @@ self|.|-
 - caveman encoding ∀ spec text.
 - platforms (`paradigm/V28`): `aarch64-darwin` · `x86_64-darwin` · `x86_64-linux` · `aarch64-linux`.
 - guardrails per paradigm via pklith, 1 proven check per commit: `rustfmt` · `clippy -D warnings` · `cargo test` · coverage floor · `cargo-deny` · fuzz targets (D50) · run-twice determinism (D52).
-- repo private until spec run lands, then public `pr0d1r2/puzzle-notation` (D23). publishing = owner's act.
+- workspace repo stays LOCAL, ⊥ published. a crate ready per split rule above → grafted into its own repo w/ its directory's history (`git subtree split` | `git filter-repo`), then published by owner. supersedes D23.
 
 ## §I INTERFACES
 
