@@ -1,0 +1,9 @@
+puzzle-notation 1
+puzzle party-sunny extends party-tables
+  given LikesSun(Kid)
+  given Sunny(Table)
+  rule sun: forall k: Kid. LikesSun(k) => Sunny(seat(k))
+  measure calm: (Kid -> Table) -> Real ladder (f32 within 0.001, f64 within 1e-9, exact) by table-calm
+  def Apart(a: Kid, b: Kid) := not (seat(a) = seat(b))
+  goal seat minimise loudness
+  target loudness(seat) <= 6, calm(seat) >= 1/2, exists k: Kid. LikesSun(k)

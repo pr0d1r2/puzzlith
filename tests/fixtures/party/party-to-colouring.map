@@ -1,0 +1,11 @@
+puzzle-notation 1
+map party-tables -> graph-colouring
+  sort Kid => Node
+    elements ana => n1, ben => n2, cai => n3, dan => n4
+  sort Table => Colour
+    elements red => one, blue => two
+  given Quarrel => Edge
+  find seat => paint
+  rule apart => differ
+  drops noise, loudness
+  adds none

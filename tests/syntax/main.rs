@@ -3,6 +3,7 @@
 
 mod ast;
 mod lex;
+mod parse;
 
 use puzzle_notation::syntax;
 

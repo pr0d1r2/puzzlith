@@ -287,11 +287,20 @@ pub struct Lenses {
     pub shares: Vec<Share>,
 }
 
+/// A value in a fill: an element or a number.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum Atom {
+    /// An element of a sort.
+    Name(Name),
+    /// A number literal.
+    Number(Number),
+}
+
 /// A `.fill` file: one line per find (D53).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Fill {
     /// `fill <puzzle>`
     pub puzzle: Name,
     /// `f = a x, ..`, per find.
-    pub finds: Vec<(Name, Vec<(Name, Name)>)>,
+    pub finds: Vec<(Name, Vec<(Name, Atom)>)>,
 }

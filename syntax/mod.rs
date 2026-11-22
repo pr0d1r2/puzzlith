@@ -5,3 +5,6 @@ pub const NODE: &str = "syntax";
 
 pub mod ast;
 pub mod lex;
+pub mod parse;
+
+pub use parse::{parse_fill, parse_given, parse_lenses, parse_map, parse_puzzle};

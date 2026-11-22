@@ -1,0 +1,4 @@
+puzzle-notation 1
+lenses party-tables
+  lens colouring via party-to-colouring.map
+  share party-tables.Kid = school.Pupil

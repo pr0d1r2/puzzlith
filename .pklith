@@ -44,6 +44,11 @@ editorconfig|-|-|written by pklith (seed or gen)
 coverage|coverage|-|-
 envrc|shellcheck|-|-
 format-upstream|-|-|revision pin copied with the vendored FORMAT.md; hygiene steps only
+fill|-|-|notation file; read by its own parser's tests; `puzzle fmt --check` once `cli` lands
+given|-|-|notation file; read by its own parser's tests; `puzzle fmt --check` once `cli` lands
+lenses|-|-|notation file; read by its own parser's tests; `puzzle fmt --check` once `cli` lands
+map|-|-|notation file; read by its own parser's tests; `puzzle fmt --check` once `cli` lands
+puz|-|-|notation file; read by its own parser's tests; `puzzle fmt --check` once `cli` lands
 gitattributes|-|-|written by pklith (seed or gen)
 gitignore|-|-|git configuration; hygiene steps only
 markdownlintignore|-|-|ignore patterns, no linter reads them
