@@ -359,6 +359,11 @@ input (cannot parse).
     measures, such as a sum of measured masses equal to S0. Closes
     open question 11. Local.
 
+26. The identity mapping is valid: it is an exact disguise with empty
+    `drops` and `adds` (open question 12). A puzzle that demands at
+    least one transformation says so in its own rules. Closes open
+    question 12. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -392,8 +397,7 @@ input (cannot parse).
 9. Closed by decision 23.
 10. Closed by decision 24.
 11. Closed by decision 25.
-12. "No transform, no pass": does a mapping that keeps the source
-    unchanged count, or must at least one role transform?
+12. Closed by decision 26.
 13. Identity across puzzles. May one protein fill slots in several
     puzzles, or hold two incompatible roles? Upstream does both today
     (V5TNY2, A0A897MT85) and has no rule for it.
