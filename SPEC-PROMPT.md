@@ -468,6 +468,16 @@ input (cannot parse).
     proof: independent implementations tend to fail on the same inputs.
     Local.
 
+37. The tool confirms its own mapping check with a second method. Its
+    test suite generates pairs of rules and compares the canonical-form
+    check (decision 10) with a bounded solver over small finite domains.
+    A pair the canonical form accepts and the solver finds different is
+    a soundness bug and fails the build. A pair the canonical form
+    refuses and the solver finds equal is recorded as a candidate rule
+    for the canonical form and fails nothing. The solver here is a test
+    oracle only; it reaches users later through `--deep`, if at all.
+    Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
