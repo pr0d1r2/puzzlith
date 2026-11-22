@@ -11,6 +11,23 @@ pklith-check|gate|-|-|pklith check|-|-|a tracked file type has no row in .pklith
 confirm|gate|-|-|pklith confirm|-|-|the gate is incomplete, stale, unrunnable or evaluates to no steps
 no-stash|gate|gnugrep|-|! grep -nE 'stash *= *(true\|"git"\|"patch-file")' hk.pkl|-|-|hk.pkl stashes in a hook; parallel wave worktrees share git stash (paradigm/V15)
 cargo-test|test|cargo|**/*.rs, **/Cargo.toml, Cargo.lock|cargo test --workspace --all-targets --quiet|-|-|a test fails (root T5)
+tdd-order|test|-|-|pklith check --range "$(cat .tdd-base)..HEAD"|-|-|a commit changed a module file before its mirror test; commit the test first or with it
+
+## rules
+id|kind|select|target|except
+# One mirror test per module file (paradigm 1-to-1 unit coverage). A node's
+# `<n>/mod.rs` is tested by `tests/<n>/main.rs`, cargo's test target for
+# that node; any other `<n>/<f>.rs` by `tests/<n>/<f>.rs`, a module of it.
+# `lib.rs` only declares the modules and `cli/main.rs` only calls `cli`, so
+# neither has a mirror of its own. `suggest` is its own crate.
+mirror-mod|exists|exact/mod.rs, syntax/mod.rs, canon/mod.rs, eval/mod.rs, oracle/mod.rs, measure/mod.rs, synth/mod.rs, map/mod.rs, lens/mod.rs, cli/mod.rs|tests/{dir}/main.rs|-
+mirror|exists|exact/*.rs, syntax/*.rs, canon/*.rs, eval/*.rs, oracle/*.rs, measure/*.rs, synth/*.rs, map/*.rs, lens/*.rs, cli/*.rs|tests/{dir}/{stem}.rs|*/mod.rs, cli/main.rs
+mirror-suggest|exists|suggest/main.rs|suggest/tests/main.rs|-
+mirror-orphan-mod|orphan|tests/*/main.rs|{dir\|strip:tests/}/mod.rs|-
+mirror-orphan|orphan|tests/*/*.rs|{dir\|strip:tests/}/{stem}.rs|tests/*/main.rs
+mirror-order-mod|tdd-order|exact/mod.rs, syntax/mod.rs, canon/mod.rs, eval/mod.rs, oracle/mod.rs, measure/mod.rs, synth/mod.rs, map/mod.rs, lens/mod.rs, cli/mod.rs|tests/{dir}/main.rs|-
+mirror-order|tdd-order|exact/*.rs, syntax/*.rs, canon/*.rs, eval/*.rs, oracle/*.rs, measure/*.rs, synth/*.rs, map/*.rs, lens/*.rs, cli/*.rs|tests/{dir}/{stem}.rs|*/mod.rs, cli/main.rs
+mirror-order-suggest|tdd-order|suggest/main.rs|suggest/tests/main.rs|-
 
 ## types
 type|checks|min|exempt
@@ -32,9 +49,10 @@ path:.cargo/config.toml|taplo, cargo-deployment-target|-|-
 path:.context-limits|sherd-budget|-|-
 path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal|-|-
 path:flake.lock|-|-|written by `nix flake lock`; hygiene steps only
-pklith|gen-check, pklith-check, confirm|-|-
+pklith|gen-check, pklith-check, confirm, tdd-order|-|-
 pkl|no-stash|-|-
 pre-commit|-|-|written by pklith (seed or gen)
 pre-push|-|-|written by pklith (seed or gen)
+tdd-base|tdd-order|-|-
 toml|taplo|-|-
 rs|rustfmt, clippy, cargo-universal, sherd-check, cargo-test|-|-
