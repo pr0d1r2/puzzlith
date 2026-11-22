@@ -2,6 +2,7 @@
 //! the crate as every sibling and user reaches it (root V12).
 
 mod ast;
+mod check;
 mod lex;
 mod parse;
 mod print;

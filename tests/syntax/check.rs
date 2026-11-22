@@ -1,0 +1,136 @@
+//! Mirror test for `syntax/check.rs` (syntax V4, V8, V9).
+
+use puzzle_notation::syntax::ast::{Puzzle, Refusal};
+use puzzle_notation::syntax::{check_given, check_puzzle};
+
+fn fixture(name: &str) -> String {
+    let path = format!("{}/tests/fixtures/party/{name}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+fn party() -> Puzzle {
+    check_puzzle("party-tables.puz", &fixture("party-tables.puz"), None)
+        .unwrap_or_else(|r| panic!("{r:?}"))
+}
+
+const HEAD: &str = "puzzle-notation 1\npuzzle p\n  sort Kid\n  sort Table\n  given Q(Kid, Kid)\n  given noise: Kid -> Int\n  find seat: Kid -> Table\n  measure m: (Kid -> Table) -> Real within 0.1 by impl\n";
+
+fn refused(extra: &str) -> Refusal {
+    match check_puzzle("p.puz", &format!("{HEAD}{extra}"), None) {
+        Ok(p) => panic!("{extra:?} passed: {p:?}"),
+        Err(r) => r,
+    }
+}
+
+#[test]
+fn the_party_puzzles_pass() {
+    party();
+    let colouring = fixture("graph-colouring.puz");
+    assert!(check_puzzle("g.puz", &colouring, None).is_ok());
+    let base = party();
+    let sunny = check_puzzle("s.puz", &fixture("party-sunny.puz"), Some(&base));
+    assert!(sunny.is_ok(), "{sunny:?}");
+    assert!(check_puzzle("s.puz", &fixture("party-sunny.puz"), None).is_err());
+}
+
+#[test]
+fn each_broken_rule_is_refused_on_its_line() {
+    let cases = [
+        ("  sort Kid\n", "declared twice"),
+        ("  given R(Pet)\n", "`Pet` is not a declared sort"),
+        ("  rule r: forall a: Kid. Q(a)\n", "takes 2 arguments"),
+        (
+            "  rule r: forall a: Kid. Z(a, a)\n",
+            "`Z` is not a declared relation",
+        ),
+        (
+            "  rule r: forall a: Kid, t: Table. Q(a, t)\n",
+            "expects `Kid`",
+        ),
+        (
+            "  rule r: forall a: Kid. seat(a) < seat(a)\n",
+            "compares numbers only",
+        ),
+        (
+            "  rule r: forall a: Kid. seat(a) = noise(a)\n",
+            "cannot equal",
+        ),
+        ("  rule r: Q(b, b)\n", "`b` is not bound"),
+        ("  rule r: forall a: Kid. m(seat) > 1\n", "`Real`"),
+        ("  goal noise\n", "`noise` is not a find"),
+        ("  goal seat minimise noise\n", "`noise` is not a measure"),
+        ("  target m(noise) <= 1\n", "expects `Kid -> Table`"),
+        (
+            "  rule r: forall a: Kid. later(a) = 1\n  find later: Kid -> Int\n",
+            "`later` is not declared",
+        ),
+    ];
+    for (extra, reason) in cases {
+        let r = refused(extra);
+        assert!(r.reason.contains(reason), "{extra:?}: {r:?}");
+        assert_eq!(r.pos.line, 10, "{extra:?}: {r:?}");
+    }
+}
+
+#[test]
+fn targets_may_compare_reals() {
+    let ok = check_puzzle(
+        "p.puz",
+        &format!("{HEAD}  target m(seat) >= 1/2, exists k: Kid. noise(k) > 2\n"),
+        None,
+    );
+    assert!(ok.is_ok(), "{ok:?}");
+}
+
+#[test]
+fn the_party_data_fits_and_broken_data_is_refused() {
+    let p = party();
+    assert!(check_given(&[&p], "party.given", &fixture("party.given")).is_ok());
+    let base = "puzzle-notation 1\ngiven party-tables\n  Kid = ana, ben\n  Table = red\n";
+    let cases = [
+        ("  Quarrel = (ana, ben)\n  noise = ana 1, ben 2\n", ""),
+        (
+            "  Quarrel = (ana, ana)\n  Quarrel = (ben, ben)\n  noise = ana 1, ben 2\n",
+            "listed twice",
+        ),
+        (
+            "  Quarrel = (ana, ben), (ana, ben)\n  noise = ana 1, ben 2\n",
+            "fact listed twice",
+        ),
+        (
+            "  Quarrel = (ana, red)\n  noise = ana 1, ben 2\n",
+            "`red` is not an element of `Kid`",
+        ),
+        (
+            "  Quarrel = (ana)\n  noise = ana 1, ben 2\n",
+            "takes 2 arguments",
+        ),
+        ("  noise = ana 1\n", "`noise` has no value for `ben`"),
+        ("  noise = ana 1, ben 1/2\n", "is not an integer"),
+        ("  noise = ana 1, ben 2, ana 3\n", "listed twice"),
+        (
+            "  Pet = rex\n  noise = ana 1, ben 2\n",
+            "`Pet` is not a declared sort",
+        ),
+        ("", "`noise` has no values line"),
+    ];
+    for (extra, reason) in cases {
+        let r = check_given(&[&p], "g.given", &format!("{base}{extra}"));
+        if reason.is_empty() {
+            assert!(r.is_ok(), "{extra:?}: {r:?}");
+        } else {
+            assert!(
+                r.as_ref().is_err_and(|r| r.reason.contains(reason)),
+                "{extra:?}: {r:?}"
+            );
+        }
+    }
+    let missing = check_given(
+        &[&p],
+        "g",
+        "puzzle-notation 1\ngiven party-tables\n  Kid = ana\n  noise = ana 1\n",
+    );
+    assert!(missing.is_err_and(|r| r.reason.contains("`Table` has no elements line")));
+    let wrong = check_given(&[&p], "g", "puzzle-notation 1\ngiven other\n");
+    assert!(wrong.is_err_and(|r| r.reason.contains("party-tables")));
+}
