@@ -27,3 +27,29 @@ LINEAGE: `SPEC-PROMPT.md` (HISTORICAL after this run). where prompt & spec diffe
 - platforms (`paradigm/V28`): `aarch64-darwin` · `x86_64-darwin` · `x86_64-linux` · `aarch64-linux`.
 - guardrails per paradigm via pklith, 1 proven check per commit: `rustfmt` · `clippy -D warnings` · `cargo test` · coverage floor · `cargo-deny` · fuzz targets (D50) · run-twice determinism (D52).
 - repo private until spec run lands, then public `pr0d1r2/puzzle-notation` (D23). publishing = owner's act.
+
+## §I INTERFACES
+
+- file: `*.puz` puzzle: `sort` · `given` · `find` · `rule` · `def` · `measure` · `goal` · `target` · `extends`. grammar owned by `syntax`
+- file: `*.given` data for 1 puzzle: every sort's elements, every given fact & value (D45)
+- file: `*.map` mapping: sort, given, find, rule, measure lines · `elements` per sort · `drops` · `adds` (D46)
+- file: `*.lenses` lens set: 1 problem, N `lens <name> via <file>.map`, ? `share` lines (D9, D56)
+- file: `*.fill` answer: `fill <puzzle>`, 1 line per `find` (D53)
+- file: `*.report` gather output, in notation (D58)
+- file: ∀ above, line 1 = `puzzle-notation 1` (D51)
+- file: `$XDG_CONFIG_HOME/puzzle-notation/measures` local measure allowlist: name → executable path + content hash + licence (D12, D44). ⊥ read from any puzzle
+- cmd: `puzzle check <file.puz> [<file.given>]` → puzzle well formed, data fits it
+- cmd: `puzzle check <file.map>` → mapping holds; lists kept, dropped, added
+- cmd: `puzzle check --deep <file.map>` → also bounded solver over small domains (D56)
+- cmd: `puzzle check --cross <measures-dir>` → every implementation of every measure agrees within declared exactness (D36, D38)
+- cmd: `puzzle show <file.map>` → source & target side by side
+- cmd: `puzzle fmt [--check] <file>` → canonical layout; idempotent (D52)
+- cmd: `puzzle synth <file.puz> --size N --seed S` → `.given` + planted `.fill`, byte-identical per seed (D45, D56)
+- cmd: `puzzle split <file.lenses> <file.given>` → 1 brief dir per lens: lens puzzle + its translated data, ⊥ original (D9)
+- cmd: `puzzle gather [--confirm] [--foreground] <file.lenses> <results-dir>` → `.report` on stdout (D58)
+- cmd: `puzzle extend <file.map>` → extension skeleton from mapping's `adds`, mechanical (D30)
+- exit: `check` · `fmt --check` · `split` · `extend` · `synth` → 0 ok · 1 refused · 2 bad input
+- exit: `check --cross` → 0 agree · 1 disagree | tolerance exceeded · 2 bad input
+- exit: `gather` → first that applies: 2 bad input · 1 refused · 4 impossible · 0 resolved · 5 undecided · 3 unresolved (D49)
+- proc: measure executable: JSON batch on stdin → JSON values (+ ? witness) on stdout. protocol owned by `measure`
+- lib: each crate's public API, in its node §I. CLI = thin layer over libs (D22)
