@@ -514,13 +514,19 @@ impl<'f> Cursor<'f> {
         };
         let exactness = self.exactness()?;
         self.keyword("by")?;
+        let by = self.name()?;
+        let also = if self.eat_keyword("also") {
+            self.list(Self::name)?
+        } else {
+            Vec::new()
+        };
         Ok(Decl::Measure {
             name,
             input,
             output,
             exactness,
-            by: self.name()?,
-            also: Vec::new(),
+            by,
+            also,
         })
     }
 
