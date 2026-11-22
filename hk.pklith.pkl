@@ -67,6 +67,10 @@ steps: Mapping<String, Config.Step> = new {
     glob = List("**/*.rs", "Cargo.toml", "clippy.toml")
     check = "command -v cargo >/dev/null 2>&1 || { echo 'clippy: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo-clippy >/dev/null 2>&1 || { echo 'clippy: cargo-clippy is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo clippy --workspace --all-targets -q -- -D warnings || { echo 'clippy: clippy finding' >&2; exit 1; }"
   }
+  ["cargo-deployment-target"] {
+    glob = List("**/Cargo.toml", ".cargo/config.toml")
+    check = "command -v cargo-deployment-target >/dev/null 2>&1 || { echo 'cargo-deployment-target: cargo-deployment-target is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo-deployment-target || { echo 'cargo-deployment-target: the macOS floor is not pinned: .cargo/config.toml must set [env] MACOSX_DEPLOYMENT_TARGET to the paradigm V28 floor with force = true' >&2; exit 1; }"
+  }
   ["editorconfig-checker"] {
     glob = List("**/*")
     check = "command -v editorconfig-checker >/dev/null 2>&1 || { echo 'editorconfig-checker: editorconfig-checker is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; editorconfig-checker {{files}} || { echo 'editorconfig-checker: file breaks its .editorconfig (indent, line ends, final newline)' >&2; exit 1; }"
