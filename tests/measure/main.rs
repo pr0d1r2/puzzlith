@@ -1,9 +1,279 @@
-//! Mirror test for `measure/mod.rs`: its public API, reached from outside
-//! the crate as every sibling and user reaches it (root V12).
+//! Mirror test for `measure/mod.rs` (measure V2-V6, V9), through the
+//! public API (root V12).
 
-use puzzle_notation::measure;
+use puzzle_notation::eval::{Evaluator, Truth, Unknown, Value};
+use puzzle_notation::exact::{ExactError, Rational};
+use puzzle_notation::measure::{
+    self, Bound, Confirmation, Context, GroupMax, Measure, Output, Registry, check_twice, cross,
+    interval_iou, tanimoto, worst_difference,
+};
+use puzzle_notation::syntax::ast::{Decl, Exactness, Fill, Formula, Given, Name, Number, Puzzle};
+use puzzle_notation::syntax::{check_given, check_puzzle, parse_fill};
+use std::cell::Cell;
 
 #[test]
 fn node_names_its_directory() {
     assert_eq!(measure::NODE, "measure");
+}
+
+fn fixture(name: &str) -> String {
+    let path = format!("{}/tests/fixtures/party/{name}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+fn n(s: &str) -> Name {
+    Name(s.to_owned())
+}
+
+fn q(s: &str) -> Rational {
+    Rational::parse(s).unwrap_or_else(|e| panic!("{s}: {e:?}"))
+}
+
+fn party(extra: &str) -> (Puzzle, Given) {
+    let p = check_puzzle(
+        "p.puz",
+        &format!("{}{extra}", fixture("party-tables.puz")),
+        None,
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    let g = check_given(&[&p], "g", &fixture("party.given")).unwrap_or_else(|r| panic!("{r:?}"));
+    (p, g)
+}
+
+fn fill(seats: &str) -> Fill {
+    parse_fill(
+        "f",
+        &format!("puzzle-notation 1\nfill party-tables\n  seat = {seats}\n"),
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"))
+}
+
+fn loudness(g: &Given, f: &Fill) -> Vec<Output> {
+    let m = GroupMax { weight: n("noise") };
+    m.eval_batch(&Context { given: g, fill: f }, &[Value::Func(n("seat"))])
+        .unwrap_or_else(|e| panic!("{e}"))
+}
+
+#[test]
+fn table_noise_is_the_loudest_table() {
+    let (_, g) = party("");
+    assert_eq!(
+        loudness(&g, &fill("ana red, ben blue, cai red, dan blue")),
+        vec![Output::Exact(q("5"))]
+    );
+    assert_eq!(
+        loudness(&g, &fill("ana red, ben red, cai red, dan red")),
+        vec![Output::Exact(q("10"))]
+    );
+    assert_eq!(
+        loudness(&g, &fill("ana red, ben blue, cai blue, dan blue")),
+        vec![Output::Exact(q("7"))]
+    );
+}
+
+/// Always `self.0`, as a float.
+struct Fixed(f64);
+
+impl Measure for Fixed {
+    fn eval_batch(&self, _ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
+        Ok(args.iter().map(|_| Output::Float(self.0)).collect())
+    }
+}
+
+/// Always `self.0`, exactly.
+struct Exactly(&'static str);
+
+impl Measure for Exactly {
+    fn eval_batch(&self, _ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
+        Ok(args.iter().map(|_| Output::Exact(q(self.0))).collect())
+    }
+}
+
+fn registry() -> Registry {
+    let mut r = Registry::default();
+    r.register(n("table-noise"), Box::new(GroupMax { weight: n("noise") }));
+    r.register(n("rough"), Box::new(Fixed(5.95)));
+    r.register(n("f32"), Box::new(Fixed(5.95)));
+    r.register(n("exact"), Box::new(Exactly("119/20")));
+    r
+}
+
+fn targets(p: &Puzzle) -> Vec<Formula> {
+    p.decls
+        .iter()
+        .filter_map(|d| {
+            if let Decl::Target(t) = d {
+                Some(t.clone())
+            } else {
+                None
+            }
+        })
+        .flatten()
+        .collect()
+}
+
+fn verdicts(extra: &str, step: usize) -> Vec<Truth> {
+    let (p, g) = party(extra);
+    let f = fill("ana red, ben blue, cai red, dan blue");
+    let reg = registry();
+    let bound = Bound::new(
+        &reg,
+        &[&p],
+        Context {
+            given: &g,
+            fill: &f,
+        },
+        step,
+    );
+    let ev = Evaluator::new(&[&p], &g).unwrap_or_else(|e| panic!("{e:?}"));
+    targets(&p)
+        .iter()
+        .map(|t| {
+            ev.formula(t, &f, &bound)
+                .unwrap_or_else(|e| panic!("{e:?}"))
+        })
+        .collect()
+}
+
+#[test]
+fn exact_measures_decide_and_tolerances_widen() {
+    let extra = "  measure calm: (Kid -> Table) -> Real within 0.1 by rough\n  target calm(seat) <= 6, calm(seat) <= 7\n";
+    let undecided = Truth::Unknown(Unknown::Undecided);
+    assert_eq!(
+        verdicts(extra, 0),
+        vec![Truth::True, undecided, Truth::True]
+    );
+}
+
+#[test]
+fn a_ladder_climbs_to_its_exact_step() {
+    let extra = "  measure calm: (Kid -> Table) -> Real ladder (f32 within 0.1, exact) by rough\n  target calm(seat) <= 6\n";
+    assert_eq!(verdicts(extra, 0)[1], Truth::Unknown(Unknown::Undecided));
+    assert_eq!(verdicts(extra, 1)[1], Truth::True);
+    let (p, g) = party(extra);
+    let f = fill("ana red");
+    let reg = registry();
+    let bound = Bound::new(
+        &reg,
+        &[&p],
+        Context {
+            given: &g,
+            fill: &f,
+        },
+        0,
+    );
+    assert_eq!(
+        (bound.steps(&n("calm")), bound.steps(&n("loudness"))),
+        (2, 1)
+    );
+}
+
+#[test]
+fn unknown_implementations_are_errors() {
+    let (p, g) = party("  measure calm: (Kid -> Table) -> Real within 0.1 by nowhere\n");
+    let f = fill("ana red");
+    let reg = registry();
+    let bound = Bound::new(
+        &reg,
+        &[&p],
+        Context {
+            given: &g,
+            fill: &f,
+        },
+        0,
+    );
+    let r = puzzle_notation::eval::Measures::value(&bound, &n("calm"), &Value::Func(n("seat")));
+    assert!(r.is_err_and(|e| e.contains("nowhere")));
+}
+
+/// Returns a different float each call.
+struct Drifting(Cell<f64>);
+
+impl Measure for Drifting {
+    fn eval_batch(&self, _ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
+        let v = self.0.get();
+        self.0.set(v + 0.01);
+        Ok(args.iter().map(|_| Output::Float(v)).collect())
+    }
+}
+
+#[test]
+fn two_runs_must_agree_within_exactness() {
+    let (_, g) = party("");
+    let f = fill("ana red");
+    let ctx = Context {
+        given: &g,
+        fill: &f,
+    };
+    let args = [Value::Func(n("seat"))];
+    let within = |s: &str| Exactness::Within(Number(s.to_owned()));
+    assert_eq!(
+        check_twice(&Fixed(1.0), &ctx, &args, &Exactness::Exact),
+        Ok(())
+    );
+    assert!(
+        check_twice(&Drifting(Cell::new(1.0)), &ctx, &args, &Exactness::Exact)
+            .is_err_and(|e| e.contains("exact"))
+    );
+    assert_eq!(
+        check_twice(&Drifting(Cell::new(1.0)), &ctx, &args, &within("0.1")),
+        Ok(())
+    );
+    assert!(check_twice(&Drifting(Cell::new(1.0)), &ctx, &args, &within("0.001")).is_err());
+}
+
+#[test]
+fn implementations_confirm_or_refuse_never_vote() {
+    let (_, g) = party("");
+    let f = fill("ana red");
+    let ctx = Context {
+        given: &g,
+        fill: &f,
+    };
+    let args = [Value::Func(n("seat"))];
+    let within = Exactness::Within(Number("0.1".to_owned()));
+    assert_eq!(
+        cross(&[&Fixed(2.0)], &ctx, &args, &Exactness::Exact),
+        Ok(Confirmation::Single)
+    );
+    assert_eq!(
+        cross(
+            &[&Fixed(2.0), &Exactly("2")],
+            &ctx,
+            &args,
+            &Exactness::Exact
+        ),
+        Ok(Confirmation::Confirmed)
+    );
+    assert_eq!(
+        cross(&[&Fixed(2.0), &Fixed(2.05)], &ctx, &args, &within),
+        Ok(Confirmation::Confirmed)
+    );
+    let r = cross(&[&Fixed(2.0), &Fixed(3.0)], &ctx, &args, &within);
+    assert!(r.is_err_and(|e| e.contains('2') && e.contains('3')));
+}
+
+#[test]
+fn the_worst_difference_is_exact() {
+    let d = worst_difference(
+        &[Output::Float(0.5), Output::Exact(q("1/3"))],
+        &[Output::Exact(q("1/2")), Output::Exact(q("1/2"))],
+    );
+    assert_eq!(d, Ok(q("1/6")));
+    assert!(worst_difference(&[Output::Float(1.0)], &[]).is_err());
+}
+
+#[test]
+fn tanimoto_and_interval_iou_are_exact() {
+    assert_eq!(
+        tanimoto(&[1, 0, 1, 1, 0, 1], &[1, 1, 1, 0, 0, 1]),
+        Ok(q("3/5"))
+    );
+    assert_eq!(tanimoto(&[1, 1], &[1, 1]), Ok(q("1")));
+    assert_eq!(tanimoto(&[0, 0], &[0, 0]), Err(ExactError::DivideByZero));
+    assert_eq!(tanimoto(&[1], &[1, 0]), Err(ExactError::LengthMismatch));
+    assert_eq!(interval_iou((0, 10), (5, 15)), Ok(q("1/3")));
+    assert_eq!(interval_iou((0, 1), (5, 6)), Ok(q("0")));
+    assert_eq!(interval_iou((3, 3), (3, 3)), Err(ExactError::DivideByZero));
+    assert_eq!(interval_iou((4, 2), (0, 1)), Err(ExactError::NotFinite));
 }
