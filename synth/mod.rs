@@ -62,6 +62,18 @@ pub fn synth(p: &Puzzle, size: u64, seed: u64) -> Result<(Given, Fill), String> 
     Ok((given, fill))
 }
 
+/// Data drawn from `seed` for any puzzle, then the oracle's first fill,
+/// checked like a planted one (V2, V3).
+pub fn generic(
+    p: &Puzzle,
+    size: u64,
+    seed: u64,
+    search: &crate::oracle::Search,
+) -> Result<(Given, Fill), String> {
+    let _ = (p, size, seed, search);
+    todo!("synth T3")
+}
+
 /// Draws a colour per element, then edges only between different colours.
 fn planted(
     r: &mut SplitMix64,

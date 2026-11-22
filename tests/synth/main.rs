@@ -2,9 +2,10 @@
 //! (root V12).
 
 use puzzle_notation::eval::{Evaluator, NoMeasures, Outcome};
+use puzzle_notation::oracle::Search;
 use puzzle_notation::syntax::ast::{Decl, Puzzle};
 use puzzle_notation::syntax::{check_given, check_puzzle, print_fill, print_given};
-use puzzle_notation::synth::{self, SplitMix64, synth};
+use puzzle_notation::synth::{self, SplitMix64, generic, synth};
 
 #[test]
 fn node_names_its_directory() {
@@ -68,10 +69,10 @@ fn one_seed_gives_the_same_bytes() {
 }
 
 #[test]
-fn other_puzzles_wait_for_the_oracle() {
+fn other_puzzles_are_sent_to_generic() {
     let p = check_puzzle("o.puz", "puzzle-notation 1\npuzzle other\n  sort S\n", None)
         .unwrap_or_else(|r| panic!("{r:?}"));
-    assert!(synth(&p, 3, 1).is_err_and(|e| e.contains("find_fill")));
+    assert!(synth(&p, 3, 1).is_err_and(|e| e.contains("generic")));
     assert!(synth(&fixture("party-tables.puz"), 0, 1).is_err_and(|e| e.contains("size")));
 }
 
@@ -92,4 +93,75 @@ fn a_fill_that_breaks_its_puzzle_is_refused() {
         quarrels,
         "everyone at one table breaks `apart` when anyone quarrels"
     );
+}
+
+fn puzzle(body: &str) -> Puzzle {
+    check_puzzle(
+        "g.puz",
+        &format!("puzzle-notation 1\npuzzle g\n{body}"),
+        None,
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"))
+}
+
+fn search(lo: i64, hi: i64, tries: u64) -> Search {
+    Search {
+        ints: (lo, hi),
+        tries,
+    }
+}
+
+#[test]
+fn any_puzzle_gets_data_drawn_from_its_seed() {
+    let p = puzzle(
+        "  sort K\n  given R(K)\n  given w: K -> Int\n  find x: K -> Int\n  rule same: forall k: K. x(k) = w(k)\n",
+    );
+    let (g, f) = generic(&p, 2, 0, &search(0, 1, 100)).unwrap_or_else(|e| panic!("{e}"));
+    // SplitMix64(0) below 2: 1, 0, 1, 0. R keeps k2 only; w is k1 1, k2 0.
+    assert_eq!(
+        print_given(&g),
+        "puzzle-notation 1\ngiven g\n  K = k1, k2\n  R = (k2)\n  w = k1 1, k2 0\n"
+    );
+    assert_eq!(
+        print_fill(&f),
+        "puzzle-notation 1\nfill g\n  x = k1 1, k2 0\n"
+    );
+}
+
+#[test]
+fn generic_data_and_fill_hold_and_repeat() {
+    let p = fixture("graph-colouring.puz");
+    let run = |seed| {
+        let (g, f) = generic(&p, 4, seed, &search(0, 0, 100_000)).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(synth::verify(&p, &g, &f), Ok(()));
+        format!("{}{}", print_given(&g), print_fill(&f))
+    };
+    assert_eq!(run(7), run(7), "one seed, the same bytes (V1)");
+    assert!(run(7).contains("  Node = node1, node2, node3, node4\n"));
+}
+
+#[test]
+fn no_fill_is_refused_with_the_candidates_tried() {
+    let p = puzzle("  sort K\n  find x: K -> Int\n  rule big: forall k: K. x(k) > 5\n");
+    assert!(
+        generic(&p, 1, 1, &search(0, 1, 100)).is_err_and(|e| e.contains("all 2 candidates")),
+        "exhausted"
+    );
+    assert!(
+        generic(&p, 1, 1, &search(0, 1, 1)).is_err_and(|e| e.contains("after 1 candidate")),
+        "stopped"
+    );
+    let target = puzzle("  sort K\n  find x: K -> Int\n  target forall k: K. x(k) > 0\n");
+    assert!(
+        generic(&target, 1, 1, &search(0, 1, 100))
+            .is_err_and(|e| e.contains("fails its own puzzle")),
+        "the found fill is still checked on the targets"
+    );
+    assert!(generic(&p, 0, 1, &search(0, 1, 100)).is_err_and(|e| e.contains("size")));
+}
+
+#[test]
+fn given_functions_into_a_sort_are_refused() {
+    let p = puzzle("  sort K\n  given f: K -> K\n");
+    assert!(generic(&p, 1, 1, &search(0, 0, 1)).is_err_and(|e| e.contains("`f`")));
 }
