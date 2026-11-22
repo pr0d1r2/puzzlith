@@ -567,6 +567,24 @@ input (cannot parse).
     recorded in this file with its date. Published papers are cited by
     name; decision 15 covers only blog authors. Local.
 
+# Decisions, round 9 (2026-11-27): gap round 8, review
+
+45. A puzzle names the data it is given; a given file holds that data.
+    `given Quarrel(Kid, Kid)` and `given noise: Kid -> Int` declare
+    given relations and functions; the given file lists every element of
+    every sort, every fact of every given relation and every value of
+    every given function. Given relations are closed-world: a fact not
+    listed is false, a rule the spec states once rather than a default.
+    Rules and measures read the given data and the fill, nothing else.
+    `puzzle synth <puzzle> --size N --seed S` writes a synthetic given
+    file and a planted answer that satisfies it, so a synthetic case has
+    a known answer, for tests and for benchmarks of batch measures
+    (decision 34). Synthesis is deterministic: the spec fixes the
+    generator (SplitMix64), so one seed gives byte-identical files on any
+    machine and in any implementation. In v1 each catalogue puzzle
+    (decision 21) ships its own planting rule; synthesis for arbitrary
+    puzzles waits for v2. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
