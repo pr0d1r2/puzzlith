@@ -555,8 +555,9 @@ refused, 2 bad input, 3 unresolved, 4 impossible, 5 undecided.
     declare a precision ladder, cheapest step first, each step with its
     own tolerance checked by decision 38, for example
     `measure tm: Protein -> Real ladder (f32 within 0.001, f64 within
-    1e-9, exact)`. Decision 43 adds a reproducible step. `gather` runs the first step on the whole batch,
-    then re-runs only the components that read `undecided` (decision
+    1e-9, exact)`. Decision 43 adds a reproducible step. `gather` runs
+    the first step on the whole batch, then re-runs only the components
+    that read `undecided` (decision
     38), or whose implementations disagree (decision 36), on the next
     step, until each is decided or the ladder ends; then it stays
     `undecided`. An interval result decides a component only when the
