@@ -28,7 +28,7 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §I INTERFACES
 
-- lib: `Rational` — exact, normalised (gcd 1, denominator > 0), total order, `+ - * /`, parse & print as `n/d` | integer
+- lib: `Rational` — exact, normalised (gcd 1, denominator > 0), total order, `+ - * /`, parse `n` | `n/d` | decimal `1.25` | scientific `1e-9`, print as `n/d` | integer
 - lib: `Interval` — `[lo, hi]` of f64, outward rounded; `side_of(bound) -> Below | Above | Straddles`
 - lib: `repro_sum(&[f64]) -> Result<f64, ExactError>` — exact sum rounded once to nearest, ties to even ∴ bit-identical ∀ order & platform; non-finite input | overflow → `NotFinite`
 - lib: `exact_dot(&[i64], &[i64]) -> Result<BigInt, ExactError>` — integer dot product for bit-vector measures (D32); `i128` while it fits, big-int after (V5); unequal lengths → `LengthMismatch`
@@ -54,6 +54,7 @@ T2|x|`Interval` outward rounding, `side_of`|V2,V3
 T3|x|patent search for binned reproducible summation, dated, in §R: inconclusive (R1) ∴ T4 uses exact accumulation|-
 T4|x|`repro_sum` by exact accumulation & 1 round to nearest|V4
 T5|x|`exact_dot`|V5
+T6|.|`Rational::parse` reads decimal & scientific literals, exactly (`1e-9` = 1/10^9)|V1,V5
 
 ## §B BUGS
 

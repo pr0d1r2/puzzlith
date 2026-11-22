@@ -28,14 +28,17 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §I INTERFACES
 
-- lib: `parse_puzzle` · `parse_given` · `parse_map` · `parse_lenses` · `parse_fill` · `parse_report` → AST | `Refusal{file, line, col, reason}`
-- lib: `print(&Ast) -> String` canonical; `fmt(&str) -> Result<String, Refusal>`
+- lib: `parse_puzzle` · `parse_given` · `parse_map` · `parse_lenses` · `parse_fill`, each `(file, text)` → AST | `Refusal{file, pos, reason}`. report parser ∈ `lens`, which owns the report format (D58)
+- lib: `check_puzzle(&Puzzle)` · `check_given(&Puzzle, &Given)` → `Ok` | `Refusal`: names declared before use, arities, sorts, duplicates (V4)
+- lib: `print_*` per kind → canonical text; `fmt(file, text) -> Result<String, Refusal>`, kind from the header line
 - grammar, puzzle: `puzzle <name> [extends <name>]` · `sort S` · `given R(S, ..)` · `given f: S -> T` · `find f: S -> T` · `rule <name>: <formula>` · `def N(x: S, ..) := <formula>` · `measure m: <type> -> <type> (exact | within <q> | ladder (<step>, ..)) by <name>` · `goal f, .. [minimise m | maximise m]` · `target <cmp>, ..`
 - grammar, formula: `forall x: S, y: T. φ` · `exists` · `and` · `or` · `not` · `=>` · `<=>` · `=` · `!=` · `< <= > >=` · `+ - * /` · integer & `n/d` literals · application `f(x)`
-- grammar, given: `S = a, b` · `R = (a, b), ..` · `f = a 3, b 1`
+- grammar, given: `S = a, b` · `R = (a, b), ..`, unary facts too: `R = (a)` · `f = a 3, b 1`
 - grammar, map: `sort A => B` + `elements a => b, .. | same` · `given` · `find` · `rule` · `measure` lines · `drops <names> | none` · `adds <names> | none`
 - grammar, lenses: `lenses <puzzle>` · `lens <name> via <file>` · `share <p>.<S> = <q>.<T>`
-- grammar, fill: `fill <puzzle>` · `f = a x, b y`
+- grammar, fill: `fill <puzzle>` · `f = a x, b y`; a value is a name | number
+- lexis: ASCII only. line 1 = version line; line 2 = header; body lines indented 2 spaces, `elements` 4. name = letter then letters, digits, `_`, `-` (`party-tables`); binary minus ! spaced. number = `-`? digits, then `/digits` | `.digits` & ? `e-?digits` (`1e-9`). ⊥ comments: `#` refused, so `fmt` loses nothing
+- precedence, loosest first: `<=>` · `=>` (right) · `or` · `and` · `not` · comparison · `+ -` · `* /` (left); a quantifier body runs to the end of its group
 
 ## §V INVARIANTS
 
