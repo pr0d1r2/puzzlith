@@ -44,36 +44,37 @@
     in
     {
       devShells = forAll (pkgs: {
-        default = pkgs.mkShell {
-          packages = [
-            pkgs.rustc
-            pkgs.cargo
-            pkgs.clippy
-            pkgs.rustfmt
-            pkgs.git
-            # Gate runner: ops declared in hk.pkl.
-            pkgs.hk
-            # Coverage floor (root T6); llvm tools wired through the env below.
-            pkgs.cargo-llvm-cov
-            pkgs.llvmPackages.llvm
-            # Licence list (root T7, V13).
-            pkgs.cargo-deny
-            # Fuzz targets (root T8, V5).
-            pkgs.cargo-fuzz
-            # Spec tools: format check, federation, token counts.
-            (catalog pkgs).microlith
-            (catalog pkgs).sherd
-            (catalog pkgs).itok
-            # Linters for files no Rust tool parses.
-            pkgs.nixfmt
-            pkgs.taplo
-            pkgs.typos
-            pkgs.shellcheck
-            pkgs.ripsecrets
-          ];
-          LLVM_COV = "${pkgs.llvmPackages.llvm}/bin/llvm-cov";
-          LLVM_PROFDATA = "${pkgs.llvmPackages.llvm}/bin/llvm-profdata";
-        };
+        # pklith's consumer shell: hk, pkl, git, pklith and the tools its
+        # generated nix/pklith.nix names; it points git at .githooks once
+        # hk.pkl exists. The extras are the gate tools pklith does not ship.
+        default =
+          (pklith.lib.devShell {
+            inherit pkgs;
+            src = ./.;
+            packages = [
+              pkgs.rustc
+              pkgs.cargo
+              pkgs.clippy
+              pkgs.rustfmt
+              # Coverage floor (root T6); llvm tools wired through the env below.
+              pkgs.cargo-llvm-cov
+              pkgs.llvmPackages.llvm
+              # Licence list (root T7, V13).
+              pkgs.cargo-deny
+              # Fuzz targets (root T8, V5).
+              pkgs.cargo-fuzz
+              # Spec tools: format check, federation, token counts.
+              (catalog pkgs).microlith
+              (catalog pkgs).sherd
+              (catalog pkgs).itok
+              # Scripts; inside the shell the macOS python3 stub breaks.
+              pkgs.python3
+            ];
+          }).overrideAttrs
+            (_: {
+              LLVM_COV = "${pkgs.llvmPackages.llvm}/bin/llvm-cov";
+              LLVM_PROFDATA = "${pkgs.llvmPackages.llvm}/bin/llvm-profdata";
+            });
       });
     };
 }
