@@ -268,6 +268,17 @@ input (cannot parse).
     failure always names the component that failed. Closes open
     question 16. Local.
 
+12. Measures are named functions. The notation declares each one's
+    name and type (`measure iou: Protein -> Real by <name>`) and never
+    holds its body (open question 17). A measure runs through a Rust
+    trait or an external executable speaking JSON over stdin and stdout.
+    Determinism is a contract the tool checks: it can run a measure
+    twice and compare result hashes. Each executable is pinned by
+    content hash, for example from nix. A puzzle file can only name a
+    measure; which executables may run comes from a local allowlist,
+    never from the puzzle, so opening someone else's puzzle runs none of
+    their code. Closes open question 17. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -322,10 +333,7 @@ input (cannot parse).
     posts. Name the posts and author in this file, or state the ideas
     anonymously (the paradigm's habit)?
 16. Closed by decision 11.
-17. Where measures live: written in the notation (a small expression
-    language), or named functions in a Rust library or external
-    executable the tool runs, with the notation only declaring their
-    types?
+17. Closed by decision 12.
 18. What a lens's similarity vector holds. Proposed: (a) structure:
     counts of kept, dropped and added elements from the mapping; (b)
     transfer: each original target component's value on the mapped-back
