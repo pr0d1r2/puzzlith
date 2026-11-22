@@ -340,6 +340,11 @@ input (cannot parse).
     exact cover, and the example lenses of decision 16. Closes open
     question 7. Local.
 
+22. A library crate plus a CLI (open question 8). The measure trait of
+    decision 12 and the split and gather steps of decision 9 need an
+    API; the CLI is a thin layer over it. Closes open question 8.
+    Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -369,7 +374,7 @@ input (cannot parse).
 5. Closed by decision 19.
 6. Closed by decision 20.
 7. Closed by decision 21.
-8. Library crate plus CLI, or CLI only?
+8. Closed by decision 22.
 9. Public on GitHub from the start, or private until the spec run?
 10. Hard versus soft gates. Should every rule declare `hard` (fails to
     zero) or `graded` (a factor), with the tool refusing a graded rule
