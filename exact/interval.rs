@@ -21,6 +21,12 @@ impl Interval {
         }
     }
 
+    /// The smallest float interval found to enclose `q`.
+    pub fn from_rational(q: &Rational) -> Self {
+        let _ = q;
+        todo!()
+    }
+
     /// Lower end.
     pub fn lo(&self) -> f64 {
         self.lo

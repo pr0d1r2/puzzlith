@@ -63,3 +63,26 @@ fn only_a_whole_interval_decides() {
     assert_eq!(iv(5.0, 7.0).side_of(&six), Side::Straddles);
     assert_eq!(iv(5.0, 6.0).side_of(&six), Side::Straddles);
 }
+
+#[test]
+fn rationals_are_enclosed_exactly() {
+    for text in [
+        "1/3",
+        "-2/7",
+        "0",
+        "5",
+        "1e-300",
+        "-123456789123456789123456789/7",
+        "1e308",
+    ] {
+        let q = Rational::parse(text).unwrap_or_else(|e| panic!("{text}: {e:?}"));
+        let i = Interval::from_rational(&q);
+        assert!(encloses(&i, &q), "{text}: {i:?}");
+        assert!(
+            i.hi() - i.lo() <= (i.hi().abs() + f64::MIN_POSITIVE) * 1e-14,
+            "{text} too wide: {i:?}"
+        );
+    }
+    let half = Rational::parse("1/2").unwrap_or_else(|e| panic!("{e:?}"));
+    assert_eq!(Interval::from_rational(&half), iv(0.5, 0.5));
+}
