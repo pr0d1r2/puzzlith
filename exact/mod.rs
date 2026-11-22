@@ -7,6 +7,10 @@ pub mod rational;
 
 pub use rational::Rational;
 
+pub mod dot;
+
+pub use dot::exact_dot;
+
 pub mod interval;
 
 pub use interval::Interval;
@@ -33,4 +37,6 @@ pub enum ExactError {
     /// A float that is infinite or NaN, or an interval whose ends are out
     /// of order.
     NotFinite,
+    /// Two vectors of different lengths.
+    LengthMismatch,
 }

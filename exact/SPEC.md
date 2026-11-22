@@ -31,7 +31,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - lib: `Rational` — exact, normalised (gcd 1, denominator > 0), total order, `+ - * /`, parse & print as `n/d` | integer
 - lib: `Interval` — `[lo, hi]` of f64, outward rounded; `side_of(bound) -> Below | Above | Straddles`
 - lib: `repro_sum(&[f64]) -> f64` — bit-identical ∀ order & platform
-- lib: `exact_dot(&[i64], &[i64]) -> i128` — integer dot product for bit-vector measures (D32)
+- lib: `exact_dot(&[i64], &[i64]) -> Result<BigInt, ExactError>` — integer dot product for bit-vector measures (D32); `i128` while it fits, big-int after (V5); unequal lengths → `LengthMismatch`
 
 ## §V INVARIANTS
 
