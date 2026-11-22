@@ -13,6 +13,7 @@ sib|exact|rationals, outward-rounded intervals, reproducible sums, integer dot p
 sib|canon|canonical form of formulas, same-formula check
 sib|eval|rule evaluation on given data & fill
 sib|oracle|bounded solver: equivalence & fills over small domains
+sib|measure|measure trait & process wire, allowlist, exactness, ladder, cross checks, witnesses, worker priority
 
 ## §C CONSTRAINTS
 

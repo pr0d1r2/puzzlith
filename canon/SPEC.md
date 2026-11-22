@@ -13,6 +13,7 @@ sib|exact|rationals, outward-rounded intervals, reproducible sums, integer dot p
 sib|syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits
 sib|eval|rule evaluation on given data & fill
 sib|oracle|bounded solver: equivalence & fills over small domains
+sib|measure|measure trait & process wire, allowlist, exactness, ladder, cross checks, witnesses, worker priority
 
 ## §C CONSTRAINTS
 

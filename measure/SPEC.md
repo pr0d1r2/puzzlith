@@ -1,0 +1,58 @@
+# SPEC
+
+## §G GOAL
+
+measures: Rust trait & process protocol, allowlist, exactness, batches, precision ladder, cross checks, witnesses (D12, D31-D39, D42).
+
+## §N NAV
+
+rel|path|lens
+up|.|-
+self|measure|measure trait & process wire, allowlist, exactness, ladder, cross checks, witnesses, worker priority
+sib|exact|rationals, outward-rounded intervals, reproducible sums, integer dot products
+sib|syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits
+sib|canon|canonical form of formulas, same-formula check
+sib|eval|rule evaluation on given data & fill
+sib|oracle|bounded solver: equivalence & fills over small domains
+
+## §C CONSTRAINTS
+
+- depends on `syntax`, `exact`.
+- measure processes run w/ cleared environment, temp working dir, inputs on stdin only.
+- hardware ∈ measure's choice; core stays CPU (`.:§C`).
+
+## §I INTERFACES
+
+- lib: trait `Measure { name, exactness, eval_batch(&Batch) -> Result<Vec<Value>> }`
+- proc: request `{"v":1,"measure":<name>,"givens":{..},"inputs":[..]}` → response `{"values":[..],"witnesses"?:[..]}`
+- file: allowlist line: `allow <name> = <path> sha256-<hash> licence <spdx>`
+- exactness: `exact` | `within <q>` | `ladder (<step> within <q>, .., exact)`; ? `reference <name>`; ? `also <name>` (more implementations)
+
+## §V INVARIANTS
+
+V1: executable runs only if allowlisted & content hash matches (`.:V9`).
+V2: `exact`: 2 runs → same result hash. `within q`: 2 runs differ ≤ q (D31).
+V3: 1 call per batch; result ⊥ depends on hardware chosen beyond declared exactness (D34).
+V4: `|value - bound| ≤ q` → component `undecided`, ⊥ pass, ⊥ fail (D38).
+V5: ladder: first step on whole batch; only `undecided` | disagreeing components climb; ladder end → stays `undecided`; report names deciding step (D39).
+V6: cross: ∀ implementations agree within exactness, else refuse w/ every value; reference run reports worst difference; > q → refuse (D36, D38).
+V7: witness checked by its kind's checker; fails → refuse component; holds → `certified` (D42).
+V8: workers started at background priority (macOS background QoS, Linux `nice`); `--foreground` opts out; priority ⊥ changes results (D35).
+V9: catalogue bit-vector measures compute in integers (`exact_dot`) ∴ `exact` on any hardware (D32).
+V10: timeout | crash → refusal (exit 1), ⊥ a verdict.
+
+## §T TASKS
+
+id|status|task|cites
+T1|.|trait & in-process registry|V3
+T2|.|process wire, env clearing, allowlist & hash check|V1,V10
+T3|.|exactness check: two-run hash / tolerance|V2,V4
+T4|.|ladder escalation|V5
+T5|.|cross & reference checks|V6
+T6|.|witness kinds & checkers: assignment, refutation, alignment|V7
+T7|.|worker priority|V8
+T8|.|catalogue measures `table-noise`, Tanimoto, interval IoU|V9
+
+## §B BUGS
+
+id|date|cause|fix
