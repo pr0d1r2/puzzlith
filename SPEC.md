@@ -135,7 +135,7 @@ T8|.|guardrail: fuzz targets run fixed time in CI|V5,V14
 T9|.|guardrail: run-twice harness ∀ command, byte compare|V2
 T10|.|guardrail: `fmt` idempotence property test|V3
 T11|.|guardrail: commit-msg hook refuses unknown `Paradigm-Stage:` via sherdwright|-
-T12|.|`.context-limits`: measure each chain, ceiling w/ ~15% slack|-
+T12|x|`.context-limits`: measure each chain, ceiling w/ ~15% slack|-
 T13|.|starter catalogue (D21): `party-tables`, `graph-colouring`, `exam-schedule`, Sudoku as exact cover, D16 index-topology lenses; each w/ `.given`, planted fill & expected `.report` as end-to-end test|V6,V8
 T14|.|after ship: propose D4 (⊥ LLM, solvers allowed) to paradigm; evidence for a Rust language page|V1
 
