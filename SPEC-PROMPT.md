@@ -624,6 +624,23 @@ input (cannot parse).
     the check. This replaces decision 6's "compiles each rule to an
     executable gate". Local.
 
+49. Exit codes. `check`, `fmt --check`, `split`, `extend` and
+    `synth`: 0 holds or done, 1 refused (each reason with file and line),
+    2 bad input (cannot parse, unknown version). `check --cross`: 0 every
+    implementation agrees within its declared exactness, 1 one does not
+    or a tolerance is exceeded, 2 bad input. `gather` takes the first
+    code that applies, in this order: 2 bad input; 1 refused (a result
+    changes more than its fills, a witness fails, implementations
+    disagree, an element has no way back, or one lens resolves the
+    problem while another proves it impossible, which is a
+    contradiction); 4 impossible (a certified relaxation, decision 41);
+    0 resolved (at least one lens's fill, mapped back, resolves the
+    original); 5 undecided (none resolves, but some lens fails no
+    component and has at least one `undecided`: more precision could
+    decide it); 3 unresolved (every lens fails some component; the hints
+    of decision 40 are printed). Scripts can act on each: 5 asks for
+    precision, 3 asks for a better lens. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
