@@ -186,6 +186,7 @@ puzzle fmt    exam-schedule.puz             # canonical layout, one form only
 ```
 puzzle split  sink.lenses                   # one brief per lens: target puzzle, nothing else
 puzzle gather sink.lenses results/          # map each result back, check, print vectors
+                                            # (background priority; --foreground opts out)
 puzzle extend sink-to-centroids.map         # skeleton of an extension from the mapping's adds
 ```
 
@@ -445,6 +446,12 @@ input (cannot parse).
     over PCIe on NVIDIA, small batches lose to the CPU. A measure may
     choose its hardware by batch size, but its results must not depend
     on that choice beyond its declared exactness (decision 31). Local.
+
+35. Measure workers and lens checks started by `gather` run at
+    background priority by default: the background quality-of-service
+    class on macOS, which schedules them on efficiency cores, and
+    `nice` on Linux. `--foreground` opts out. Priority changes only
+    speed, never results. Local.
 
 # Non-goals
 
