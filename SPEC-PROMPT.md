@@ -247,6 +247,19 @@ input (cannot parse).
    back, check, compile vectors) is deterministic. Proposed; vector
    contents in open question 18. Local.
 
+# Decisions, round 5 (2026-11-27): gap round 4
+
+10. Mapping check depth: each mapped rule must be the same formula
+    after renaming, up to a canonical form (open question 3, option b).
+    The canonical form renames bound variables consistently, orders the
+    operands of `and` and `or`, treats `=` and `!=` as symmetric and
+    writes implications one way. Rules that are equivalent but written
+    differently (`A => B` against `not B => not A`) are refused, never
+    accepted: the author rewrites the rule or lists the difference under
+    `drops` and `adds`. A bounded solver (option c) may come later as
+    `puzzle check --deep`, behind its own decision, without changing the
+    notation. Closes open question 3. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -254,7 +267,7 @@ input (cannot parse).
 - Finding analogies automatically, by search, scoring or an LLM
   (decision 2).
 - A general theorem prover. Rule checking stays syntactic and
-  structural (open question 3).
+  structural (decision 10).
 - A GUI.
 
 # Prior art and rejected designs
@@ -272,11 +285,7 @@ input (cannot parse).
 1. Name: keep `puzzle-notation`, or a `-lith` fleet name? Binary name
    `puzzle`, or something less generic?
 2. Closed by decision 4.
-3. How deep does mapping checking go? (a) structural only: sorts, arities
-   and rule shapes line up under the renaming; (b) also that each mapped
-   rule is the same formula after renaming, up to a canonical form
-   (proposed for v1); (c) semantic equivalence by a deterministic solver,
-   bounded to finite domain sizes, with "unknown" as a possible answer.
+3. Closed by decision 10.
 4. Is a mapping allowed to be partial, many-to-one, or to map one
    relation to a formula (e.g. `Edge(u, v) => SharesStudent(u, v) or
    SharesStudent(v, u)`)? Each step adds power and checking cost.
