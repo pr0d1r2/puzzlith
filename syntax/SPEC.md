@@ -29,7 +29,7 @@ sib|suggest|optional lens-suggestion companion, local model
 ## §I INTERFACES
 
 - lib: `parse_puzzle` · `parse_given` · `parse_map` · `parse_lenses` · `parse_fill`, each `(file, text)` → AST | `Refusal{file, pos, reason}`. report parser ∈ `lens`, which owns the report format (D58)
-- lib: `check_puzzle(&Puzzle)` · `check_given(&Puzzle, &Given)` → `Ok` | `Refusal`: names declared before use, arities, sorts, duplicates (V4)
+- lib: `check_puzzle(file, text, base)` → `Puzzle` | `Refusal`, base = the puzzle an extension extends · `check_given(&[&Puzzle], file, text)` → `Given` | `Refusal`: names declared before use, arities, sorts, duplicates, reals kept out of rules, data total & in its sorts (V4, V8, V9)
 - lib: `print_*` per kind → canonical text; `fmt(file, text) -> Result<String, Refusal>`, kind from the header line
 - grammar, puzzle: `puzzle <name> [extends <name>]` · `sort S` · `given R(S, ..)` · `given f: S -> T` · `find f: S -> T` · `rule <name>: <formula>` · `def N(x: S, ..) := <formula>` · `measure m: <type> -> <type> (exact | within <q> | ladder (<step>, ..)) by <name>` · `goal f, .. [minimise m | maximise m]` · `target <cmp>, ..`
 - grammar, formula: `forall x: S, y: T. φ` · `exists` · `and` · `or` · `not` · `=>` · `<=>` · `=` · `!=` · `< <= > >=` · `+ - * /` · integer & `n/d` literals · application `f(x)`
@@ -49,6 +49,8 @@ V4: unknown keyword, undeclared name, sort mismatch, duplicate declaration, dupl
 V5: limits 16 MiB per file & nesting depth 64 checked before parse; over → exit 2 (`.:V5`).
 V6: version line checked first (`.:V4`).
 V7: given relations closed-world: fact ⊥ listed = false; stated once here, ⊥ a default per file (D45).
+V8: rules & defs ⊥ hold a `Real` term; reals reach verdicts only through targets (`.:V10`, D57).
+V9: given data total: ∀ declared sort 1 elements line, ∀ given function 1 value per element of its domain; facts & values only over listed elements, each fact once.
 
 ## §T TASKS
 
@@ -59,6 +61,7 @@ T3|x|given, map, lenses, fill parsers; report parser ∈ `lens`|V4,V7
 T4|x|canonical printer ∀ kinds|V1,V2
 T5|x|round-trip property tests ∀ kinds|V1
 T6|.|`cargo-fuzz` target per parser, corpus from catalogue|V5
+T7|.|`check_puzzle` & `check_given`: scope, arity, sorts, totality|V4,V8,V9
 
 ## §B BUGS
 

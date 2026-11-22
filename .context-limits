@@ -18,5 +18,9 @@ map        3600
 measure    3800
 oracle     3400
 suggest    3200
-syntax     3900
+syntax     4500
 synth      3400
+
+# 2026-11-27: syntax raised 3900 -> 4500. Writing the parser added the
+# lexis, precedence and check rules (syntax §I, V8, V9) the grammar had
+# left open: chain 3,978, ceiling ~13% above.
