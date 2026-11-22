@@ -159,6 +159,7 @@ impl Measure for ProcessMeasure {
     fn eval_batch(&self, ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
         let request = json!({
             "v": 1,
+            "measure": self.name.0,
             "given": print_given(ctx.given),
             "fill": print_fill(ctx.fill),
             "inputs": args.iter().map(input).collect::<Vec<_>>(),
