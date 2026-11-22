@@ -72,7 +72,10 @@ fn one_seed_gives_the_same_bytes() {
 fn other_puzzles_are_sent_to_generic() {
     let p = check_puzzle("o.puz", "puzzle-notation 1\npuzzle other\n  sort S\n", None)
         .unwrap_or_else(|r| panic!("{r:?}"));
-    assert!(synth(&p, 3, 1).is_err_and(|e| e.contains("generic")));
+    assert_eq!(
+        synth(&p, 3, 1),
+        Err("`other` has no built-in generator: `synth` plants answers for `party-tables` and `graph-colouring` only (in the library, `synth::generic` searches for any puzzle)".to_owned())
+    );
     assert!(synth(&fixture("party-tables.puz"), 0, 1).is_err_and(|e| e.contains("size")));
 }
 

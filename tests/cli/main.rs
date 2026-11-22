@@ -801,3 +801,40 @@ fn fmt_lays_out_a_report() {
         "{err}"
     );
 }
+
+/// Clarity audit: a check of nothing is refused, and a file that cannot
+/// be read says so in words.
+#[test]
+fn zero_models_and_unreadable_files_are_refused_in_words() {
+    let d = party("words");
+    let map = path(&d, "party-to-colouring.map");
+    for (size, models, says) in [
+        (
+            "2",
+            "0",
+            "puzzle: `check` needs at least 1 for <models>, got `0`",
+        ),
+        (
+            "0",
+            "5",
+            "puzzle: `check` needs at least 1 for <size>, got `0`",
+        ),
+    ] {
+        let (code, out, err) = run(&["check", "--deep", size, models, &map]);
+        assert_eq!((code, out.as_str()), (2, ""), "{err}");
+        assert_eq!(err.lines().next(), Some(says));
+    }
+    let missing = path(&d, "missing.puz");
+    assert_eq!(
+        run(&["check", &missing]),
+        (
+            2,
+            String::new(),
+            format!("{missing}: cannot read it: no such file or directory\n")
+        )
+    );
+    let folder = path(&d, "");
+    let (code, _, err) = run(&["fmt", &folder]);
+    assert_eq!(code, 2);
+    assert_eq!(err, format!("{folder}: cannot read it: is a directory\n"));
+}
