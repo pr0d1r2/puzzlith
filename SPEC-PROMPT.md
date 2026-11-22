@@ -318,6 +318,13 @@ input (cannot parse).
     `-lith` name: it is a product, not a fleet guardrail tool. Closes
     open question 1. Local.
 
+18. A mapping may be partial or many-to-one (open question 4). Every
+    source element it leaves out, and every distinction it loses by
+    sending two elements to one, is listed under `drops`; the tool
+    refuses a mapping whose `drops` misses one. Mapping a relation to a
+    formula waits for v2, because it breaks the same-formula check of
+    decision 10. Closes open question 4. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -343,9 +350,7 @@ input (cannot parse).
 1. Closed by decision 17.
 2. Closed by decision 4.
 3. Closed by decision 10.
-4. Is a mapping allowed to be partial, many-to-one, or to map one
-   relation to a formula (e.g. `Edge(u, v) => SharesStudent(u, v) or
-   SharesStudent(v, u)`)? Each step adds power and checking cost.
+4. Closed by decision 18.
 5. Own text format (proposed) versus a strict subset of an existing one.
 6. Do mappings compose (`A -> B` and `B -> C` gives `A -> C`), and should
    the tool check a chain?
