@@ -533,6 +533,17 @@ input (cannot parse).
     `impossible`. Without a certificate, "no solution" proves nothing.
     The direction goes in the lens's vector. Local.
 
+42. A measure, or a session claiming no solution, may return a
+    witness with its answer, after certifying algorithms (Mehlhorn,
+    Näher and others, LEDA, 1990s). The witness has a declared kind,
+    and a checker for that kind, much simpler than the measure, decides
+    whether it supports the answer: a satisfying assignment for a
+    solution, a refutation proof for "no solution", an alignment for a
+    structure score. A component with a checked witness reads
+    `certified`, above `confirmed` (decision 36): it no longer rests on
+    trusting the measure. A witness that fails its check refuses the
+    component. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
