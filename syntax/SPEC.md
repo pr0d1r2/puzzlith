@@ -54,8 +54,8 @@ V7: given relations closed-world: fact ⊥ listed = false; stated once here, ⊥
 
 id|status|task|cites
 T1|x|lexer w/ positions & limits|V3,V5,V6
-T2|.|puzzle parser incl. formulas, `def`, `extends`|V4
-T3|.|given, map, lenses, fill, report parsers|V4,V7
+T2|x|puzzle parser incl. formulas, `def`, `extends`|V4
+T3|x|given, map, lenses, fill parsers; report parser ∈ `lens`|V4,V7
 T4|.|canonical printer ∀ kinds|V1,V2
 T5|.|round-trip property tests ∀ kinds|V1
 T6|.|`cargo-fuzz` target per parser, corpus from catalogue|V5

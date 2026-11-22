@@ -145,11 +145,11 @@ pub fn tokens(file: &str, number: u32, col: u32, content: &str) -> Result<Vec<To
                 let len = number_len(bytes, i);
                 (Tok::Number(slice(content, i, len)), len)
             }
-            b'-' if is_negative_literal(bytes, i, out.last()) => {
+            b'-' if is_negative_literal(bytes, i) => {
                 let len = 1 + number_len(bytes, i + 1);
                 (Tok::Number(slice(content, i, len)), len)
             }
-            b'-' if !spaced(bytes, i) => {
+            b'-' if bytes.get(i + 1) != Some(&b'>') && !spaced(bytes, i) => {
                 return Err(fail("binary minus must be spaced: `a - b`"));
             }
             _ => match SYMBOLS
@@ -211,16 +211,13 @@ fn number_len(bytes: &[u8], i: usize) -> usize {
     j - i
 }
 
-/// A `-` that starts a negative literal: a digit follows, and nothing that
-/// ends a term comes before it.
-fn is_negative_literal(bytes: &[u8], i: usize, prev: Option<&Token>) -> bool {
+/// A `-` that starts a negative literal: a digit follows, and it starts a
+/// term (line start, or after a space, `(` or `,`), so `a -1` reads as two
+/// terms and `a-1` is refused.
+fn is_negative_literal(bytes: &[u8], i: usize) -> bool {
     let digit_next = bytes.get(i + 1).is_some_and(u8::is_ascii_digit);
-    let after_operator = match prev.map(|t| &t.tok) {
-        None => true,
-        Some(Tok::Sym(s)) => *s != ")",
-        Some(_) => false,
-    };
-    digit_next && after_operator
+    let starts_term = i == 0 || matches!(bytes.get(i - 1), Some(b' ' | b'(' | b','));
+    digit_next && starts_term
 }
 
 /// A binary `-` with a space on each side.

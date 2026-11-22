@@ -352,3 +352,82 @@ fn the_party_lenses_and_fill_parse() {
         (n("b"), Atom::Number(Number("-1/2".to_owned())))
     );
 }
+
+#[test]
+fn every_malformed_declaration_is_refused_with_its_reason() {
+    let cases = [
+        ("  sort 3\n", "expected a name"),
+        (
+            "  given w: Kid -> Int\n  given n: Kid -> 3\n",
+            "expected a name",
+        ),
+        ("  (x)\n", "expected a declaration"),
+        ("  find f: (Kid -> Kid) -> Int\n", "domain must be a sort"),
+        ("  measure m: Int exact by x\n", "a measure has a type"),
+        (
+            "  measure m: Int -> Int within x by y\n",
+            "expected a number",
+        ),
+        (
+            "  measure m: Int -> Int roughly by y\n",
+            "expected `exact`, `within` or `ladder`",
+        ),
+        ("  goal minimise m\n", "names a find before its objective"),
+        ("  rule r: forall\n", "expected a name"),
+        ("  rule r: and\n", "expected a name"),
+        (
+            "  measure m: Int -> Int ladder (f32 within x) by y\n",
+            "expected a number",
+        ),
+        ("  goal f, minimise\n", "names a find before its objective"),
+    ];
+    for (body, reason) in cases {
+        let r = refusal(body);
+        assert!(r.reason.contains(reason), "{body:?}: {r:?}");
+    }
+    let header = parse_puzzle("p", "puzzle-notation 1\n  puzzle p\n");
+    assert!(header.is_err_and(|r| r.reason.contains("header line is not indented")));
+}
+
+#[test]
+fn objectives_iff_division_and_grouped_terms_parse() {
+    let p = parse_puzzle(
+        "p",
+        &puzzle_text("  goal f maximise m\n  measure m: Int -> Int within 1/2 by y\n  rule r: A <=> (f(x)) / 2 <= 3\n"),
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    assert!(
+        matches!(&p.decls[0], Decl::Goal { objective: Some(Objective::Maximise(m)), .. } if *m == n("m"))
+    );
+    assert!(
+        matches!(&p.decls[1], Decl::Measure { exactness: Exactness::Within(q), .. } if q.0 == "1/2")
+    );
+    let Decl::Rule {
+        body: Formula::Iff(_, right),
+        ..
+    } = &p.decls[2]
+    else {
+        panic!("{:?}", p.decls[2]);
+    };
+    assert!(matches!(
+        &**right,
+        Formula::Cmp(CmpOp::Le, Expr::Arith(ArithOp::Div, _, _), _)
+    ));
+}
+
+#[test]
+fn malformed_maps_and_lenses_are_refused() {
+    let map = |body: &str| parse_map("m", &format!("puzzle-notation 1\nmap a -> b\n{body}"));
+    assert!(map("  colour A => B\n").is_err_and(|r| r.reason.contains("cannot be mapped")));
+    assert!(
+        map("  sort A => B\n    elements a => 3\n")
+            .is_err_and(|r| r.reason.contains("expected a name"))
+    );
+    let given = parse_given("g", "puzzle-notation 1\ngiven p\n  R = (a, 3)\n");
+    assert!(given.is_err_and(|r| r.reason.contains("expected a name")));
+    let two = parse_puzzle("p", &puzzle_text("  goal f, g\n")).unwrap_or_else(|r| panic!("{r:?}"));
+    assert!(matches!(&two.decls[0], Decl::Goal { finds, .. } if finds.len() == 2));
+    let lenses = |body: &str| parse_lenses("l", &format!("puzzle-notation 1\nlenses p\n{body}"));
+    assert!(lenses("  lens c via\n").is_err_and(|r| r.reason.contains("file path")));
+    assert!(lenses("  lens c via a .map\n").is_err_and(|r| r.reason.contains("no spaces")));
+}
