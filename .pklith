@@ -51,6 +51,7 @@ given|notation-fmt|-|-
 lenses|notation-fmt|-|-
 map|notation-fmt|-|-
 puz|notation-fmt|-|-
+report|-|-|expected `gather` output, compared byte for byte by the catalogue test (root T13)
 gitattributes|-|-|written by pklith (seed or gen)
 gitignore|-|-|git configuration; hygiene steps only
 markdownlintignore|-|-|ignore patterns, no linter reads them

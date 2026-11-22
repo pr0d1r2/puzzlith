@@ -1,0 +1,16 @@
+puzzle-notation 1
+report party-tables
+  lens colouring
+    via party-to-colouring.map
+    checked party-tables
+    direction exact
+    keeps Kid, Table, Quarrel, seat, apart
+    drops noise, loudness
+    adds none
+    answered seat
+    rule apart holds
+    target loudness(seat) <= 6 pass exact single step 1
+    resolved
+  conflicts none
+  dominates none
+  exit 0

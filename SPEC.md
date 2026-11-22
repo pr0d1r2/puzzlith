@@ -138,7 +138,7 @@ T9|x|guardrail: run-twice harness ∀ command, byte compare, in `tests/cli/main.
 T10|x|guardrail: `fmt` idempotence property test, in `tests/syntax/print.rs`|V3
 T11|x|guardrail: commit-msg hook refuses a message w/o exactly 1 `Paradigm-Stage:` in sherdwright's vocabulary|-
 T12|x|`.context-limits`: measure each chain, ceiling w/ ~15% slack|-
-T13|.|starter catalogue (D21): party, exam-schedule → graph-colouring; Sudoku 4×4 → exact cover. test: planted fill holds; `gather` = `.report` byte for byte|V2,V6,V8
+T13|x|starter catalogue (D21): party, exam-schedule → graph-colouring; Sudoku 4×4 → exact cover. test: planted fill holds; `gather` = `.report` byte for byte|V2,V6,V8
 T14|.|after ship: propose D4 (⊥ LLM, solvers allowed) to paradigm; evidence for a Rust language page|V1
 T15|.|catalogue D16 lenses: ANN atom spheres, Tanimoto, interval IoU; registry serves both|V6
 

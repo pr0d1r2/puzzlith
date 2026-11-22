@@ -1,0 +1,15 @@
+puzzle-notation 1
+report exam-schedule
+  lens colouring
+    via exam-to-colouring.map
+    checked exam-schedule
+    direction exact
+    keeps Exam, Slot, Clash, slot, apart
+    drops Prefers
+    adds none
+    answered slot
+    rule apart holds
+    resolved
+  conflicts none
+  dominates none
+  exit 0

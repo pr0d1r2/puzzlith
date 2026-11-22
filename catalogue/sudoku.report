@@ -1,0 +1,17 @@
+puzzle-notation 1
+report sudoku
+  lens cover
+    via sudoku-to-cover.map
+    checked sudoku
+    direction relaxation
+    keeps Opt, Item, Bit, Covers, Taken, take, covered, once
+    drops Clue, clues
+    adds none
+    answered take
+    rule covered holds
+    rule once holds
+    rule clues holds
+    resolved
+  conflicts none
+  dominates none
+  exit 0
