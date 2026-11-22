@@ -74,3 +74,22 @@ fn other_puzzles_wait_for_the_oracle() {
     assert!(synth(&p, 3, 1).is_err_and(|e| e.contains("find_fill")));
     assert!(synth(&fixture("party-tables.puz"), 0, 1).is_err_and(|e| e.contains("size")));
 }
+
+#[test]
+fn a_fill_that_breaks_its_puzzle_is_refused() {
+    let p = fixture("party-tables.puz");
+    let (g, mut f) = synth(&p, 6, 3).unwrap_or_else(|e| panic!("{e}"));
+    let first = f.finds[0].1[0].1.clone();
+    for pair in &mut f.finds[0].1 {
+        pair.1 = first.clone();
+    }
+    let quarrels = g
+        .lines
+        .iter()
+        .any(|l| matches!(l, puzzle_notation::syntax::ast::GivenLine::Facts { .. }));
+    assert_eq!(
+        synth::verify(&p, &g, &f).is_err(),
+        quarrels,
+        "everyone at one table breaks `apart` when anyone quarrels"
+    );
+}

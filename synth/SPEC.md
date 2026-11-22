@@ -28,6 +28,7 @@ sib|suggest|optional lens-suggestion companion, local model
 ## §I INTERFACES
 
 - lib: `SplitMix64::new(seed)`, `next_u64()`: `x += 0x9E3779B97F4A7C15; z = x; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9; z = (z ^ (z >> 27)) * 0x94D049BB133111EB; z ^ (z >> 31)`, wrapping u64; `below(n)` = `next_u64() % n`
+- lib: `verify(&Puzzle, &Given, &Fill)`: every rule holds & every target passes
 - lib: `synth(&Puzzle, size, seed) -> Result<(Given, Fill), String>`: catalogue puzzles by name: `party-tables` (size kids, 2 tables, quarrels only across tables, noise capped so no table passes 6), `graph-colouring` (size nodes, 3 colours, edges only across colours). The planted fill is checked by every rule & target before it is returned
 - any other puzzle: refused until oracle T3 (`find_fill`)
 - cmd (cli): `puzzle synth <x.puz> <size> <seed> <out-dir>` → `<out-dir>/<puzzle>.given` & `.fill`
@@ -41,8 +42,8 @@ V3: `tries` explicit, ⊥ default; report seeds tried (D2).
 ## §T TASKS
 
 id|status|task|cites
-T1|.|SplitMix64 w/ published test vectors|V1
-T2|.|planting rules ∀ catalogue puzzles|V2
+T1|x|SplitMix64 w/ published test vectors|V1
+T2|x|planting rules ∀ catalogue puzzles|V2
 T3|.|generic synth via `oracle`|V2,V3
 
 ## §B BUGS
