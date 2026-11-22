@@ -30,7 +30,10 @@ sib|suggest|optional lens-suggestion companion, local model
 
 - lib: `equivalent(a, b, &Bound) -> Verdict`: `Equal{models}` | `Differ{model, a, b}`; `Bound{size, models}`: each sort 1..=size elements, `models` interpretations tried
 - model: a deterministic interpretation, numbered: sort sizes, relations, functions & free constants drawn from SplitMix64 of (model number, symbol, arguments); free constants & function values are integers -2..=2. both formulas are evaluated on the same model, by the oracle's own evaluator, independent of `canon` & `eval`
-- lib: `find_fill(..)` for `synth` of any puzzle (D56): waits for T3
+- lib: `find_fill(&[&Puzzle], &Given, &Search) -> Result<Filled, String>` for `synth` (D56); puzzles top first. `Search{ints: (lo, hi), tries}` explicit
+- candidates: fixed odometer: finds in decl order, from-sort elements in given order; value ∈ to-sort elements | integers lo..=hi; last pair fastest. `Real` find → Err (`.:V10`)
+- `Filled` = `Found{fill, tried}` | `Exhausted{tried}` | `Stopped{tried}` (tries spent)
+- rules by `eval` w/ `NoMeasures`; measure in rule → Err. targets ⊥ checked: caller's
 
 ## §V INVARIANTS
 
@@ -38,6 +41,7 @@ V1: `Differ` carries the model number on which the 2 formulas take different tru
 V2: `Equal` claims only "equal on every model tried", reported w/ the bound & count; ⊥ a proof.
 V3: search order fixed ∴ same inputs → same answer & same model (`.:V2`).
 V4: `Found` fill checked by `eval` before return.
+V5: `Exhausted` only after every candidate tried; `tried` = candidates checked, ⊥ estimate.
 
 ## §T TASKS
 
