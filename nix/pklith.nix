@@ -10,6 +10,7 @@ catalog: [
   catalog.nixfmt
   catalog.ripsecrets
   catalog.rustfmt
+  catalog.statix
   catalog.taplo
   catalog.typos
 ]
