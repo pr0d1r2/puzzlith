@@ -1,0 +1,24 @@
+[package]
+name = "puzzle-notation-fuzz"
+description = "Fuzz targets for every parser (syntax T6, root V5)"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+puzzle-notation = { path = ".." }
+
+# Its own workspace: the fuzz build uses flags the main workspace must not.
+[workspace]
+
+[[bin]]
+name = "parse"
+path = "fuzz_targets/parse.rs"
+test = false
+doc = false
+bench = false

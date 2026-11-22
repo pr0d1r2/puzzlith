@@ -5,6 +5,7 @@ catalog: [
   catalog.cargo
   catalog.cargo-deny
   catalog.cargo-deployment-target
+  catalog.cargo-fuzz
   catalog.cargo-universal
   catalog.clippy
   catalog.deadnix

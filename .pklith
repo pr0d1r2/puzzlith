@@ -13,11 +13,12 @@ no-stash|gate|gnugrep|-|! grep -nE 'stash *= *(true\|"git"\|"patch-file")' hk.pk
 cargo-test|test|cargo|**/*.rs, **/Cargo.toml, Cargo.lock|cargo test --workspace --all-targets --quiet|-|-|a test fails (root T5)
 tdd-order|test|-|-|pklith check --range "$(cat .tdd-base)..HEAD"|-|-|a commit changed a module file before its mirror test; commit the test first or with it
 coverage|coverage|sherd|**/*.rs, **/Cargo.toml, .coverage|sherd coverage --check|-|-|line coverage fell below the floor in .coverage (root T6)
-cargo-deny|supply|cargo-deny|**/Cargo.toml, Cargo.lock, deny.toml|cargo deny --offline --workspace check licenses bans|-|-|a dependency licence is off the permissive list, or a ban is broken (root V13)
+cargo-deny|supply|cargo-deny|**/Cargo.toml, **/Cargo.lock, deny.toml|cargo deny --offline --workspace check licenses bans && cargo deny --offline --manifest-path fuzz/Cargo.toml check --config deny.toml licenses bans|-|-|a dependency licence is off the permissive list, or a ban is broken (root V13)
 shellcheck|lint|shellcheck|.githooks/*, .envrc|shellcheck --shell=bash {{files}}|-|-|shell script finding
 flake-lock-graph|supply|jq|flake.lock|jq -e '[.nodes[] \| select(.locked.repo? == "nixpkgs")] \| length == 1' flake.lock|-|-|flake.lock holds more or fewer than one nixpkgs (paradigm/V20)
 no-core-worktree|gate|git|-|test -z "$(git config --local --get core.worktree)"|-|-|core.worktree is set in the shared .git/config, so every wave worktree acts on one checkout (paradigm/V15)
 links|lint|lychee|**/*.md|git ls-files -z '*.md' \| xargs -0 lychee --offline --no-progress --include-fragments|-|-|a relative link or anchor is broken
+fuzz|test|cargo-fuzz|**/*.rs, fuzz/Cargo.toml|cargo fuzz run --fuzz-dir fuzz parse fuzz/corpus/parse tests/fixtures/party --sanitizer none -- -max_total_time=20|-|-|a parser panicked or fmt was not idempotent on fuzzed input (root V5, T8)
 
 ## rules
 id|kind|select|target|except
@@ -69,4 +70,4 @@ pre-commit|shellcheck|-|-
 pre-push|shellcheck|-|-
 tdd-base|tdd-order|-|-
 toml|taplo|-|-
-rs|rustfmt, clippy, cargo-universal, sherd-check, cargo-test, coverage|-|-
+rs|rustfmt, clippy, cargo-universal, sherd-check, cargo-test, coverage, fuzz|-|-

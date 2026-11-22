@@ -23,3 +23,6 @@ unused-allowed-license = "allow"
 [bans]
 multiple-versions = "deny"
 wildcards = "deny"
+# A path dependency has no version; allowed only between unpublished
+# crates of this repository (the fuzz crate on the main one).
+allow-wildcard-paths = true

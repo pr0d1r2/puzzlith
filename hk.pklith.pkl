@@ -129,8 +129,8 @@ steps: Mapping<String, Config.Step> = new {
     check = "command -v itok >/dev/null 2>&1 || { echo 'itok: itok is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; itok check || { echo 'itok: a file registered in .context-limits is over its token ceiling' >&2; exit 1; }"
   }
   ["cargo-deny"] {
-    glob = List("**/Cargo.toml", "Cargo.lock", "deny.toml")
-    check = "command -v cargo >/dev/null 2>&1 || { echo 'cargo-deny: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo-deny >/dev/null 2>&1 || { echo 'cargo-deny: cargo-deny is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo deny --offline --workspace check licenses bans || { echo 'cargo-deny: a dependency licence is off the permissive list, or a ban is broken (root V13)' >&2; exit 1; }"
+    glob = List("**/Cargo.toml", "**/Cargo.lock", "deny.toml")
+    check = "command -v cargo >/dev/null 2>&1 || { echo 'cargo-deny: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo-deny >/dev/null 2>&1 || { echo 'cargo-deny: cargo-deny is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo deny --offline --workspace check licenses bans && cargo deny --offline --manifest-path fuzz/Cargo.toml check --config deny.toml licenses bans || { echo 'cargo-deny: a dependency licence is off the permissive list, or a ban is broken (root V13)' >&2; exit 1; }"
   }
   ["flake-lock-graph"] {
     glob = List("flake.lock")
@@ -164,6 +164,10 @@ push: Mapping<String, Config.Step> = new {
   }
   ["tdd-order"] {
     check = #"command -v pklith >/dev/null 2>&1 || { echo 'tdd-order: pklith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; pklith check --range "$(cat .tdd-base)..HEAD" || { echo 'tdd-order: a commit changed a module file before its mirror test; commit the test first or with it' >&2; exit 1; }"#
+  }
+  ["fuzz"] {
+    glob = List("**/*.rs", "fuzz/Cargo.toml")
+    check = "command -v cargo >/dev/null 2>&1 || { echo 'fuzz: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo-fuzz >/dev/null 2>&1 || { echo 'fuzz: cargo-fuzz is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo fuzz run --fuzz-dir fuzz parse fuzz/corpus/parse tests/fixtures/party --sanitizer none -- -max_total_time=20 || { echo 'fuzz: a parser panicked or fmt was not idempotent on fuzzed input (root V5, T8)' >&2; exit 1; }"
   }
   ["coverage"] {
     glob = List("**/*.rs", "**/Cargo.toml", ".coverage")

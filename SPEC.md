@@ -131,7 +131,7 @@ T4|x|guardrail: `clippy -D warnings`|-
 T5|x|guardrail: `cargo test`|-
 T6|x|guardrail: coverage floor via `sherd coverage`, `.coverage` ratchet at 100.00%|-
 T7|x|guardrail: `cargo deny --workspace` licence list & bans|V13
-T8|.|guardrail: fuzz targets run fixed time in CI. lands w/ first parser in `syntax`: ⊥ target w/o a parser|V5,V14
+T8|x|guardrail: fuzz target runs 20 s at push, `--sanitizer none` on stable|V5,V14
 T9|.|guardrail: run-twice harness ∀ command, byte compare. lands w/ first `cli` command|V2
 T10|x|guardrail: `fmt` idempotence property test, in `tests/syntax/print.rs`|V3
 T11|x|guardrail: commit-msg hook refuses a message w/o exactly 1 `Paradigm-Stage:` in sherdwright's vocabulary|-
