@@ -54,13 +54,15 @@ fn the_parts_are_read_back() {
     let with_values = PARTY.to_owned() + "  values\n    calm(seat) 0.75 within 0.001\n";
     let r = parse_report("r", &with_values).unwrap_or_else(|e| panic!("{e:?}"));
     assert_eq!(r.values, ["calm(seat) 0.75 within 0.001"]);
+    assert_eq!(fmt_report("r", &with_values), Ok(with_values.clone()));
 }
 
 #[test]
 fn fmt_collapses_spaces_and_keeps_the_rest() {
     let messy = PARTY
         .replace("report party-tables", "report   party-tables")
-        .replace("rule apart holds", "rule  apart   holds  ");
+        .replace("rule apart holds", "rule  apart   holds  ")
+        .replace("  conflicts", "\n  conflicts");
     assert_eq!(fmt_report("r", &messy), Ok(PARTY.to_owned()));
 }
 
@@ -81,6 +83,8 @@ fn a_broken_report_is_refused_where_it_breaks() {
         (PARTY.replace("  lens colouring\n", "  lens\n"), "r:3:3: `lens` needs a name"),
         (PARTY.replace("  lens colouring\n", "    stray\n  lens colouring\n"), "r:3:5: a line of 4 spaces belongs to a lens block or `values`"),
         ("puzzle-notation 1\n".to_owned(), "r:2:1: expected `report <puzzle>`, found the end of the file"),
+        (PARTY[..PARTY.find("    resolved").unwrap_or(0)].to_owned(), "r:12:3: lens `colouring` ends without `resolved`, `unresolved` or `impossible`"),
+        (format!("{PARTY}{}", " ".repeat(16 * 1024 * 1024)), "r:1:1: file is over the 16 MiB limit"),
         (PARTY.replace("  lens colouring\n    via party-to-colouring.map\n    checked party-tables\n    direction exact\n    keeps Kid, Table, Quarrel, seat, apart\n    drops noise, loudness\n    adds none\n    answered seat\n    rule apart holds\n    resolved\n", ""), "r:3:3: a report has at least one lens"),
     ];
     for (text, says) in cases {
