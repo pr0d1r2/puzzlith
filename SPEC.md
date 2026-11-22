@@ -53,3 +53,32 @@ LINEAGE: `SPEC-PROMPT.md` (HISTORICAL after this run). where prompt & spec diffe
 - exit: `gather` → first that applies: 2 bad input · 1 refused · 4 impossible · 0 resolved · 5 undecided · 3 unresolved (D49)
 - proc: measure executable: JSON batch on stdin → JSON values (+ ? witness) on stdout. protocol owned by `measure`
 - lib: each crate's public API, in its node §I. CLI = thin layer over libs (D22)
+
+## §R RESEARCH
+
+id|topic|finding|src
+R1|name|`pr0d1r2/puzzle-notation` & crates.io `puzzle-notation` free 2026-11-26; `analogize` taken|`gh repo view`, crates.io API
+R2|SME|finds mappings by scoring; we only CHECK written ones. `svdm/SME-clj` 12★ last push 2011-02-23|Falkenhainer, Forbus, Gentner 1989
+R3|Copycat|stochastic analogy search, opposite of D2. 129★ last push 2025-04-23|`fargonauts/copycat`
+R4|egg|equality modulo rewrites, searches; canonical form only w/ deterministic extraction. 1,874★, crate `egg` 0.11.0 MIT|`egraphs-good/egg`
+R5|Catlab.jl|schemas & functors = math form of puzzle & mapping; borrow idea ⊥ lib. 734★|`AlgebraicJulia/Catlab.jl`
+R6|Essence/Conjure|`given`·`find`·`such that`, data in `.param`; refines down by built-in rules, translates answers back. refinements equivalent only, ⊥ drops/adds, ⊥ checked 1 by 1. 120★ last push 2026-11-12|`conjure-cp/conjure`
+R7|conjure-oxide|closest Rust project: Essence → solver rewrite engine, ⊥ mapping checker. 28★, MPL-2.0, ⊥ on crates.io|`conjure-cp/conjure-oxide`
+R8|Specware|spec morphism = rename + proof obligations, classical form of D10. ⊥ data ⊥ answers, inactive. 29★ BSD-2-Clause|`KestrelInstitute/Specware`
+R9|Hets|checked translations between specs & logics; GPL-2.0 ∴ idea only. 64★|`spechub/Hets`
+R10|TLA+|refinement mappings checked by TLC, for state machines. 3,309★ MIT|`tlaplus/tlaplus`
+R11|MiniZinc|checker models re-check every solver answer: prior art for D6. ⊥ mappings. 706★ MPL-2.0|`MiniZinc/libminizinc`
+R12|Alloy|sorts & relations, bounded SAT checking: shape of `oracle`. 894★ MIT|`AlloyTools/org.alloytools.alloy`
+R13|RPX|checks MILP reformulations both ways in exact arithmetic, maps answers back; 240/240 MIPLIB 2017. MILP only, ⊥ code found|arXiv 2611.15035
+R14|EquivaMap|LLM proposes mapping, light check confirms: untrusted proposer, checker decides, as D33|arXiv 2502.14760
+R15|panproto-lens|schema lenses keep drops in a "complement"; data schemas ⊥ problems. crate 0.78.0 MIT|`panproto/panproto`
+R16|Rust solvers|`pumpkin-solver` 0.5.0 MIT/Apache · `huub` MPL-2.0 · `z3` 0.25.0 MIT · `varisat` 0.2.2 (2020) · `splr` MPL-2.0|crates.io 2026-11-27
+R17|Rust canon & numbers|`canonical-form` 0.12.0 MIT · `nauty-pet` Apache-2.0 · `num-rational`/`num-bigint` MIT/Apache · `dashu-ratio` · `inari` MIT · `xsum` MIT. ⊥ `rug`, `malachite`: LGPL|crates.io 2026-11-27
+R18|Rust testing|`proptest` 1.12.0 · `cargo-fuzz` 0.13.2 · `arbitrary` 1.5.0 MIT/Apache · `libfuzzer-sys` 0.4.13 (MIT\|Apache-2.0)&NCSA|crates.io 2026-11-27
+R19|novelty|⊥ project found, any language, w/ written lenses + explicit drops/adds + canonical check per lens + answers mapped back & rechecked ⊥ LLM|survey 2026-11-27
+R20|CEGAR|failed abstract answer names refinement; still in SLAM/SDV, CPAchecker; patent window over|Clarke et al. 2000
+R21|abstract interpretation|over/under-approximation ∴ relaxation & restriction lenses|Cousot & Cousot 1977
+R22|robust predicates|float filter, exact only when undecided ∴ precision ladder|Shewchuk 1997
+R23|certifying algorithms|answer + witness, simple checker|Mehlhorn, Näher et al., LEDA 1990s
+R24|reproducible sums|binned summation: bit-identical float sums any order. 2013 ∴ patent search first|Demmel & Nguyen, ReproBLAS
+R25|N-version|independent versions fail on same inputs ∴ agreement = evidence ⊥ proof|Knight & Leveson 1986
