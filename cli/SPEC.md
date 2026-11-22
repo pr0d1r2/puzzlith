@@ -27,8 +27,13 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §I INTERFACES
 
-- cmd: every `puzzle` command in `.:§I`
-- out: reports & printed files on stdout; refusals on stderr as `file:line:col: reason`
+- lib: `run(args, stdout, stderr) -> u8`: the whole command in process, so tests reach it; `main` only passes `std::env::args` & exits with the code
+- cmd: `puzzle check <x.puz> [<x.given>]` · `puzzle check <m.map>` · `puzzle fmt [--check] <file>` · `puzzle split <l.lenses> <x.given> <out-dir>` · `puzzle gather <l.lenses> <x.given> <results-dir>`
+- files by name: puzzle `p` is `p.puz` beside the file that names it (a map's header, an `extends`, a lens set); a lens `via` path is relative to its lens set; a session's fill for lens `l` is `<results-dir>/l.fill`
+- `split` writes `<out-dir>/<lens>/` holding the lens puzzle files and `<lens puzzle>.given`, nothing of the original (`lens:V1`)
+- `fmt` rewrites the file in place; `--check` writes nothing, exit 1 when it would change
+- measures: built-in catalogue only until `measure` T2: `group-max-<f>` = `GroupMax` over given function `f`
+- out: reports & printed files on stdout; refusals on stderr as `file:line:col: reason`; parse failures exit 2, check failures exit 1
 
 ## §V INVARIANTS
 

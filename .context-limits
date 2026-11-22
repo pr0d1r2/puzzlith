@@ -10,7 +10,7 @@
 
 SPEC.md    5000
 canon      3500
-cli        3300
+cli        3800
 eval       3400
 exact      3600
 lens       3700
@@ -24,3 +24,6 @@ synth      3400
 # 2026-11-27: syntax raised 3900 -> 4500. Writing the parser added the
 # lexis, precedence and check rules (syntax §I, V8, V9) the grammar had
 # left open: chain 3,978, ceiling ~13% above.
+
+# 2026-11-27: cli raised 3300 -> 3800. Its interface gained the file
+# conventions and the in-process `run` the commands need: chain 3,307.
