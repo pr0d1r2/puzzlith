@@ -429,12 +429,22 @@ input (cannot parse).
     starter catalogue's measures (decision 21) take this form wherever
     the quantity allows. Local.
 
+33. An optional companion, outside the core crate, may suggest lenses:
+    an on-device embedding model, run on the Neural Engine through
+    CoreML or on any other hardware, lists catalogue puzzles that look
+    close to a problem. Its output is a list of names and nothing else:
+    no check reads it, and a lens exists only once the owner writes its
+    mapping file, which the tool then checks like any other. The tool
+    itself still never finds analogies (decision 2); the companion is a
+    session in the sense of decision 9. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
   come later, behind its own decision.
 - Finding analogies automatically, by search, scoring or an LLM
-  (decision 2).
+  (decision 2). An optional companion may suggest names (decision 33);
+  the tool never does.
 - A general theorem prover. Rule checking stays syntactic and
   structural (decision 10).
 - A GUI.
