@@ -56,20 +56,33 @@ fn run(args: &[String]) -> Result<Vec<String>, String> {
 
 fn load(path: &Path) -> Result<Puzzle, String> {
     let file = path.display().to_string();
-    let text = std::fs::read_to_string(path).map_err(|e| format!("{file}: {e}"))?;
+    let text = std::fs::read_to_string(path)
+        .map_err(|e| format!("{file}: cannot read it: {}", plain(&e)))?;
     parse_puzzle(&file, &text)
         .map_err(|r| format!("{}:{}:{}: {}", r.file, r.pos.line, r.pos.col, r.reason))
 }
 
 /// Every top-level `*.puz` of `dir`, in path order.
 fn catalogue(dir: &Path) -> Result<Vec<Puzzle>, String> {
-    let entries = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let entries = std::fs::read_dir(dir)
+        .map_err(|e| format!("{}: cannot read it: {}", dir.display(), plain(&e)))?;
     let mut paths: Vec<_> = entries
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.is_file() && p.extension().is_some_and(|x| x == "puz"))
         .collect();
     paths.sort();
     paths.iter().map(|p| load(p)).collect()
+}
+
+/// An I/O error in words, without its `(os error N)` tail.
+fn plain(e: &std::io::Error) -> String {
+    let text = e.to_string();
+    let text = text.split(" (os error").next().unwrap_or(&text);
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map(|c| c.to_lowercase().chain(chars).collect())
+        .unwrap_or_default()
 }
 
 /// The counts of `p` plus those of its `extends` chain found in `catalogue`.
