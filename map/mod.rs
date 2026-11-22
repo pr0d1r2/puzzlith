@@ -1,6 +1,9 @@
 //! Mapping checks (D10, D18, D20, D30, D40, D41, D46): what a lens keeps,
 //! drops and adds, its direction, data forth and answers back, and hints.
 
+pub mod compose;
+pub use compose::compose;
+
 use crate::canon::{self, Renaming, Same};
 use crate::syntax::ast::{
     Atom, Decl, Elements, Expr, Fill, Formula, Given, GivenLine, Map, MapLine, Name, Number,

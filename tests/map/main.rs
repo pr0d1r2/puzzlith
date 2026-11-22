@@ -1,6 +1,8 @@
 //! Mirror test for `map/mod.rs`: the party lens (map V1-V8, V10), through
 //! the public API (root V12).
 
+mod compose;
+
 use puzzle_notation::map::{self, Direction, MapReport, back, check, extension, forth, hint};
 use puzzle_notation::syntax::ast::{Decl, Formula, Given, Map, Name, Puzzle};
 use puzzle_notation::syntax::{
