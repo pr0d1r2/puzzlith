@@ -79,6 +79,7 @@ fn numbers_in_every_form() {
         ]
     );
     assert_eq!(toks("x <= -2"), vec![name("x"), Tok::Sym("<="), num("-2")]);
+    assert_eq!(toks("-2 < x"), vec![num("-2"), Tok::Sym("<"), name("x")]);
     assert_eq!(
         toks("f(-1)"),
         vec![name("f"), Tok::Sym("("), num("-1"), Tok::Sym(")")]
@@ -118,6 +119,8 @@ fn files_start_with_the_version_line() {
     assert!(bad.is_err_and(|r| r.pos == Pos { line: 1, col: 1 } && r.reason.contains("version")));
     assert!(lex::lines("f.puz", "").is_err());
     assert!(lex::lines("f.puz", "puzzle-notation 1\r\npuzzle p\r\n").is_err());
+    let cr = lex::lines("f.puz", "puzzle-notation 1\npuzzle p\r\n");
+    assert!(cr.is_err_and(|r| r.pos == Pos { line: 2, col: 9 } && r.reason.contains("carriage")));
 }
 
 #[test]

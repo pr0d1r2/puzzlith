@@ -53,7 +53,7 @@ V7: given relations closed-world: fact ⊥ listed = false; stated once here, ⊥
 ## §T TASKS
 
 id|status|task|cites
-T1|.|lexer w/ positions & limits|V3,V5,V6
+T1|x|lexer w/ positions & limits|V3,V5,V6
 T2|.|puzzle parser incl. formulas, `def`, `extends`|V4
 T3|.|given, map, lenses, fill, report parsers|V4,V7
 T4|.|canonical printer ∀ kinds|V1,V2
