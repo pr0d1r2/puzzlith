@@ -120,7 +120,31 @@ fn hangs_crashes_and_nonsense_are_refusals() {
         5,
     );
     assert!(ctx_run(&odd, &[Value::Elem(n("a")), Value::Elem(n("b"))]).is_err());
+    let other = measure(
+        "other",
+        "cat > /dev/null; echo '{\"values\":[{\"other\":1}]}'",
+        5,
+    );
+    assert!(
+        ctx_run(&other, &[Value::Elem(n("a"))])
+            .is_err_and(|e| e.contains("neither `exact` nor `float`"))
+    );
+    let empty = measure("empty", "cat > /dev/null; echo '{}'", 5);
+    assert!(ctx_run(&empty, &[]).is_err_and(|e| e.contains("no `values`")));
     assert!(sha256_hex("/nonexistent/measure").is_err());
+}
+
+#[test]
+fn an_executable_that_cannot_start_is_a_refusal() {
+    let mut m = measure("unstartable", "echo '{\"values\":[]}'", 5);
+    let mut perms = std::fs::metadata(&m.path)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .permissions();
+    std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o644);
+    std::fs::set_permissions(&m.path, perms).unwrap_or_else(|e| panic!("{e}"));
+    m.sha256 = sha256_hex(&m.path).unwrap_or_else(|e| panic!("{e}"));
+    let path = m.path.clone();
+    assert!(ctx_run(&m, &[]).is_err_and(|e| e.starts_with(&format!("`{path}`: "))));
 }
 
 #[test]
