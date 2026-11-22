@@ -64,7 +64,10 @@ fn world(sunny_extra: &str) -> World {
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
     let mut registry = Registry::default();
-    registry.register(n("table-noise"), Box::new(GroupMax { weight: n("noise") }));
+    registry.register(
+        n("group-max-noise"),
+        Box::new(GroupMax { weight: n("noise") }),
+    );
     registry.register(n("table-calm"), Box::new(Fixed(0.75)));
     registry.register(n("f32"), Box::new(Fixed(0.75)));
     registry.register(n("f64"), Box::new(Fixed(0.75)));

@@ -88,7 +88,7 @@ fn the_party_puzzle_parses() {
                 input: kid_to_table,
                 output: Type::Int,
                 exactness: Exactness::Exact,
-                by: n("table-noise"),
+                by: n("group-max-noise"),
             },
             Decl::Goal {
                 finds: vec![n("seat")],

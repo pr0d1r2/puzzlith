@@ -91,7 +91,10 @@ impl Measure for Exactly {
 
 fn registry() -> Registry {
     let mut r = Registry::default();
-    r.register(n("table-noise"), Box::new(GroupMax { weight: n("noise") }));
+    r.register(
+        n("group-max-noise"),
+        Box::new(GroupMax { weight: n("noise") }),
+    );
     r.register(n("rough"), Box::new(Fixed(5.95)));
     r.register(n("f32"), Box::new(Fixed(5.95)));
     r.register(n("exact"), Box::new(Exactly("119/20")));

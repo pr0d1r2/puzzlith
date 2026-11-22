@@ -6,6 +6,6 @@ puzzle party-tables
   given noise: Kid -> Int
   find seat: Kid -> Table
   rule apart: forall a: Kid, b: Kid. Quarrel(a, b) => seat(a) != seat(b)
-  measure loudness: (Kid -> Table) -> Int exact by table-noise
+  measure loudness: (Kid -> Table) -> Int exact by group-max-noise
   goal seat
   target loudness(seat) <= 6
