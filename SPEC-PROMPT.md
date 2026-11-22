@@ -330,6 +330,11 @@ input (cannot parse).
     defaults, implicit typing and optional keys work against decision 2.
     Closes open question 5. Local.
 
+20. Mapping composition waits for v2 (open question 6). When it comes,
+    `A -> B` and `B -> C` give `A -> C` with the `drops` and `adds` of
+    each step accumulated, never cancelled. Lenses need no chains.
+    Closes open question 6. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -357,8 +362,7 @@ input (cannot parse).
 3. Closed by decision 10.
 4. Closed by decision 18.
 5. Closed by decision 19.
-6. Do mappings compose (`A -> B` and `B -> C` gives `A -> C`), and should
-   the tool check a chain?
+6. Closed by decision 20.
 7. A starter catalogue of known disguises (Sudoku as exact cover, Hanoi
    as Gray code, scheduling as colouring) shipped as examples and tests?
 8. Library crate plus CLI, or CLI only?
