@@ -883,6 +883,30 @@ refused, 2 bad input, 3 unresolved, 4 impossible, 5 undecided.
     the operands of `+` and `*` and folds constants. Closes open
     question 22. Local.
 
+58. The report of `gather`, gathered in one place. It is written in the
+    notation itself, starting `puzzle-notation 1` and `report <puzzle>`,
+    so it parses like any other file. For each lens it holds:
+    - the lens name, its mapping, and the puzzle it was checked against:
+      the original or an extension (decision 30);
+    - its direction: exact, relaxation, restriction or mixed
+      (decision 41);
+    - the names it keeps, drops and adds (decision 13), with an entry
+      for every concept an extension introduced;
+    - each goal `find`, answered or unanswered (decision 14);
+    - for each target component: the expression, its bound, the verdict
+      `pass`, `fail` or `undecided` (decision 38), the exactness `exact`
+      or `within <tolerance>` (decision 31), the confirmation `single`,
+      `confirmed` or `certified` (decisions 36 and 42), and the ladder
+      step that decided it (decision 39);
+    - `resolved` (decision 13) or `impossible` (decision 41);
+    - for each failed component, the hint of decision 40.
+    After the lenses: gaps that two lenses filled differently, with both
+    fills (decision 14); which lens is at least as good as another on
+    every component (decision 13); the exit code (decision 49). The
+    verdict sections are byte-identical across runs; raw values of
+    `within` measures follow in a separate section (decision 52). No
+    section holds a combined score. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
