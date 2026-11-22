@@ -596,3 +596,42 @@ fn the_starter_catalogue_gathers_to_its_reports() {
         assert_eq!(code.to_string(), exit, "{x}");
     }
 }
+
+/// Root V14: a bad lens fill is refused at its file and line.
+#[test]
+fn gather_refuses_a_bad_fill_at_its_line() {
+    let d = party("bad-fill");
+    let results = d.join("results");
+    std::fs::create_dir_all(&results).unwrap_or_else(|e| panic!("{e}"));
+    let fill = results.join("colouring.fill");
+    let gather = |body: &str| {
+        std::fs::write(
+            &fill,
+            format!("puzzle-notation 1\nfill graph-colouring\n{body}"),
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+        run(&[
+            "gather",
+            &path(&d, "party.lenses"),
+            &path(&d, "party.given"),
+            &results.display().to_string(),
+        ])
+    };
+    let at = fill.display();
+    for (body, says) in [
+        (
+            "  hue = n1 one\n",
+            format!("{at}:3:3: `hue` is not a find of `graph-colouring`\n"),
+        ),
+        (
+            "  paint = n1 one, n2 two\n  paint = n3 one\n",
+            format!("{at}:4:3: `paint` listed twice\n"),
+        ),
+        (
+            "  paint = n1 purple\n",
+            format!("{at}:3:3: `purple` is not an element of `Colour`\n"),
+        ),
+    ] {
+        assert_eq!(gather(body), (1, String::new(), says), "{body}");
+    }
+}
