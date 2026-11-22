@@ -48,7 +48,7 @@ The owner wants:
 # Naming
 
 - `puzzle-notation`: the directory name the owner chose. Says what it is.
-  Not a `-lith` name; open question 1 asks whether it should be.
+  Not a `-lith` name (decision 17).
 - Availability, 2026-11-26:
   - GitHub `pr0d1r2/puzzle-notation`: free
     (`gh repo view pr0d1r2/puzzle-notation` fails with "Could not
@@ -311,6 +311,13 @@ input (cannot parse).
     a guarantee and for distance components (decision 11). Supersedes
     decision 7. Local.
 
+# Decisions, round 6 (2026-11-27): gap round 5
+
+17. The name stays `puzzle-notation`, for the repository and the
+    crate; the binary is `puzzle` (open question 1). It is not a
+    `-lith` name: it is a product, not a fleet guardrail tool. Closes
+    open question 1. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -333,8 +340,7 @@ input (cannot parse).
 
 # Open questions
 
-1. Name: keep `puzzle-notation`, or a `-lith` fleet name? Binary name
-   `puzzle`, or something less generic?
+1. Closed by decision 17.
 2. Closed by decision 4.
 3. Closed by decision 10.
 4. Is a mapping allowed to be partial, many-to-one, or to map one
