@@ -327,7 +327,11 @@ fn the_party_map_parses() {
 
 #[test]
 fn the_party_lenses_and_fill_parse() {
-    let l = parse_lenses("l", &fixture("party.lenses")).unwrap_or_else(|r| panic!("{r:?}"));
+    let shared = format!(
+        "{}  share party-tables.Kid = school.Pupil\n",
+        fixture("party.lenses")
+    );
+    let l = parse_lenses("l", &shared).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(
         l.lenses,
         vec![Lens {

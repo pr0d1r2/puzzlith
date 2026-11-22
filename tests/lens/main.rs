@@ -1,6 +1,8 @@
 //! Mirror test for `lens/mod.rs`: the party example end to end (lens
 //! V1-V8, V10, V11), through the public API (root V12).
 
+mod share;
+
 use puzzle_notation::eval::Value;
 use puzzle_notation::lens::{self, LensInput, Original, brief, exit_code, gather, print_report};
 use puzzle_notation::map::{self as maps, MapReport};

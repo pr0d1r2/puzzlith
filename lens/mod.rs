@@ -1,6 +1,9 @@
 //! `split` and `gather` (D9, D13, D14, D47, D49, D53, D58): briefs out,
 //! fills back, verdicts on the original, the report and its exit code.
 
+pub mod share;
+pub use share::check_shares;
+
 use crate::eval::{Evaluator, NoMeasures, Outcome, Truth, Unknown, Value};
 use crate::map::{self, Direction, MapReport};
 use crate::measure::{Bound, Context, Output, Registry};

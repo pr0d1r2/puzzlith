@@ -171,6 +171,29 @@ fn gather_resolves_with_the_colouring_answer() {
 }
 
 #[test]
+fn split_and_gather_refuse_a_share_that_does_not_hold() {
+    let d = party("share");
+    let lenses = d.join("party.lenses");
+    let text = read(&lenses);
+    std::fs::write(
+        &lenses,
+        format!("{text}  share party-tables.Kid = graph-colouring.Node\n"),
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let (lenses, given) = (lenses.display().to_string(), path(&d, "party.given"));
+    let out = d.join("out").display().to_string();
+    for args in [
+        ["split", &lenses, &given, &out],
+        ["gather", &lenses, &given, &out],
+    ] {
+        let (code, _, err) = run(&args);
+        assert_eq!(code, 1, "{args:?}: {err}");
+        assert!(err.contains("share"), "{err}");
+    }
+    assert!(!d.join("out").exists(), "refused before writing anything");
+}
+
+#[test]
 fn usage_errors_exit_2() {
     for args in [
         vec![],
