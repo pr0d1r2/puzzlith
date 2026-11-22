@@ -1,0 +1,7 @@
+# Line coverage floor: a ratchet read by `sherd coverage --check` (root T6).
+# It may only rise, and only `sherd coverage --record` moves it. Lowering it
+# is a reviewed commit that says why here.
+#
+# Set 2026-11-27 with the mirror tests: 100.00% of workspace lines, the
+# two binaries reached by running them from their mirror tests.
+lines 100.00

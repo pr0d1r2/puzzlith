@@ -146,4 +146,8 @@ push: Mapping<String, Config.Step> = new {
   ["tdd-order"] {
     check = #"command -v pklith >/dev/null 2>&1 || { echo 'tdd-order: pklith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; pklith check --range "$(cat .tdd-base)..HEAD" || { echo 'tdd-order: a commit changed a module file before its mirror test; commit the test first or with it' >&2; exit 1; }"#
   }
+  ["coverage"] {
+    glob = List("**/*.rs", "**/Cargo.toml", ".coverage")
+    check = "command -v sherd >/dev/null 2>&1 || { echo 'coverage: sherd is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; sherd coverage --check || { echo 'coverage: line coverage fell below the floor in .coverage (root T6)' >&2; exit 1; }"
+  }
 }
