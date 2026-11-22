@@ -159,6 +159,16 @@ lenses sink-in-regime
   lens ann-search via sink-to-centroids.map
 ```
 
+When a lens adds a concept the problem lacks, an extension carries it
+back. The original stays untouched; other lenses are checked against
+the extension.
+
+```
+puzzle sink-with-recall extends sink-in-regime
+  measure recall: Protein -> Real
+  target sink = (iou >= 0.95, tm >= 0.50, recall >= 0.99)
+```
+
 # Config sketch
 
 None planned. Puzzle files, mapping files and a `lenses` file are the
@@ -176,6 +186,7 @@ puzzle fmt    exam-schedule.puz             # canonical layout, one form only
 ```
 puzzle split  sink.lenses                   # one brief per lens: target puzzle, nothing else
 puzzle gather sink.lenses results/          # map each result back, check, print vectors
+puzzle extend sink-to-centroids.map         # skeleton of an extension from the mapping's adds
 ```
 
 `split` writes one self-contained brief per lens, so a separate session
@@ -378,6 +389,21 @@ input (cannot parse).
     filled in (open question 20). `gather` parses it like any puzzle
     file and refuses a result that changes anything but the fills.
     Closes open question 20. Local.
+
+30. A lens may introduce concepts the problem lacks: a variation in
+    other wording often brings one. Those concepts already appear in
+    the lens mapping's `adds`. To map them back, the owner writes an
+    extension of the original puzzle: `puzzle B extends A` declares
+    only new sorts, relations, measures and rules, and changes nothing
+    of A. The tool checks that the mapping from B back to A drops
+    exactly what B adds. Other lenses can then be checked against B,
+    and their vectors gain a kept or dropped entry for each new concept,
+    so every lens is compared on the concept one lens introduced. Each
+    extension is a file the owner writes; `puzzle extend` only prints
+    a skeleton from a mapping's `adds`, mechanically, and never names or
+    defines a concept itself. In v1 an extension adds primitives only;
+    a concept defined by a formula over A waits for v2, with
+    relation-to-formula mappings (decision 18). Local.
 
 # Non-goals
 
