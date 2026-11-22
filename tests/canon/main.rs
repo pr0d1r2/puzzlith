@@ -199,3 +199,38 @@ fn exists_constants_and_round_trips() {
         );
     }
 }
+
+/// Pairs that canon should call the same, and random pairs it should not.
+fn pair() -> impl Strategy<Value = (String, String)> {
+    (formula(), formula(), 0_u8..9).prop_map(|(a, b, k)| match k {
+        // Near misses: one operator changed, which a sound canon refuses.
+        6 => (a.clone(), a.replacen(" < ", " <= ", 1)),
+        7 => (a.clone(), a.replacen(" and ", " or ", 1)),
+        8 => (a.clone(), a.replacen("not ", "", 1)),
+        0 => (format!("({a}) and ({b})"), format!("({b}) and ({a})")),
+        1 => (format!("({a}) => ({b})"), format!("not ({a}) or ({b})")),
+        2 => (format!("not (not ({a}))"), a),
+        3 => (format!("({a}) => ({b})"), format!("not ({b}) => not ({a})")),
+        4 => (
+            format!("({a}) or ({a}) or ({b})"),
+            format!("({b}) or ({a})"),
+        ),
+        _ => (a, b),
+    })
+}
+
+proptest! {
+    /// canon V1: `Same` is never returned for formulas some model tells
+    /// apart. A pair the oracle cannot tell apart but canon refuses is a
+    /// candidate rule (V2), allowed.
+    #[test]
+    fn same_is_sound_against_the_oracle((a, b) in pair()) {
+        let ((fa, da), (fb, db)) = (rule(&a, ""), rule(&b, ""));
+        let verdict = same(&fa, &da, &fb, &db, &Renaming::default()).map_err(|e| TestCaseError::fail(e.0))?;
+        let bound = puzzle_notation::oracle::Bound { size: 3, models: 200 };
+        if verdict == Same::Same {
+            let found = puzzle_notation::oracle::equivalent(&fa, &fb, &bound);
+            prop_assert!(matches!(found, puzzle_notation::oracle::Verdict::Equal { .. }), "canon said same, oracle found {found:?}: {a} | {b}");
+        }
+    }
+}

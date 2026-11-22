@@ -46,7 +46,7 @@ id|status|task|cites
 T1|x|`def` expansion, recursion refused|-
 T2|x|normaliser per V3|V3,V4
 T3|x|`same` w/ reason on `Differs`|V2
-T4|.|proptest pair generator; soundness test vs `oracle`; candidate log file|V1,V2
+T4|x|proptest pairs (equivalent rewrites, near misses, random); `Same` checked sound against `oracle`|V1,V2
 T5|x|idempotence property test|V5
 
 ## §B BUGS

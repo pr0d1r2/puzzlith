@@ -4,3 +4,5 @@
 /fuzz/target/
 /fuzz/corpus/
 /fuzz/artifacts/
+# proptest failure seeds from local runs; a real regression gets a named test.
+/tests/proptest-regressions/
