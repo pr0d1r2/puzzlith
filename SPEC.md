@@ -126,9 +126,9 @@ V14: fill, given & map from others = untrusted input: refused w/ reason, file & 
 id|status|task|cites
 T1|x|scaffold: root `Cargo.toml` (package `puzzle-notation`, `[lib] path = "lib.rs"`, bin `puzzle`, workspace member `suggest`), 10 module dirs w/ `mod.rs`, MIT `LICENSE`|V12,V13
 T2|x|dev shell: nix flake pins toolchain, `mth`, `sherd`, `itok`, `cargo-deny`, `cargo-fuzz`, `hk`|-
-T3|.|guardrail: `rustfmt` check|-
-T4|.|guardrail: `clippy -D warnings`|-
-T5|.|guardrail: `cargo test`|-
+T3|x|guardrail: `rustfmt` check|-
+T4|x|guardrail: `clippy -D warnings`|-
+T5|x|guardrail: `cargo test`|-
 T6|.|guardrail: coverage floor via `sherd coverage`|-
 T7|.|guardrail: `cargo-deny` licence list|V13
 T8|.|guardrail: fuzz targets run fixed time in CI|V5,V14
