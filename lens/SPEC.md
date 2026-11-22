@@ -26,9 +26,11 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §I INTERFACES
 
-- lib: `split(&Lenses, &Given) -> Vec<Brief>`
-- lib: `gather(&Lenses, results, opts{confirm, foreground}) -> (Report, ExitCode)`
-- report (D58), per lens: name · mapping · checked puzzle · direction · keeps/drops/adds · each goal `find` answered | unanswered · per component: expression, bound, `pass`/`fail`/`undecided`, `exact`/`within q`, `single`/`confirmed`/`certified`, deciding step · `resolved` | `impossible` · hints. then: conflicting fills · dominance · exit code · raw `within` values section
+- lib: `brief(&Map, src, &Given) -> Result<Given, String>`: a lens's data, translated; the lens puzzle files go out unchanged
+- lib: `gather(&Original, &[LensInput]) -> Result<Report, String>`; `Original` = the checked puzzle chain (top first: an extension, then its base), its given data, the measure registry; `LensInput` = name, `via`, map & its `MapReport`, the lens puzzle chain, its brief, the session's fill if any. `Err` = refused (exit 1)
+- lib: `print_report(&Report) -> String` · `exit_code(&Report) -> u8`
+- report (D58), in the notation: `report <puzzle>`, then per lens `lens <name>` with lines `via`, `checked`, `direction`, `keeps`, `drops`, `adds`, `concepts dropped` (an extension's names the lens never maps, D30), `answered`/`unanswered` per goal find, `rule <name> holds | fails <binding> | unanswered <find>`, `target <component> pass | fail | undecided <exactness> single step <k>`, `hint <names>`, then `resolved` | `unresolved`; then `conflicts`, `dominates`, `exit`; raw `within` values last, in `values`
+- `impossible` (exit 4) waits for certified relaxations (D41, D42); until then no lens is impossible
 
 ## §V INVARIANTS
 
