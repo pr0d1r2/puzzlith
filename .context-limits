@@ -10,7 +10,7 @@
 
 SPEC.md    5000
 canon      3800
-cli        3800
+cli        4200
 eval       3700
 exact      3900
 lens       4200
@@ -54,3 +54,7 @@ synth      3700
 # 2026-11-27: measure raised 4300 -> 4800. Clear wire refusals (V11,
 # T10, owner: "messaging is important") filled it to 4,299; a crash's
 # own stderr line joins the refusal text.
+
+# 2026-11-27: cli raised 3800 -> 4200. The clarity audit (owner:
+# "messaging is important") adds the argument-error rules and fill
+# checking: chain 3,8xx.
