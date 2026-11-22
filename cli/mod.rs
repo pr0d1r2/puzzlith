@@ -4,17 +4,19 @@
 use crate::lens::{self, LensInput, Original};
 use crate::map::{self, MapReport};
 use crate::measure::{GroupMax, Registry};
-use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, Name, Puzzle, Refusal};
+use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, MapLine, Name, Puzzle, Refusal};
 use crate::syntax::{
-    self, check_given, check_puzzle, parse_fill, parse_lenses, parse_map, parse_puzzle, print_given,
+    self, check_given, check_puzzle, parse_fill, parse_lenses, parse_map, parse_puzzle, print_fill,
+    print_given, print_puzzle,
 };
+use crate::synth as synthetic;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
 /// The spec node this module implements: its directory name.
 pub const NODE: &str = "cli";
 
-const USAGE: &str = "usage: puzzle check <x.puz> [<x.given>] | check <m.map> | fmt [--check] <file> | split <l.lenses> <x.given> <out-dir> | gather <l.lenses> <x.given> <results-dir>\n";
+const USAGE: &str = "usage: puzzle check <x.puz> [<x.given>] | check <m.map> | fmt [--check] <file> | split <l.lenses> <x.given> <out-dir> | gather <l.lenses> <x.given> <results-dir> | synth <x.puz> <size> <seed> <out-dir> | extend <m.map> | show <m.map>\n";
 
 /// Why a command stopped: its exit code and what to print on stderr.
 struct Stop(u8, String);
@@ -32,6 +34,9 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         ["fmt", file] if *file != "--check" => fmt(file, false),
         ["split", lenses, given, dir] => split(lenses, given, dir),
         ["gather", lenses, given, dir] => gather(lenses, given, dir),
+        ["synth", file, size, seed, dir] => synth(file, size, seed, dir),
+        ["extend", file] => extend(file),
+        ["show", file] => show(file),
         _ => Err(Stop(2, USAGE.to_owned())),
     };
     let (code, text, problem) = match result {
@@ -276,4 +281,103 @@ fn gather(lenses: &str, given: &str, results: &str) -> Done {
         .collect();
     let report = lens::gather(&original, &inputs).map_err(|e| Stop(1, format!("{e}\n")))?;
     Ok((lens::exit_code(&report), lens::print_report(&report)))
+}
+
+fn number(text: &str) -> Result<u64, Stop> {
+    text.parse()
+        .map_err(|_| Stop(2, format!("`{text}` is not a whole number\n{USAGE}")))
+}
+
+fn synth(file: &str, size: &str, seed: &str, out_dir: &str) -> Done {
+    let (size, seed) = (number(size)?, number(seed)?);
+    let (puzzles, _) = chain(Path::new(file))?;
+    // `chain` returns the file's own puzzle first, always.
+    let top = &puzzles[0];
+    let (given, fill) =
+        synthetic::synth(top, size, seed).map_err(|e| Stop(1, format!("{file}: {e}\n")))?;
+    let out = Path::new(out_dir);
+    std::fs::create_dir_all(out).map_err(|e| Stop(2, format!("{out_dir}: {e}\n")))?;
+    write(
+        &out.join(format!("{}.given", top.name.0)),
+        &print_given(&given),
+    )?;
+    write(
+        &out.join(format!("{}.fill", top.name.0)),
+        &print_fill(&fill),
+    )?;
+    Ok((0, String::new()))
+}
+
+/// One declaration as a puzzle line, without its indent.
+fn decl_text(d: &Decl) -> String {
+    let p = Puzzle {
+        name: Name(String::new()),
+        extends: None,
+        decls: vec![d.clone()],
+    };
+    print_puzzle(&p)
+        .lines()
+        .last()
+        .unwrap_or_default()
+        .trim_start()
+        .to_owned()
+}
+
+/// The declaration of `name` in a chain.
+fn declaration<'a>(chain: &'a [Puzzle], name: &Name) -> Option<&'a Decl> {
+    chain
+        .iter()
+        .flat_map(|p| &p.decls)
+        .find(|d| decl_name(d) == Some(name))
+}
+
+fn decl_name(d: &Decl) -> Option<&Name> {
+    match d {
+        Decl::Sort(n) => Some(n),
+        Decl::GivenRel { name, .. }
+        | Decl::GivenFn { name, .. }
+        | Decl::Find { name, .. }
+        | Decl::Rule { name, .. }
+        | Decl::Def { name, .. }
+        | Decl::Measure { name, .. } => Some(name),
+        Decl::Goal { .. } | Decl::Target(_) => None,
+    }
+}
+
+fn extend(file: &str) -> Done {
+    let ((m, dst, _), report) = load_map(Path::new(file), None)?;
+    let decls = report
+        .adds
+        .iter()
+        .filter_map(|a| declaration(&dst, a).cloned())
+        .collect();
+    let skeleton = Puzzle {
+        name: Name(format!("{}-extended", m.from.0)),
+        extends: Some(m.from.clone()),
+        decls,
+    };
+    Ok((0, print_puzzle(&skeleton)))
+}
+
+fn show(file: &str) -> Done {
+    let path = Path::new(file);
+    let header = parse_map(file, &read(path)?).map_err(refused(2))?;
+    let (src, _) = chain(&dir(path).join(format!("{}.puz", header.from.0)))?;
+    let ((m, dst, _), report) = load_map(path, Some(&src))?;
+    let mut out = String::new();
+    for line in &m.lines {
+        let (from, to) = match line {
+            MapLine::Sort { from, to, .. } | MapLine::Item { from, to, .. } => (from, to),
+            MapLine::Drops(_) | MapLine::Adds(_) => continue,
+        };
+        let side =
+            |chain: &[Puzzle], n: &Name| declaration(chain, n).map(decl_text).unwrap_or_default();
+        out.push_str(&format!("{}  =>  {}\n", side(&src, from), side(&dst, to)));
+    }
+    out.push_str(&format!(
+        "drops {}\nadds {}\n",
+        names(&report.drops),
+        names(&report.adds)
+    ));
+    Ok((0, out))
 }

@@ -337,3 +337,37 @@ fn show_lines_up_both_sides() {
     assert!(out.contains("rule apart: forall a: Kid, b: Kid. Quarrel(a, b) => seat(a) != seat(b)  =>  rule differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)\n"), "{out}");
     assert!(out.ends_with("drops noise, loudness\nadds none\n"), "{out}");
 }
+
+#[test]
+fn synth_refuses_unwritable_outputs() {
+    let d = party("synth-out");
+    let puzzle = path(&d, "party-tables.puz");
+    std::fs::write(d.join("taken"), "a file").unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(run(&["synth", &puzzle, "3", "1", &path(&d, "taken")]).0, 2);
+    for blocked in ["party-tables.given", "party-tables.fill"] {
+        let out = d.join(format!("out-{blocked}"));
+        std::fs::create_dir_all(out.join(blocked)).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(
+            run(&["synth", &puzzle, "3", "1", &out.display().to_string()]).0,
+            2,
+            "{blocked}"
+        );
+    }
+}
+
+#[test]
+fn show_prints_defs_too() {
+    let d = party("show-def");
+    std::fs::write(
+        d.join("d.puz"),
+        "puzzle-notation 1\npuzzle d\n  sort K\n  def D(x: K) := x = x\n",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    std::fs::write(d.join("d.map"), "puzzle-notation 1\nmap d -> d\n  sort K => K\n    elements same\n  def D => D\n  drops none\n  adds none\n").unwrap_or_else(|e| panic!("{e}"));
+    let (code, out, _) = run(&["show", &path(&d, "d.map")]);
+    assert_eq!(code, 0);
+    assert!(
+        out.contains("def D(x: K) := x = x  =>  def D(x: K) := x = x\n"),
+        "{out}"
+    );
+}
