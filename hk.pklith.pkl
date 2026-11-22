@@ -119,6 +119,9 @@ steps: Mapping<String, Config.Step> = new {
   ["gen-check"] {
     check = "command -v pklith >/dev/null 2>&1 || { echo 'gen-check: pklith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; pklith gen --check || { echo 'gen-check: a step in hk.pklith.pkl no longer matches .pklith; run `pklith gen`' >&2; exit 1; }"
   }
+  ["pklith-check"] {
+    check = "command -v pklith >/dev/null 2>&1 || { echo 'pklith-check: pklith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; pklith check || { echo 'pklith-check: a tracked file type has no row in .pklith, or a row matches nothing' >&2; exit 1; }"
+  }
 }
 
 push: Mapping<String, Config.Step> = new {
