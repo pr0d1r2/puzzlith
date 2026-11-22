@@ -554,6 +554,19 @@ input (cannot parse).
     in force, so decision 44's patent search comes before the step
     ships. Local.
 
+44. Licences. The crate is MIT, as the paradigm is. Every Rust
+    dependency carries a permissive licence (MIT, Apache-2.0, BSD,
+    ISC, Zlib, Unicode, CC0 or public domain; MPL-2.0 for unmodified
+    files); GPL, LGPL, AGPL and proprietary code are refused, and a
+    technique available only in such code (CGAL, LEDA) is reimplemented
+    from its paper. `cargo-deny` enforces the list as a guardrail. Each
+    pinned measure executable (decision 12) records its licence next to
+    its hash; it runs as a separate process, so its licence never
+    reaches the crate. Ideas and algorithms carry no copyright; before
+    shipping a technique first published after 2006, a patent search is
+    recorded in this file with its date. Published papers are cited by
+    name; decision 15 covers only blog authors. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
