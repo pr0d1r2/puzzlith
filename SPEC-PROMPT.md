@@ -438,6 +438,14 @@ input (cannot parse).
     itself still never finds analogies (decision 2); the companion is a
     session in the sense of decision 9. Local.
 
+34. A measure takes a batch of candidates per call, not one, so a GPU
+    measure pays its launch cost once per batch. On Apple Silicon the
+    CPU and GPU share memory, so even batches of a few thousand
+    candidates (a centroid search, say) are worth sending to the GPU;
+    over PCIe on NVIDIA, small batches lose to the CPU. A measure may
+    choose its hardware by batch size, but its results must not depend
+    on that choice beyond its declared exactness (decision 31). Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
