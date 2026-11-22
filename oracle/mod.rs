@@ -5,6 +5,9 @@
 use crate::exact::Rational;
 use crate::syntax::ast::{ArithOp, Binder, CmpOp, Expr, Formula, Name};
 
+pub mod fill;
+pub use fill::{Filled, Search, find_fill};
+
 /// The spec node this module implements: its directory name.
 pub const NODE: &str = "oracle";
 

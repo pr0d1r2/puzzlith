@@ -1,6 +1,8 @@
 //! Mirror test for `oracle/mod.rs` (oracle V1-V3), through the public API
 //! (root V12).
 
+mod fill;
+
 use puzzle_notation::oracle::{self, Bound, Verdict, equivalent, truth};
 use puzzle_notation::syntax::ast::{Decl, Formula};
 use puzzle_notation::syntax::parse_puzzle;
