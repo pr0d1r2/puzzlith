@@ -2,7 +2,9 @@
 //! and refusals with positions (syntax V3, V4, V5).
 
 use puzzle_notation::syntax::ast::*;
-use puzzle_notation::syntax::{parse_fill, parse_given, parse_lenses, parse_map, parse_puzzle};
+use puzzle_notation::syntax::{
+    parse_fill, parse_given, parse_lenses, parse_map, parse_none, parse_puzzle,
+};
 
 fn fixture(name: &str) -> String {
     let path = format!("{}/tests/fixtures/party/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -434,4 +436,34 @@ fn malformed_maps_and_lenses_are_refused() {
     let lenses = |body: &str| parse_lenses("l", &format!("puzzle-notation 1\nlenses p\n{body}"));
     assert!(lenses("  lens c via\n").is_err_and(|r| r.reason.contains("file path")));
     assert!(lenses("  lens c via a .map\n").is_err_and(|r| r.reason.contains("no spaces")));
+}
+
+#[test]
+fn a_no_solution_claim_parses_or_says_why_not() {
+    assert_eq!(
+        parse_none(
+            "n",
+            "puzzle-notation 1\nnone graph-colouring\n  exhausted 8\n"
+        ),
+        Ok(NoSolution {
+            puzzle: n("graph-colouring"),
+            exhausted: 8
+        })
+    );
+    for (bad, line) in [
+        ("puzzle-notation 1\nnone p\n", 2),
+        (
+            "puzzle-notation 1\nnone p\n  exhausted 8\n  exhausted 9\n",
+            4,
+        ),
+        ("puzzle-notation 1\nnone p\n  exhausted many\n", 3),
+        ("puzzle-notation 1\nnone p\n  refuted 8\n", 3),
+        ("puzzle-notation 1\nfill p\n  exhausted 8\n", 2),
+    ] {
+        let r = parse_none("n", bad);
+        assert!(
+            r.as_ref().is_err_and(|r| r.pos.line == line),
+            "{bad:?}: {r:?}"
+        );
+    }
 }

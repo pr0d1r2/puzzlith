@@ -315,3 +315,13 @@ pub struct Fill {
     /// `f = a x, ..`, per find.
     pub finds: Vec<(Name, Vec<(Name, Atom)>)>,
 }
+
+/// A `.none` file: a session's claim that its puzzle has no solution,
+/// with the exhausted count that certifies it (D42).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct NoSolution {
+    /// `none <puzzle>`
+    pub puzzle: Name,
+    /// `exhausted <n>`: every one of `n` candidates fails a rule.
+    pub exhausted: u64,
+}

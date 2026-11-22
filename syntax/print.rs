@@ -74,6 +74,12 @@ pub fn print_lenses(l: &Lenses) -> String {
     file(&format!("lenses {}", l.puzzle.0), lenses.chain(shares))
 }
 
+/// A no-solution claim in canonical layout.
+pub fn print_none(n: &NoSolution) -> String {
+    let _ = n;
+    todo!("lens T6: none")
+}
+
 /// A fill in canonical layout.
 pub fn print_fill(f: &Fill) -> String {
     let line = |(find, pairs): &(Name, Vec<(Name, Atom)>)| {

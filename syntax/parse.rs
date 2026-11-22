@@ -130,6 +130,12 @@ pub fn parse_fill(file: &str, text: &str) -> Result<Fill, Refusal> {
     Ok(Fill { puzzle, finds })
 }
 
+/// A `.none` file: `none <puzzle>`, then `exhausted <n>`.
+pub fn parse_none(file: &str, text: &str) -> Result<NoSolution, Refusal> {
+    let _ = (file, text);
+    todo!("lens T6: none")
+}
+
 /// The header line and the body lines of a file.
 fn split(file: &str, text: &str) -> Result<(Line, Vec<Line>), Refusal> {
     let mut lines = lex::lines(file, text)?.into_iter();

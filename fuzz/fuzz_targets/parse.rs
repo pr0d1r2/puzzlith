@@ -15,6 +15,7 @@ fuzz_target!(|data: &[u8]| {
     let _ = syntax::parse_map("f", text);
     let _ = syntax::parse_lenses("f", text);
     let _ = syntax::parse_fill("f", text);
+    let _ = syntax::parse_none("f", text);
     if let Ok(once) = syntax::fmt("f", text) {
         assert_eq!(syntax::fmt("f", &once), Ok(once.clone()));
     }

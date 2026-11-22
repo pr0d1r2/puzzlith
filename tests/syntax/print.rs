@@ -283,3 +283,17 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn a_no_solution_claim_prints_and_formats_canonically() {
+    let text = "puzzle-notation 1\nnone graph-colouring\n  exhausted 8\n";
+    let n = parse_none("n", text).unwrap_or_else(|r| panic!("{r:?}"));
+    assert_eq!(print_none(&n), text);
+    assert_eq!(
+        formatted(
+            "n",
+            "puzzle-notation 1\nnone  graph-colouring\n\n  exhausted   8\n"
+        ),
+        text
+    );
+}
