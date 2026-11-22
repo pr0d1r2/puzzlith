@@ -39,6 +39,10 @@ The owner wants:
 - one framework for every case with gaps to fill (decision 8): a puzzle
   states its gaps and a vector-like target, each component computed by
   deterministic code, so "resolved" is a result, not an opinion
+- many angles on one problem (decision 9): reframe the problem at hand
+  through several similar-problem lenses, solve each lens in its own
+  session, map each result back, and compile a similarity vector per
+  lens, all by deterministic code
 - an implementation in Rust (decision 1)
 
 # Naming
@@ -144,6 +148,17 @@ map exam-schedule -> graph-colouring
   adds  none
 ```
 
+A lens set names one problem and the mappings that reframe it. Each
+mapping is a lens; its `drops` and `adds` already say how far the lens
+is from the problem.
+
+```
+lenses sink-in-regime
+  lens colouring  via sink-to-colouring.map
+  lens exact-cover via sink-to-cover.map
+  lens ann-search via sink-to-centroids.map
+```
+
 # Config sketch
 
 None planned. A puzzle file and a mapping file are the whole input. Open
@@ -157,6 +172,17 @@ puzzle check  exam-to-colouring.map         # mapping holds? list kept/dropped/a
 puzzle show   exam-to-colouring.map         # print source and target side by side
 puzzle fmt    exam-schedule.puz             # canonical layout, one form only
 ```
+
+```
+puzzle split  sink.lenses                   # one brief per lens: target puzzle, nothing else
+puzzle gather sink.lenses results/          # map each result back, check, print vectors
+```
+
+`split` writes one self-contained brief per lens, so a separate session
+(a person, a solver or an LLM) sees only the lens puzzle, not the
+original. `gather` reads each session's fill, maps it back through the
+lens's mapping, runs the original puzzle's target on it, and prints one
+similarity vector per lens.
 
 Exit codes: 0 holds, 1 refused (with each reason, file and line), 2 bad
 input (cannot parse).
@@ -211,6 +237,15 @@ input (cannot parse).
    vector-like target, and a fill resolves the puzzle only when the
    target's checks run and hold. Decision 6 now reads this way for every
    puzzle, not only the board. Supersedes decision 5. Local.
+
+9. Many lenses on one problem. The notation reframes a problem into
+   several abstractions (lenses), each a checked mapping to a similar
+   problem. Each lens is solved in a separate session; the tool gathers
+   the results, maps them back and compiles a similarity vector per
+   lens. A session may use anything, an LLM included: decision 4 binds
+   the tool, not the sessions. Everything the tool does (split, map
+   back, check, compile vectors) is deterministic. Proposed; vector
+   contents in open question 18. Local.
 
 # Non-goals
 
@@ -277,3 +312,16 @@ input (cannot parse).
     language), or named functions in a Rust library or external
     executable the tool runs, with the notation only declaring their
     types?
+18. What a lens's similarity vector holds. Proposed: (a) structure:
+    counts of kept, dropped and added elements from the mapping; (b)
+    transfer: each original target component's value on the mapped-back
+    fill, and its distance to the bound; (c) a `resolved` flag, true
+    only when every component holds. No weighted sum into one score
+    (decision 2): the vector stays a vector.
+19. Mapping back needs the inverse of a lens on the gaps. Must every
+    lens map its `find`s one-to-one, or may a lens drop a gap, which
+    then shows up in the vector as unanswered?
+20. Result format from a session: the lens puzzle's own notation with
+    the `find`s filled in (proposed), so `gather` parses it like any
+    other file and rejects a result that changed anything but the
+    fills.
