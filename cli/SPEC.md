@@ -33,7 +33,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - `check --cross <dir>`: each `<p>.puz` in dir, name order, w/ `<p>.given` & `<p>.fill`; registry = catalogue + allowlist `$XDG_CONFIG_HOME/puzzle-notation/measures` if present, background; targets evaluated, every measure call rerun by `by` + `also` impls via `measure::cross`; 1 line per call `cross <p> <measure> confirmed | single`; disagree → exit 1 w/ every value
 - `extend` prints `puzzle <src>-extended extends <src>` w/ the target's declaration of every name the map adds: a skeleton, ⊥ checked (D30)
 - `show` prints 1 line per mapped item: source declaration `=>` target declaration, then the drops & adds
-- files by name: puzzle `p` is `p.puz` beside the file that names it (a map's header, an `extends`, a lens set); a lens `via` path is relative to its lens set; a session's fill for lens `l` is `<results-dir>/l.fill`
+- files by name: puzzle `p` is `p.puz` beside the file that names it (a map's header, an `extends`, a lens set); a lens `via` path is relative to its lens set; a session's fill for lens `l` is `<results-dir>/l.fill`, read via `syntax::check_fill` against the lens chain & brief (`--cross`: its puzzle & given)
 - `split` writes `<out-dir>/<lens>/` holding the lens puzzle files and `<lens puzzle>.given`, nothing of the original (`lens:V1`)
 - `fmt` rewrites the file in place; `--check` writes nothing, exit 1 when it would change
 - measures: built-in catalogue: `group-max-<f>` = `GroupMax` over given fn `f` · `tanimoto-<R>` = `Tanimoto` over relation `R` · `interval-iou` = `IntervalIou` over given fns `start`, `end`
