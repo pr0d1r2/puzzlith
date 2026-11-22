@@ -4,6 +4,7 @@
 use crate::lens::{self, LensInput, Original};
 use crate::map::{self, MapReport};
 use crate::measure::{GroupMax, Registry};
+use crate::oracle::Bound;
 use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, MapLine, Name, Puzzle, Refusal};
 use crate::syntax::{
     self, check_given, check_puzzle, parse_fill, parse_lenses, parse_map, parse_puzzle, print_fill,
@@ -16,7 +17,7 @@ use std::path::{Path, PathBuf};
 /// The spec node this module implements: its directory name.
 pub const NODE: &str = "cli";
 
-const USAGE: &str = "usage: puzzle check <x.puz> [<x.given>] | check <m.map> | fmt [--check] <file> | split <l.lenses> <x.given> <out-dir> | gather <l.lenses> <x.given> <results-dir> | synth <x.puz> <size> <seed> <out-dir> | extend <m.map> | show <m.map>\n";
+const USAGE: &str = "usage: puzzle check <x.puz> [<x.given>] | check <m.map> | check --deep <size> <models> <m.map> | fmt [--check] <file> | split <l.lenses> <x.given> <out-dir> | gather <l.lenses> <x.given> <results-dir> | synth <x.puz> <size> <seed> <out-dir> | extend <m.map> | show <m.map>\n";
 
 /// Why a command stopped: its exit code and what to print on stderr.
 struct Stop(u8, String);
@@ -28,6 +29,9 @@ type Done = Result<(u8, String), Stop>;
 pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     let result = match a.as_slice() {
+        ["check", "--deep", size, models, file] if file.ends_with(".map") => {
+            check_deep(file, size, models)
+        }
         ["check", file] => check(file, None),
         ["check", file, given] => check(file, Some(given)),
         ["fmt", "--check", file] => fmt(file, true),
@@ -121,6 +125,28 @@ fn check(file: &str, given: Option<&str>) -> Done {
         check_given(&refs(&puzzles), g, &read(Path::new(g))?).map_err(refused(1))?;
     }
     Ok((0, "ok\n".to_owned()))
+}
+
+/// `check` of a map, then each mapped rule against its image on the
+/// oracle's models, within the bound given (D10, D56).
+fn check_deep(file: &str, size: &str, models: &str) -> Done {
+    let bound = Bound {
+        size: number(size)?,
+        models: number(models)?,
+    };
+    let (_, checked) = check(file, None)?;
+    let path = Path::new(file);
+    let ((m, dst, _), _) = load_map(path, None)?;
+    let (src, _) = chain(&dir(path).join(format!("{}.puz", m.from.0)))?;
+    let lines = map::deep(&m, &refs(&src), &refs(&dst), &bound)
+        .and_then(|v| map::deep_lines(&v, &bound))
+        .map_err(refusal)?;
+    Ok((0, checked + &lines))
+}
+
+/// A check's refusal, exit 1.
+fn refusal(e: String) -> Stop {
+    Stop(1, format!("{e}\n"))
 }
 
 /// A checked map, its target chain and that chain's file texts.
@@ -283,7 +309,7 @@ fn gather(lenses: &str, given: &str, results: &str) -> Done {
             fill: f.as_ref(),
         })
         .collect();
-    let report = lens::gather(&original, &inputs).map_err(|e| Stop(1, format!("{e}\n")))?;
+    let report = lens::gather(&original, &inputs).map_err(refusal)?;
     Ok((lens::exit_code(&report), lens::print_report(&report)))
 }
 

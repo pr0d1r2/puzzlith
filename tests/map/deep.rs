@@ -122,3 +122,30 @@ fn a_mapped_rule_with_no_body_is_refused() {
     let b = puzzle("b", "  sort L\n  given Q(L)\n  rule s: forall k: L. Q(k)\n");
     assert!(deep(&map(MAP), &[&a], &[&b], &B).is_err_and(|e| e.contains("`r`")));
 }
+
+#[test]
+fn every_construct_is_renamed_and_expanded() {
+    // `lim` is free on both sides: an unmapped constant keeps its name.
+    let a = puzzle(
+        "a",
+        "  sort K\n  given P(K)\n  given w: K -> Int\n  def Big(x: K) := w(x) * 2 > w(x) + 1 or not P(x)\n  rule r: forall k: K. (Big(k) <=> P(k)) and (exists j: K. w(j) / 2 = lim => P(j))\n",
+    );
+    let b = puzzle(
+        "b",
+        "  sort L\n  given Q(L)\n  given v: L -> Int\n  rule s: forall k: L. (v(k) * 2 > v(k) + 1 or not Q(k) <=> Q(k)) and (exists j: L. v(j) / 2 = lim => Q(j))\n",
+    );
+    assert_eq!(
+        deep(&map(MAP), &[&a], &[&b], &B),
+        Ok(vec![(n("r"), n("s"), Verdict::Equal { models: 400 })])
+    );
+}
+
+#[test]
+fn a_recursive_def_is_refused() {
+    let a = puzzle(
+        "a",
+        "  sort K\n  given P(K)\n  def D(x: K) := P(x) and D(x)\n  rule r: forall k: K. D(k)\n",
+    );
+    let b = puzzle("b", "  sort L\n  given Q(L)\n  rule s: forall k: L. Q(k)\n");
+    assert!(deep(&map(MAP), &[&a], &[&b], &B).is_err_and(|e| e.contains("recursive")));
+}
