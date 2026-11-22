@@ -208,7 +208,10 @@ fn point(x: f64) -> Interval {
 #[test]
 fn unchecked_misuse_is_an_error_not_a_verdict() {
     let cases = [
-        ("forall a: Kid. Quarrel(noise(a), a)", "takes elements"),
+        (
+            "forall a: Kid. Quarrel(noise(a), a)",
+            "`Quarrel` takes elements, not number 3",
+        ),
         ("forall a: Kid. noise(a, a) = 1", "takes one argument"),
         (
             "forall a: Kid. noise(seat(a)) = 1",
@@ -216,7 +219,10 @@ fn unchecked_misuse_is_an_error_not_a_verdict() {
         ),
         ("noise(noise) = 1", "takes an element"),
         ("forall a: Kid. seat(a) < seat(a)", "no order"),
-        ("forall a: Kid. seat(a) = 1", "is not a number"),
+        (
+            "forall a: Kid. seat(a) = 1",
+            "element `red` is not a number",
+        ),
         ("calm(seat) / 2 >= 0", "division of reals"),
         ("calm(seat) >= 6", "undecided"),
         ("nothing", "no rule"),
@@ -226,7 +232,7 @@ fn unchecked_misuse_is_an_error_not_a_verdict() {
         let name = if body == "nothing" { "missing" } else { "r" };
         let r = run(&p, name, SEATS, point(6.0));
         assert!(
-            matches!(&r, Err(EvalError(m)) if m.contains(reason)),
+            matches!(&r, Err(EvalError(m)) if m.contains(reason) && !m.contains("Name(")),
             "{body}: {r:?}"
         );
     }
@@ -313,7 +319,7 @@ fn bad_numbers_are_errors() {
         point(0.0),
     );
     assert!(
-        matches!(&r, Err(EvalError(m)) if m.contains("not a number")),
+        matches!(&r, Err(EvalError(m)) if m.contains("`1/0` is not a number: division by zero")),
         "{r:?}"
     );
     let Some(Decl::Target(t)) = p.decls.last() else {
@@ -321,7 +327,7 @@ fn bad_numbers_are_errors() {
     };
     let huge = evaluator(&p).formula(&t[0], &fill(SEATS), &Party(point(0.0)));
     assert!(
-        matches!(&huge, Err(EvalError(m)) if m.contains("NotFinite")),
+        matches!(&huge, Err(EvalError(m)) if m.contains("not finite: infinite, NaN, too large")),
         "{huge:?}"
     );
 }
