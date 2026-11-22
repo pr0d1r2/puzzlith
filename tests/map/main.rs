@@ -68,7 +68,7 @@ fn every_item_is_mapped_dropped_or_added() {
         (
             "  drops noise, loudness\n",
             "  drops noise\n",
-            "`loudness` is neither mapped nor dropped",
+            "`loudness` is neither mapped nor dropped: map it, or list it in `drops`",
         ),
         (
             "  drops noise, loudness\n",
@@ -78,7 +78,7 @@ fn every_item_is_mapped_dropped_or_added() {
         (
             "  rule apart => differ\n",
             "",
-            "`apart` is neither mapped nor dropped",
+            "`apart` is neither mapped nor dropped: map it, or list it in `drops`",
         ),
         (
             "  given Quarrel => Edge\n",
@@ -333,7 +333,7 @@ fn malformed_lenses_are_refused() {
         ),
         (
             "  drops Table, Quarrel, seat, apart, loudness\n  adds none\n",
-            "`f` is neither mapped to nor added",
+            "`f` is neither mapped to nor added: map a source item to it, or list it in `adds`",
         ),
     ];
     for (rest, reason) in cases {
