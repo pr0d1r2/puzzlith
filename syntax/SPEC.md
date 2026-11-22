@@ -1,0 +1,53 @@
+# SPEC
+
+## §G GOAL
+
+parse & print every notation file kind; `fmt`; version line; input limits. 1 canonical layout per file.
+
+## §N NAV
+
+rel|path|lens
+up|.|-
+self|syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits
+sib|exact|rationals, outward-rounded intervals, reproducible sums, integer dot products
+
+## §C CONSTRAINTS
+
+- hand-written recursive-descent parser. ⊥ parser generator.
+- input untrusted (`.:V14`): limits & refusals before anything else reads it.
+- ⊥ defaults: every name declared, every quantifier names its sort (D2).
+
+## §I INTERFACES
+
+- lib: `parse_puzzle` · `parse_given` · `parse_map` · `parse_lenses` · `parse_fill` · `parse_report` → AST | `Refusal{file, line, col, reason}`
+- lib: `print(&Ast) -> String` canonical; `fmt(&str) -> Result<String, Refusal>`
+- grammar, puzzle: `puzzle <name> [extends <name>]` · `sort S` · `given R(S, ..)` · `given f: S -> T` · `find f: S -> T` · `rule <name>: <formula>` · `def N(x: S, ..) := <formula>` · `measure m: <type> -> <type> (exact | within <q> | ladder (<step>, ..)) by <name>` · `goal f, .. [minimise m | maximise m]` · `target <cmp>, ..`
+- grammar, formula: `forall x: S, y: T. φ` · `exists` · `and` · `or` · `not` · `=>` · `<=>` · `=` · `!=` · `< <= > >=` · `+ - * /` · integer & `n/d` literals · application `f(x)`
+- grammar, given: `S = a, b` · `R = (a, b), ..` · `f = a 3, b 1`
+- grammar, map: `sort A => B` + `elements a => b, .. | same` · `given` · `find` · `rule` · `measure` lines · `drops <names> | none` · `adds <names> | none`
+- grammar, lenses: `lenses <puzzle>` · `lens <name> via <file>` · `share <p>.<S> = <q>.<T>`
+- grammar, fill: `fill <puzzle>` · `f = a x, b y`
+
+## §V INVARIANTS
+
+V1: `parse(print(ast)) = ast` ∀ file kind; property-tested.
+V2: `print` canonical ∴ `fmt` idempotent (`.:V3`).
+V3: every refusal names file, line, column & reason.
+V4: unknown keyword, undeclared name, sort mismatch, duplicate declaration, duplicate given fact → refused, ⊥ guessed.
+V5: limits 16 MiB per file & nesting depth 64 checked before parse; over → exit 2 (`.:V5`).
+V6: version line checked first (`.:V4`).
+V7: given relations closed-world: fact ⊥ listed = false; stated once here, ⊥ a default per file (D45).
+
+## §T TASKS
+
+id|status|task|cites
+T1|.|lexer w/ positions & limits|V3,V5,V6
+T2|.|puzzle parser incl. formulas, `def`, `extends`|V4
+T3|.|given, map, lenses, fill, report parsers|V4,V7
+T4|.|canonical printer ∀ kinds|V1,V2
+T5|.|round-trip property tests ∀ kinds|V1
+T6|.|`cargo-fuzz` target per parser, corpus from catalogue|V5
+
+## §B BUGS
+
+id|date|cause|fix

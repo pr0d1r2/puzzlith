@@ -9,6 +9,7 @@ exact & interval arithmetic for rules, bounds & measures: rationals, outward-rou
 rel|path|lens
 up|.|-
 self|exact|rationals, outward-rounded intervals, reproducible sums, integer dot products
+sib|syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits
 
 ## §C CONSTRAINTS
 
