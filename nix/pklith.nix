@@ -4,6 +4,7 @@
 catalog: [
   catalog.editorconfig-checker
   catalog.gnugrep
+  catalog.itok
   catalog.ripsecrets
   catalog.typos
 ]
