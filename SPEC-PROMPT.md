@@ -729,6 +729,13 @@ refused, 2 bad input, 3 unresolved, 4 impossible, 5 undecided.
     test checks `fmt(fmt(x)) = fmt(x)`. Sessions sit outside the tool
     and need not be deterministic. Local.
 
+53. A session returns a fill file, `fill <puzzle>` with one line per
+    `find`, not a copy of the lens puzzle with the gaps written in. A
+    fill file cannot change the puzzle, so the check of decision 29
+    becomes a parse: a fill names its puzzle, fills only that puzzle's
+    `find`s and uses only elements of its given data. Replaces the form
+    of decision 29; its intent stands. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
