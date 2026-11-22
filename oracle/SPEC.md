@@ -48,7 +48,7 @@ V5: `Exhausted` only after every candidate tried; `tried` = candidates checked, 
 id|status|task|cites
 T1|x|numbered models ≤ bound, SplitMix64 draws|V2,V3
 T2|x|`equivalent` w/ model|V1
-T3|.|`find_fill` w/ eval check|V4
+T3|x|`find_fill` w/ eval check|V4
 T4|.|optional `z3` feature|-
 
 ## §B BUGS
