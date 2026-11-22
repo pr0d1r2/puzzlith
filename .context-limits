@@ -11,12 +11,12 @@
 SPEC.md    5000
 canon      3500
 cli        3800
-eval       3400
+eval       3700
 exact      3600
 lens       4200
 map        4000
 measure    4300
-oracle     3400
+oracle     3800
 suggest    3200
 syntax     4500
 synth      3400
@@ -37,3 +37,7 @@ synth      3400
 
 # 2026-11-27: lens raised 3700 -> 4200. Shares (T7) filled it to 3,661;
 # certified `impossible` (T6) states the claim file and its verdict.
+
+# 2026-11-27: eval raised 3400 -> 3700 and oracle 3400 -> 3800. Neither
+# node grew: the root chain both load gained `--deep`'s bound and the
+# `.none` claim file. oracle keeps room for its optional `z3` (T4).
