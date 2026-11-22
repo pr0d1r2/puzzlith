@@ -247,10 +247,11 @@ fn cross_dir(test: &str, also: &str) -> PathBuf {
     let d = party(test);
     let dir = d.join("cross");
     std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
-    let puz = read(&d.join("party-tables.puz")).replace(
-        "by group-max-noise",
-        &format!("by group-max-noise also {also}"),
-    );
+    let by = match also {
+        "" => "by group-max-noise".to_owned(),
+        a => format!("by group-max-noise also {a}"),
+    };
+    let puz = read(&d.join("party-tables.puz")).replace("by group-max-noise", &by);
     std::fs::write(dir.join("party-tables.puz"), puz).unwrap_or_else(|e| panic!("{e}"));
     for (from, to) in [
         ("party.given", "party-tables.given"),
@@ -277,6 +278,22 @@ fn check_cross_reruns_every_call_by_every_implementation() {
             "cross party-tables loudness confirmed\n".to_owned(),
             String::new()
         )
+    );
+    assert_eq!(run(&["check", "--cross", "/nonexistent/cross"]).0, 2);
+    let failing = cross_dir("cross-failing", "");
+    let puz = failing.join("party-tables.puz");
+    let text = read(&puz).replace("by group-max-noise", "by group-max-quiet");
+    std::fs::write(&puz, text).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        run(&["check", "--cross", &failing.display().to_string()]).0,
+        1,
+        "an implementation that fails on its call"
+    );
+    let alone = cross_dir("cross-alone", "");
+    assert_eq!(
+        run(&["check", "--cross", &alone.display().to_string()]).1,
+        "cross party-tables loudness single\n",
+        "one implementation confirms nothing"
     );
     // An allowlisted process answering 5, the loudest table's noise.
     let script = config.join("five.sh");

@@ -1,9 +1,10 @@
 //! The `puzzle` command: a thin layer over the modules (D22). Files in,
 //! printed results out, exit codes from the root (root V8).
 
+use crate::eval::{EvalError, Evaluator};
 use crate::lens::{self, LensInput, Original};
 use crate::map::{self, MapReport};
-use crate::measure::{GroupMax, Registry};
+use crate::measure::{self, Confirmation, Context, GroupMax, Priority, Registry};
 use crate::oracle::Bound;
 use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, MapLine, Name, Puzzle, Refusal};
 use crate::syntax::{
@@ -17,7 +18,7 @@ use std::path::{Path, PathBuf};
 /// The spec node this module implements: its directory name.
 pub const NODE: &str = "cli";
 
-const USAGE: &str = "usage: puzzle check <x.puz> [<x.given>] | check <m.map> | check --deep <size> <models> <m.map> | fmt [--check] <file> | split <l.lenses> <x.given> <out-dir> | gather <l.lenses> <x.given> <results-dir> | synth <x.puz> <size> <seed> <out-dir> | extend <m.map> | show <m.map>\n";
+const USAGE: &str = "usage: puzzle check <x.puz> [<x.given>] | check <m.map> | check --deep <size> <models> <m.map> | check --cross <dir> | fmt [--check] <file> | split <l.lenses> <x.given> <out-dir> | gather <l.lenses> <x.given> <results-dir> | synth <x.puz> <size> <seed> <out-dir> | extend <m.map> | show <m.map>\n";
 
 /// Why a command stopped: its exit code and what to print on stderr.
 struct Stop(u8, String);
@@ -32,6 +33,7 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         ["check", "--deep", size, models, file] if file.ends_with(".map") => {
             check_deep(file, size, models)
         }
+        ["check", "--cross", dir] => cross_check(dir),
         ["check", file] => check(file, None),
         ["check", file, given] => check(file, Some(given)),
         ["fmt", "--check", file] => fmt(file, true),
@@ -142,6 +144,101 @@ fn check_deep(file: &str, size: &str, models: &str) -> Done {
         .and_then(|v| map::deep_lines(&v, &bound))
         .map_err(refusal)?;
     Ok((0, checked + &lines))
+}
+
+/// The local allowlist, `$XDG_CONFIG_HOME/puzzle-notation/measures`, when
+/// it exists; its processes start in the background (measure V8).
+fn allowlist() -> Result<Registry, Stop> {
+    let base = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_default();
+    let path = base.join("puzzle-notation").join("measures");
+    if !path.exists() {
+        return Ok(Registry::default());
+    }
+    let file = path.display().to_string();
+    Registry::from_allowlist(&file, &read(&path)?, Priority::Background)
+        .map_err(|e| Stop(2, format!("{e}\n")))
+}
+
+/// Every `<p>.puz` in `dir` with its `.given` and `.fill`: each measure
+/// call its targets make, rerun by every implementation (D36, D38).
+fn cross_check(dir: &str) -> Done {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
+        .map_err(|e| Stop(2, format!("{dir}: {e}\n")))?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "puz"))
+        .collect();
+    files.sort();
+    let mut out = String::new();
+    for puz in files {
+        let (puzzles, _) = chain(&puz)?;
+        let chain = refs(&puzzles);
+        let side = |ext: &str| puz.with_extension(ext);
+        let given_path = side("given");
+        let given = check_given(
+            &chain,
+            &given_path.display().to_string(),
+            &read(&given_path)?,
+        )
+        .map_err(refused(1))?;
+        let fill_path = side("fill");
+        let fill =
+            parse_fill(&fill_path.display().to_string(), &read(&fill_path)?).map_err(refused(2))?;
+        let reg = catalogue(allowlist()?, &puzzles);
+        let ctx = Context {
+            given: &given,
+            fill: &fill,
+        };
+        let bound = measure::Bound::new(&reg, &chain, ctx, 0);
+        let ev = Evaluator::new(&chain, &given).map_err(eval_refusal)?;
+        for d in chain.iter().flat_map(|p| &p.decls) {
+            if let Decl::Target(parts) = d {
+                for f in parts {
+                    ev.formula(f, &fill, &bound).map_err(eval_refusal)?;
+                }
+            }
+        }
+        let calls = bound.calls();
+        for d in chain.iter().flat_map(|p| &p.decls) {
+            let Decl::Measure {
+                name,
+                by,
+                also,
+                exactness,
+                ..
+            } = d
+            else {
+                continue;
+            };
+            let impls = std::iter::once(by)
+                .chain(also)
+                .map(|i| {
+                    reg.get(i)
+                        .ok_or_else(|| Stop(2, format!("no implementation `{}`\n", i.0)))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            for call in calls.iter().filter(|c| &c.measure == name) {
+                let conf = measure::cross(&impls, &ctx, std::slice::from_ref(&call.arg), exactness)
+                    .map_err(|e| Stop(1, format!("{}: {}: {e}\n", puz.display(), name.0)))?;
+                let word = match conf {
+                    Confirmation::Confirmed => "confirmed",
+                    Confirmation::Single => "single",
+                };
+                out.push_str(&format!(
+                    "cross {} {} {word}\n",
+                    puzzles.first().map_or("", |p| p.name.0.as_str()),
+                    name.0
+                ));
+            }
+        }
+    }
+    Ok((0, out))
+}
+
+/// An evaluation's refusal, exit 1.
+fn eval_refusal(e: EvalError) -> Stop {
+    refusal(e.0)
 }
 
 /// A check's refusal, exit 1.
@@ -255,12 +352,23 @@ fn split(lenses: &str, given: &str, out_dir: &str) -> Done {
 /// The built-in catalogue (until measure T2): `group-max-<f>` for every
 /// implementation the puzzles name that way.
 fn registry(puzzles: &[Puzzle]) -> Registry {
-    let mut r = Registry::default();
+    catalogue(Registry::default(), puzzles)
+}
+
+/// `r` with the catalogue's implementations of `puzzles`' measures added.
+fn catalogue(mut r: Registry, puzzles: &[Puzzle]) -> Registry {
     for d in puzzles.iter().flat_map(|p| &p.decls) {
-        let Decl::Measure { by, exactness, .. } = d else {
+        let Decl::Measure {
+            by,
+            exactness,
+            also,
+            ..
+        } = d
+        else {
             continue;
         };
         let mut impls = vec![by.clone()];
+        impls.extend(also.iter().cloned());
         if let Exactness::Ladder(steps) = exactness {
             impls.extend(steps.iter().map(|s| s.name.clone()));
         }

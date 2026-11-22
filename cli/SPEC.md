@@ -51,7 +51,7 @@ id|status|task|cites
 T1|x|arg parsing, ⊥ defaults|V1
 T2|x|`check`, `fmt`|V2,V3
 T3|x|`split`, `gather`|V2,V3
-T4|.|`check --deep`, `check --cross` (`synth` done in T4's place: see T5)|V2,V3
+T4|x|`check --deep`, `check --cross`|V2,V3
 T5|x|`synth`, `show`, `extend`|V2,V3
 
 ## §B BUGS
