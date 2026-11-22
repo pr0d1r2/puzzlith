@@ -361,9 +361,7 @@ fn help_lists_every_form_with_its_purpose() {
         assert!(
             forms
                 .iter()
-                .any(|l| l.starts_with(&format!("  puzzle {cmd} "))
-                    || *l == format!("  puzzle {cmd}")
-                    || l.starts_with(&format!("  puzzle {cmd}  "))),
+                .any(|l| l.split_whitespace().nth(1) == Some(cmd)),
             "{cmd} missing from:\n{out}"
         );
     }
@@ -409,6 +407,16 @@ fn argument_errors_say_what_was_wrong_and_show_that_command() {
             vec!["synth", "x.puz", "3"],
             "puzzle: `synth` cannot run with: x.puz 3",
             "synth",
+        ),
+        (
+            vec!["synth", "x.puz", "big", "7", "out"],
+            "puzzle: `synth` needs a whole number for <size>, got `big`",
+            "synth",
+        ),
+        (
+            vec!["check", "--deep", "3", "many", "x.map"],
+            "puzzle: `check` needs a whole number for <models>, got `many`",
+            "check",
         ),
         (
             vec!["check", "--deep", "3", "4", "x.puz"],

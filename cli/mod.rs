@@ -20,7 +20,98 @@ use std::path::{Path, PathBuf};
 /// The spec node this module implements: its directory name.
 pub const NODE: &str = "cli";
 
-const USAGE: &str = "usage: puzzle check <x.puz> [<x.given>] | check <m.map> | check --deep <size> <models> <m.map> | check --cross <dir> | fmt [--check] <file> | split <l.lenses> <x.given> <out-dir> | gather <l.lenses> <x.given> <results-dir> | synth <x.puz> <size> <seed> <out-dir> | extend <m.map> | show <m.map>\n";
+/// Every form of every command, with what it does: `help` prints them
+/// and an argument error shows its command's.
+const FORMS: [(&str, &str, &str); 11] = [
+    (
+        "check",
+        "<x.puz> [<x.given>]",
+        "check a puzzle, and its data if given",
+    ),
+    ("check", "<m.map>", "check a mapping: kept, dropped, added"),
+    (
+        "check",
+        "--deep <size> <models> <m.map>",
+        "also run the bounded solver on small domains",
+    ),
+    (
+        "check",
+        "--cross <dir>",
+        "rerun every measure call by every implementation",
+    ),
+    (
+        "fmt",
+        "[--check] <file>",
+        "rewrite in canonical layout, or only check it",
+    ),
+    (
+        "split",
+        "<l.lenses> <x.given> <out-dir>",
+        "write one brief per lens",
+    ),
+    (
+        "gather",
+        "<l.lenses> <x.given> <results-dir>",
+        "check the answers, print the report",
+    ),
+    (
+        "synth",
+        "<x.puz> <size> <seed> <out-dir>",
+        "write a given and a planted fill",
+    ),
+    (
+        "extend",
+        "<m.map>",
+        "print an extension skeleton from the map's adds",
+    ),
+    ("show", "<m.map>", "print source and target side by side"),
+    ("help", "", "print this"),
+];
+
+/// The forms of `only`, or of every command, one per line, purposes aligned.
+fn forms(only: Option<&str>) -> String {
+    let row = |c: &str, args: &str| format!("puzzle {c} {args}").trim_end().to_owned();
+    // One width for all, so a command's forms are lines of the whole usage.
+    let width = FORMS
+        .iter()
+        .map(|(c, a, _)| row(c, a).len())
+        .max()
+        .unwrap_or(0);
+    FORMS
+        .iter()
+        .filter(|(c, ..)| only.is_none_or(|o| o == *c))
+        .map(|(c, args, purpose)| format!("  {:width$}   {purpose}\n", row(c, args)))
+        .collect()
+}
+
+/// The whole usage, as `help` prints it.
+fn usage() -> String {
+    format!("usage: puzzle <command> <arguments>\n{}", forms(None))
+}
+
+/// Why `args` ran nothing: an unknown command, or a known one whose
+/// arguments fit none of its forms.
+fn misuse(args: &[&str]) -> Stop {
+    let Some((cmd, rest)) = args.split_first() else {
+        return Stop(2, usage());
+    };
+    if !FORMS.iter().any(|(c, ..)| c == cmd) {
+        return Stop(2, format!("puzzle: unknown command `{cmd}`\n{}", usage()));
+    }
+    let got = if rest.is_empty() {
+        "no arguments".to_owned()
+    } else {
+        format!(": {}", rest.join(" "))
+    };
+    let with = if rest.is_empty() { " " } else { "" };
+    Stop(
+        2,
+        format!(
+            "puzzle: `{cmd}` cannot run with{with}{got}\nusage:\n{}",
+            forms(Some(cmd))
+        ),
+    )
+}
 
 /// Why a command stopped: its exit code and what to print on stderr.
 struct Stop(u8, String);
@@ -45,7 +136,8 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         ["synth", file, size, seed, dir] => synth(file, size, seed, dir),
         ["extend", file] => extend(file),
         ["show", file] => show(file),
-        _ => Err(Stop(2, USAGE.to_owned())),
+        ["help"] => Ok((0, usage())),
+        _ => Err(misuse(&a)),
     };
     let (code, text, problem) = match result {
         Ok((code, text)) => (code, text, String::new()),
@@ -143,8 +235,8 @@ fn check(file: &str, given: Option<&str>) -> Done {
 /// oracle's models, within the bound given (D10, D56).
 fn check_deep(file: &str, size: &str, models: &str) -> Done {
     let bound = Bound {
-        size: number(size)?,
-        models: number(models)?,
+        size: number("check", "size", size)?,
+        models: number("check", "models", models)?,
     };
     let (_, checked) = check(file, None)?;
     let path = Path::new(file);
@@ -467,13 +559,24 @@ fn none_claim(results: &str, l: &Loaded, answered: bool) -> Result<Option<u64>, 
     Ok(Some(claim.exhausted))
 }
 
-fn number(text: &str) -> Result<u64, Stop> {
-    text.parse()
-        .map_err(|_| Stop(2, format!("`{text}` is not a whole number\n{USAGE}")))
+/// Argument `what` of `cmd` as a whole number.
+fn number(cmd: &str, what: &str, text: &str) -> Result<u64, Stop> {
+    text.parse().map_err(|_| {
+        Stop(
+            2,
+            format!(
+                "puzzle: `{cmd}` needs a whole number for <{what}>, got `{text}`\nusage:\n{}",
+                forms(Some(cmd))
+            ),
+        )
+    })
 }
 
 fn synth(file: &str, size: &str, seed: &str, out_dir: &str) -> Done {
-    let (size, seed) = (number(size)?, number(seed)?);
+    let (size, seed) = (
+        number("synth", "size", size)?,
+        number("synth", "seed", seed)?,
+    );
     let (puzzles, _) = chain(Path::new(file))?;
     // `chain` returns the file's own puzzle first, always.
     let top = &puzzles[0];
