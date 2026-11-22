@@ -874,6 +874,15 @@ refused, 2 bad input, 3 unresolved, 4 impossible, 5 undecided.
       upgrade until a second notation version exists.
     Local.
 
+57. The rule language is first-order over finite sorts, with equality
+    and integer and exact rational arithmetic (open question 22, option
+    c). Floating-point reals never appear in rules: they come only from
+    measures and are compared only through target bounds, so every rule
+    evaluates exactly and identically everywhere (decision 52). The
+    canonical form (decision 10) also normalises arithmetic: it orders
+    the operands of `+` and `*` and folds constants. Closes open
+    question 22. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -918,9 +927,4 @@ refused, 2 bad input, 3 unresolved, 4 impossible, 5 undecided.
 19. Closed by decision 14.
 20. Closed by decision 29.
 21. Closed by decision 31.
-22. How expressive is the rule language? (a) propositional, over the
-    ground facts only; (b) first-order over finite sorts, with equality
-    and no arithmetic; (c) (b) plus integer and exact rational
-    arithmetic; (d) (c) plus floating-point reals. Proposed: (c), with
-    real values coming only from measures and compared only through
-    target bounds, so rules stay exact.
+22. Closed by decision 57.
