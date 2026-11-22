@@ -55,7 +55,10 @@ fn a_difference_comes_with_its_model() {
         ("A => B", "B => A"),
         ("x < y", "x <= y"),
         ("forall x: K. R(x)", "exists x: K. R(x)"),
-        ("forall a: K, b: K. R(a, b)", "forall a: K, b: K. R(b, a)"),
+        (
+            "forall a: K. exists b: K. R(a, b)",
+            "exists b: K. forall a: K. R(a, b)",
+        ),
     ] {
         let Verdict::Differ {
             model,
@@ -77,4 +80,26 @@ fn a_difference_comes_with_its_model() {
 #[test]
 fn the_search_is_deterministic() {
     assert_eq!(verdict("A => B", "B => A"), verdict("A => B", "B => A"));
+}
+
+#[test]
+fn iff_products_quotients_and_bad_literals_evaluate() {
+    assert_eq!(
+        verdict("A <=> B", "(A => B) and (B => A)"),
+        Verdict::Equal { models: 400 }
+    );
+    assert_eq!(
+        verdict("x * 2 >= y", "y <= 2 * x"),
+        Verdict::Equal { models: 400 }
+    );
+    assert_eq!(
+        verdict("x / 0 = 0", "1 = 1"),
+        Verdict::Equal { models: 400 },
+        "division by zero reads 0"
+    );
+    assert_eq!(
+        verdict("x = 1/0", "x = 0"),
+        Verdict::Equal { models: 400 },
+        "an unreadable literal reads 0"
+    );
 }

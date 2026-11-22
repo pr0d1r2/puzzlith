@@ -42,8 +42,8 @@ V4: `Found` fill checked by `eval` before return.
 ## §T TASKS
 
 id|status|task|cites
-T1|.|model enumeration ≤ bound, fixed order|V2,V3
-T2|.|`equivalent` w/ model|V1
+T1|x|numbered models ≤ bound, SplitMix64 draws|V2,V3
+T2|x|`equivalent` w/ model|V1
 T3|.|`find_fill` w/ eval check|V4
 T4|.|optional `z3` feature|-
 
