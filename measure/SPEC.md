@@ -35,7 +35,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - lib: catalogue: `GroupMax` (max per-group sum of given fn under a find: `table-noise`) · `tanimoto(&[i64], &[i64])` · `interval_iou((i64, i64), (i64, i64))`, exact (V9)
 - proc: stdin `{"v":1,"measure":<name>,"given":<given text>,"fill":<fill text>,"inputs":[..]}`, input `{"elem":..}` | `{"num":"n/d"}` | `{"func":..}` → stdout `{"values":[{"exact":"n/d"} | {"float":x}, ..]}`, 1 per input
 - file: allowlist: `puzzle-notation 1`, `measures`, then `allow <name> = <path> sha256-<hex> licence <spdx> timeout <seconds>`; `ProcessMeasure` per line; `Registry::from_allowlist(file, text, Priority)`
-- lib: `Priority` = `Background` | `Foreground`, explicit. `Background`: child nice 19 & macOS `PRIO_DARWIN_BG` pre-exec (V8)
+- lib: `Priority` = `Background` | `Foreground`, explicit. `Background`: nice 19 & macOS `PRIO_DARWIN_BG`, set after spawn before request written (V8)
 - exactness: `exact` | `within <q>` | `ladder (<step> within <q>, .., exact)`; ? `reference <name>`; ? `also <name>` (more impls)
 
 ## §V INVARIANTS
