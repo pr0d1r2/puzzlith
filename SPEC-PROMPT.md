@@ -613,6 +613,17 @@ input (cannot parse).
     is "a seat for every kid", the rule is "no quarrelling kids at one
     table" and the target is "no table louder than 6". Local.
 
+48. The core tool evaluates rules itself, in Rust, on the given data and
+    the fill. It compiles each rule once into an internal evaluator, for
+    speed, and runs it over the finite sorts; a quantifier over k sorts
+    costs at most the product of their sizes, cut down by indexing given
+    relations. Nothing is compiled to SQL or any outside language, and
+    no outside code runs for a rule. Only measures run outside the core
+    (decision 12), or as Rust trait implementations. Decision 6's
+    principle stands for every puzzle: a verdict comes only from running
+    the check. This replaces decision 6's "compiles each rule to an
+    executable gate". Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
