@@ -7,5 +7,6 @@ catalog: [
   catalog.itok
   catalog.nixfmt
   catalog.ripsecrets
+  catalog.taplo
   catalog.typos
 ]
