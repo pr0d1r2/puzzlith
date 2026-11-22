@@ -122,6 +122,9 @@ steps: Mapping<String, Config.Step> = new {
   ["pklith-check"] {
     check = "command -v pklith >/dev/null 2>&1 || { echo 'pklith-check: pklith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; pklith check || { echo 'pklith-check: a tracked file type has no row in .pklith, or a row matches nothing' >&2; exit 1; }"
   }
+  ["confirm"] {
+    check = "command -v pklith >/dev/null 2>&1 || { echo 'confirm: pklith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; pklith confirm || { echo 'confirm: the gate is incomplete, stale, unrunnable or evaluates to no steps' >&2; exit 1; }"
+  }
 }
 
 push: Mapping<String, Config.Step> = new {

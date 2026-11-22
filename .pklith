@@ -8,6 +8,7 @@ format 1
 id|category|nix|glob|check|fix|env|msg
 gen-check|gate|-|-|pklith gen --check|-|-|a step in hk.pklith.pkl no longer matches .pklith; run `pklith gen`
 pklith-check|gate|-|-|pklith check|-|-|a tracked file type has no row in .pklith, or a row matches nothing
+confirm|gate|-|-|pklith confirm|-|-|the gate is incomplete, stale, unrunnable or evaluates to no steps
 
 ## types
 type|checks|min|exempt
@@ -27,7 +28,7 @@ path:.cargo/config.toml|taplo, cargo-deployment-target|-|-
 path:.context-limits|sherd-budget|-|-
 path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal|-|-
 path:flake.lock|-|-|written by `nix flake lock`; hygiene steps only
-pklith|gen-check, pklith-check|-|-
+pklith|gen-check, pklith-check, confirm|-|-
 pkl|-|-|written by pklith (seed or gen)
 pre-commit|-|-|written by pklith (seed or gen)
 pre-push|-|-|written by pklith (seed or gen)
