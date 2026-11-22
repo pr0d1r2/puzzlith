@@ -22,7 +22,7 @@ sib|cli|the puzzle binary: args, files, printing
 
 ## §C CONSTRAINTS
 
-- OUTSIDE core: ⊥ dependency of any core crate; ? depends on `syntax`.
+- OUTSIDE core: own crate `puzzle-suggest` in `suggest/`, ⊥ imported by `puzzle-notation`; ? depends on `puzzle-notation` for `syntax`.
 - model local; ? Neural Engine via CoreML | any hardware. ⊥ network.
 
 ## §I INTERFACES

@@ -22,7 +22,7 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §C CONSTRAINTS
 
-- depends on `syntax`, `exact`. ⊥ depends on `oracle`; `oracle` is a dev-dependency for tests only (`.:V12`).
+- depends on `syntax`, `exact`. ⊥ imports `oracle` outside `#[cfg(test)]`; `oracle` reached from tests only (`.:V12`).
 - `def`s expanded in place before canonicalising; recursive `def` refused (D56).
 
 ## §I INTERFACES

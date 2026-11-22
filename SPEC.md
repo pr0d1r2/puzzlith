@@ -34,9 +34,9 @@ self|.|-
 ## §C CONSTRAINTS
 
 - lang: Rust edition 2024, stable. MSRV = fleet pin, FOLLOWED from `nixpkgs-lock`, ⊥ spelled here.
-- layout: ONE Cargo workspace (D55). node = dir = crate, depth 1 under root. package `puzzle-<dir>`, except `cli` → package `puzzle-notation`, bin `puzzle` (D17).
-- crates: `syntax` · `canon` · `eval` · `map` · `lens` · `measure` · `exact` · `synth` · `oracle` · `cli` · `suggest`. build order = crate dependency DAG, in sherd waves (D56). ⊥ version cut.
-- split to own repo: crate leaves when API went 1 release ⊥ breaking change & ∃ user outside workspace & its `SPEC.md` ⊥ cites siblings (D55).
+- layout: ONE crate `puzzle-notation` (lib + bin `puzzle`, D17) & 1 separate crate `suggest/` (outside core). node = dir = Rust module, `<dir>/mod.rs`, depth 1 under root; `[lib] path = "lib.rs"`. ∵ `sherd wave`/`seam` read only `use crate::` edges between sibling module dirs (B1). supersedes D55's crate-per-node.
+- modules: `syntax` · `canon` · `eval` · `map` · `lens` · `measure` · `exact` · `synth` · `oracle` · `cli`; crate `suggest`. build order = code DAG of `use crate::` edges, in sherd waves (D56). ⊥ version cut.
+- split to own repo: module leaves when API went 1 release ⊥ breaking change & ∃ user outside repo & its `SPEC.md` ⊥ cites siblings (D55). leaving = extract dir into own crate (`crate::x` → `puzzle_x`), then graft.
 - core = every crate except `suggest`. core ⊥ LLM, ⊥ model, ⊥ network (D4). `suggest` = only crate ? load a model; its output ⊥ read by any check (D33).
 - core runs on CPU (D31). measures ? any hardware (GPU, matrix units, SIMD), behind declared exactness.
 - notation = own text format (D19). ⊥ JSON/YAML/KDL subset. JSON only on measure process wire (D12).
@@ -47,7 +47,7 @@ self|.|-
 - caveman encoding ∀ spec text.
 - platforms (`paradigm/V28`): `aarch64-darwin` · `x86_64-darwin` · `x86_64-linux` · `aarch64-linux`.
 - guardrails per paradigm via pklith, 1 proven check per commit: `rustfmt` · `clippy -D warnings` · `cargo test` · coverage floor · `cargo-deny` · fuzz targets (D50) · run-twice determinism (D52).
-- workspace repo stays LOCAL, ⊥ published. a crate ready per split rule above → grafted into its own repo w/ its directory's history (`git subtree split` | `git filter-repo`), then published by owner. supersedes D23.
+- repo stays LOCAL, ⊥ published. module ready per split rule above → extracted & grafted into its own repo w/ its directory's history (`git subtree split` | `git filter-repo`), then published by owner. supersedes D23.
 
 ## §I INTERFACES
 
@@ -117,7 +117,7 @@ V8: exit codes exactly §I; `gather` takes first code that applies in §I order 
 V9: puzzle file only NAMES a measure. executable runs only if listed in local allowlist w/ matching content hash. ⊥ code from a puzzle, given, map or fill ever runs (D12).
 V10: rules exact: integers & exact rationals only. ⊥ float in any rule; reals only from measures, compared only through target bounds (D57).
 V11: names local to their puzzle. ⊥ link elements across puzzles by name; only `share` links, checked against both givens (D27, D56).
-V12: crate uses sibling only via its public API. `oracle` ⊥ depends on `canon`, directly or transitively (D55).
+V12: module uses sibling only via its `pub` items, ⊥ `pub(crate)` reach-ins across nodes. `oracle` ⊥ imports `canon`, directly or transitively; checked on the `use crate::` graph (D55, B1).
 V13: `cargo-deny` passes: every dep licence ∈ §C list (D44, D54).
 V14: fill, given & map from others = untrusted input: refused w/ reason, file & line, ⊥ trusted for anything a check did ⊥ verify (D50).
 
@@ -142,3 +142,4 @@ T14|.|after ship: propose D4 (⊥ LLM, solvers allowed) to paradigm; evidence fo
 ## §B BUGS
 
 id|date|cause|fix
+B1|2026-11-27|spec said 1 Cargo crate per node (D55). `sherd wave` & `seam` read only `use crate::` edges between module dirs of ONE crate ∴ workspace → 11 nodes, 0 edges, 1 round: wave planning blind. caught scaffolding T1, before any code|§C layout: 1 crate, node = module dir; V12 restated on the `use crate::` graph; split = extract module, then graft
