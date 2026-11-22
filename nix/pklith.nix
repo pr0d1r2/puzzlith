@@ -4,6 +4,7 @@
 catalog: [
   catalog.cargo-deployment-target
   catalog.clippy
+  catalog.deadnix
   catalog.editorconfig-checker
   catalog.gnugrep
   catalog.itok
