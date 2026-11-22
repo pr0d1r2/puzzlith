@@ -1,8 +1,9 @@
 DRAFT INPUT
 
-Paradigm: paradigm d771b5a (no tag yet), with the Rust seed
-(`nix run github:pr0d1r2/paradigm/d771b5a#seed -- rust`). This file states
-only the product and its deviations.
+Paradigm: paradigm d771b5a (no tag yet). At that commit the seed is only
+a spec (`seed/SPEC.md`, no flake app), so this repository starts by hand,
+one stage at a time, as the paradigm's README says under "Trying it".
+This file states only the product and its deviations.
 
 An agent drafted this file on 2026-11-26 from the owner's one-paragraph
 ask (decision 1). Every line past decision 1 is a proposal until the owner
