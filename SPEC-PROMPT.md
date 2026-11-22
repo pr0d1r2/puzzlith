@@ -845,6 +845,35 @@ refused, 2 bad input, 3 unresolved, 4 impossible, 5 undecided.
     outside this workspace wants it, and its `SPEC.md` node no longer
     points into its siblings. Local.
 
+# Decisions, round 10 (2026-11-27): gap round 9
+
+56. No version cut. The whole design is built here, end to end, in
+    sherd waves whose order comes from the crate dependency graph
+    (decision 55); repositories are cut afterwards. Every "waits for v2"
+    or "in v1" in earlier decisions now means "a later wave", and each
+    item deferred that way gets its design here:
+    - Relation-to-formula mappings (decision 18) and concepts defined by
+      a formula (decision 30): `def Name(args) := formula`, with no
+      recursion. Definitions are expanded in place before the canonical
+      form, so the same-formula check of decision 10 compares expanded
+      formulas and stays as strict as before.
+    - Composition (decision 20): as written there, drops and adds
+      accumulating along a chain.
+    - Shared identity across puzzles (decision 27): a lens set may
+      declare `share party-tables.Kid = school.Pupil`. The tool checks
+      that the sorts are declared and that both given files list the
+      same element names for them; nothing is linked without it.
+    - Two-stage gates (decision 28): as written there.
+    - Synthesis for any puzzle (decision 45): generate given data from
+      the seed, then find a fill with the bounded solver of decision 37;
+      when none exists within its bound, move to the next seed in a
+      fixed order. Still byte-identical for one seed.
+    - `check --deep` (decision 10): the bounded solver, with optional
+      `z3` behind a feature for larger domains.
+    - The upgrade command of decision 51 is dropped: there is nothing to
+      upgrade until a second notation version exists.
+    Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
