@@ -641,6 +641,14 @@ input (cannot parse).
     of decision 40 are printed). Scripts can act on each: 5 asks for
     precision, 3 asks for a better lens. Local.
 
+50. Session results are untrusted input: a session may be an LLM, or
+    a stranger. So is any puzzle, given or mapping file written by
+    someone else. Every parser refuses rather than panics, and enforces
+    declared limits (proposed: 16 MiB per file, nesting depth 64).
+    Each parser has a `cargo-fuzz` target, seeded from the catalogue
+    files, and the guardrails run each target for a fixed time in CI;
+    a crash or a limit not enforced fails the gate. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
