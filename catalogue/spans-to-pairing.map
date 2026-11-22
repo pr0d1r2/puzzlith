@@ -1,0 +1,8 @@
+puzzle-notation 1
+map interval-match -> pairing
+  sort Span => Thing
+    elements s1 => t1, s2 => t2, s3 => t3, s4 => t4
+  find twin => mate
+  rule other => other
+  drops start, end, overlap
+  adds none

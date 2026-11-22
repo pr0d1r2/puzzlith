@@ -572,7 +572,7 @@ fn the_starter_catalogue_gathers_to_its_reports() {
                 .into_owned()
         })
         .collect();
-    assert_eq!(stems, ["exam", "party", "sudoku"]);
+    assert_eq!(stems, ["exam", "molecules", "party", "spans", "sudoku"]);
     for x in &stems {
         let file = |ext: &str| cat.join(format!("{x}.{ext}"));
         let lenses = parse_lenses("l", &read(&file("lenses"))).unwrap_or_else(|r| panic!("{r:?}"));

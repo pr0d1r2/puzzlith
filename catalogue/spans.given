@@ -1,0 +1,5 @@
+puzzle-notation 1
+given interval-match
+  Span = s1, s2, s3, s4
+  start = s1 0, s2 2, s3 10, s4 11
+  end = s1 4, s2 6, s3 12, s4 13

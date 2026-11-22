@@ -1,0 +1,10 @@
+puzzle-notation 1
+puzzle interval-match
+  sort Span
+  given start: Span -> Int
+  given end: Span -> Int
+  find twin: Span -> Span
+  rule other: forall s: Span. twin(s) != s
+  measure overlap: (Span -> Span) -> Rational exact by interval-iou
+  goal twin
+  target overlap(twin) >= 1/3

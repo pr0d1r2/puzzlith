@@ -1,0 +1,3 @@
+puzzle-notation 1
+fill interval-match
+  twin = s1 s2, s2 s1, s3 s4, s4 s3

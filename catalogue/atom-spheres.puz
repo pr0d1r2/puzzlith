@@ -1,0 +1,8 @@
+puzzle-notation 1
+puzzle atom-spheres
+  sort Atom
+  sort Probe
+  given Lit(Atom, Probe)
+  find hit: Atom -> Atom
+  rule apart: forall a: Atom. hit(a) != a
+  goal hit

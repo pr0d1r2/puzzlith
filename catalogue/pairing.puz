@@ -1,0 +1,6 @@
+puzzle-notation 1
+puzzle pairing
+  sort Thing
+  find mate: Thing -> Thing
+  rule other: forall t: Thing. mate(t) != t
+  goal mate

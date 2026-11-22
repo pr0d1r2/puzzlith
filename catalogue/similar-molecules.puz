@@ -1,0 +1,10 @@
+puzzle-notation 1
+puzzle similar-molecules
+  sort Mol
+  sort Feature
+  given Has(Mol, Feature)
+  find near: Mol -> Mol
+  rule other: forall m: Mol. near(m) != m
+  measure likeness: (Mol -> Mol) -> Rational exact by tanimoto-Has
+  goal near maximise likeness
+  target likeness(near) >= 1/2
