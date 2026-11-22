@@ -194,6 +194,26 @@ fn split_and_gather_refuse_a_share_that_does_not_hold() {
 }
 
 #[test]
+fn check_deep_confirms_each_mapped_rule_on_the_oracle() {
+    let d = party("deep");
+    let m = path(&d, "party-to-colouring.map");
+    assert_eq!(
+        run(&["check", "--deep", "3", "400", &m]),
+        (
+            0,
+            "keeps Kid, Table, Quarrel, seat, apart\ndrops noise, loudness\nadds none\ndirection exact\ndeep apart => differ equal 400 models size 3\n".to_owned(),
+            String::new()
+        )
+    );
+    assert_eq!(run(&["check", "--deep", "x", "400", &m]).0, 2);
+    assert_eq!(
+        run(&["check", "--deep", "3", "400", &path(&d, "party-tables.puz")]).0,
+        2,
+        "only a map has rules to check deeply"
+    );
+}
+
+#[test]
 fn usage_errors_exit_2() {
     for args in [
         vec![],

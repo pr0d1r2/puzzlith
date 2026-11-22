@@ -2,7 +2,9 @@
 //! drops and adds, its direction, data forth and answers back, and hints.
 
 pub mod compose;
+pub mod deep;
 pub use compose::compose;
+pub use deep::{deep, deep_lines};
 
 use crate::canon::{self, Renaming, Same};
 use crate::syntax::ast::{

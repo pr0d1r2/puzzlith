@@ -2,6 +2,7 @@
 //! the public API (root V12).
 
 mod compose;
+mod deep;
 
 use puzzle_notation::map::{self, Direction, MapReport, back, check, extension, forth, hint};
 use puzzle_notation::syntax::ast::{Decl, Formula, Given, Map, Name, Puzzle};
