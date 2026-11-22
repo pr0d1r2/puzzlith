@@ -649,6 +649,12 @@ input (cannot parse).
     files, and the guardrails run each target for a fixed time in CI;
     a crash or a limit not enforced fails the gate. Local.
 
+51. Every file starts with a version line, `puzzle-notation 1`. The
+    tool reads only the versions it knows and refuses any other with
+    exit 2. `fmt` keeps the line. A change an older tool could not read
+    raises the number; an upgrade command that rewrites files
+    mechanically waits for v2. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
