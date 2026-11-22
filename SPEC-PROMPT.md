@@ -161,8 +161,8 @@ lenses sink-in-regime
 
 # Config sketch
 
-None planned. A puzzle file and a mapping file are the whole input. Open
-question 4 asks whether a project file is needed to group them.
+None planned. Puzzle files, mapping files and a `lenses` file are the
+whole input; the `lenses` file is what groups them (decision 9).
 
 # CLI sketch
 
