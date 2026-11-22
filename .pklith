@@ -1,0 +1,29 @@
+format 1
+
+# Seeded by `pklith seed --init` from the fragments this repository's
+# files switch on (`pklith detect`). It is yours now: pklith never rewrites it.
+#
+
+## types
+type|checks|min|exempt
+*|trailing-whitespace, final-newline, line-endings, no-bom, no-merge-conflict, no-case-conflict, no-broken-symlinks, no-private-key, ripsecrets, typos, editorconfig-checker, no-local-paths, itok|-|-
+LICENSE|-|-|MIT licence text, never edited; hygiene steps only
+editorconfig|-|-|written by pklith (seed or gen)
+envrc|-|-|two-line direnv entry (`use flake`); hygiene steps only
+format-upstream|-|-|revision pin copied with the vendored FORMAT.md; hygiene steps only
+gitattributes|-|-|written by pklith (seed or gen)
+gitignore|-|-|git configuration; hygiene steps only
+md|markdownlint|-|-
+nix|nixfmt, statix, deadnix|-|-
+path:**/Cargo.lock|cargo-universal|-|-
+path:**/Cargo.toml|taplo, cargo-deployment-target, cargo-universal|-|-
+path:**/SPEC.md|markdownlint, mth-fmt, mth-check, sherd-check, sherd-nav, sherd-budget|-|-
+path:.cargo/config.toml|taplo, cargo-deployment-target|-|-
+path:.context-limits|sherd-budget|-|-
+path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal|-|-
+path:flake.lock|-|-|written by `nix flake lock`; hygiene steps only
+pklith|-|-|written by pklith (seed or gen)
+pkl|-|-|written by pklith (seed or gen)
+pre-commit|-|-|written by pklith (seed or gen)
+pre-push|-|-|written by pklith (seed or gen)
+rs|rustfmt, clippy, cargo-universal, sherd-check|-|-
