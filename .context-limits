@@ -15,7 +15,7 @@ eval       3400
 exact      3600
 lens       3700
 map        3600
-measure    3800
+measure    4300
 oracle     3400
 suggest    3200
 syntax     4500
@@ -27,3 +27,7 @@ synth      3400
 
 # 2026-11-27: cli raised 3300 -> 3800. Its interface gained the file
 # conventions and the in-process `run` the commands need: chain 3,307.
+
+# 2026-11-27: measure raised 3800 -> 4300. Priority (T7) filled it to
+# 3,800 after compressing the node; witness kinds (T6) are still to be
+# stated. Same ~13% above the chain they will need.
