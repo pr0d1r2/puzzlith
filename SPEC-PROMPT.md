@@ -91,115 +91,176 @@ Recount each with
 
 # Notation sketch
 
-A puzzle declares sorts (kinds of piece), relations with fixed arity and
-sorts, unknowns, rules and a goal. Nothing is implicit: every name has a
-declared sort, every quantifier names its variables and their sorts, and
-there are no defaults.
+One running example, small enough to check by hand: a class party.
+Seat the kids at tables so that no two kids who quarrel share a table,
+and no table gets too loud. Every file starts with its version line
+(decision 51). Nothing is implicit: every name has a declared sort,
+every quantifier names its variables and their sorts, and there are no
+defaults.
+
+The puzzle states the question (`goal`), what any answer must obey
+(`rule`) and when an answer is good enough (`target`, decision 47).
 
 ```
-puzzle exam-schedule
-  sort Exam
-  sort Slot
-  rel  SharesStudent(Exam, Exam)
-  find at: Exam -> Slot
-  rule r1: forall a: Exam, b: Exam. SharesStudent(a, b) => at(a) != at(b)
-  goal at
+puzzle-notation 1
+puzzle party-tables
+  sort  Kid
+  sort  Table
+  given Quarrel(Kid, Kid)
+  given noise: Kid -> Int
+  find  seat: Kid -> Table
+  rule  apart: forall a: Kid, b: Kid. Quarrel(a, b) => seat(a) != seat(b)
+  measure loudness: (Kid -> Table) -> Int exact by table-noise
+  goal  seat
+  target loudness(seat) <= 6
 ```
 
+`table-noise` is a named measure (decision 12): it adds up the noise of
+the kids at each table and returns the loudest table's sum, in integers,
+so it is `exact` (decision 31).
+
+The given file holds the data (decision 45). A quarrel not listed is no
+quarrel.
+
 ```
+puzzle-notation 1
+given party-tables
+  Kid     = ana, ben, cai, dan
+  Table   = red, blue
+  Quarrel = (ana, ben), (ben, cai), (cai, dan)
+  noise   = ana 3, ben 1, cai 2, dan 4
+```
+
+An answer fills the gap:
+
+```
+puzzle-notation 1
+fill party-tables
+  seat = ana red, ben blue, cai red, dan blue
+```
+
+`apart` holds: ana and ben, ben and cai, cai and dan each sit apart.
+`loudness` is 5 (red: ana 3 + cai 2; blue: ben 1 + dan 4), and 5 <= 6,
+so the answer resolves the puzzle.
+
+Seating kids apart is graph colouring in disguise: kids are nodes,
+quarrels are edges, tables are colours. That puzzle has no target, so
+it is resolved when its rule holds and `paint` is filled.
+
+```
+puzzle-notation 1
 puzzle graph-colouring
-  sort Node
-  sort Colour
-  rel  Edge(Node, Node)
-  find paint: Node -> Colour
-  rule c1: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)
-  goal paint
+  sort  Node
+  sort  Colour
+  given Edge(Node, Node)
+  find  paint: Node -> Colour
+  rule  differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)
+  goal  paint
 ```
 
-A gap is a `find`. A target is a vector of measured components, each
-with a bound. A measure is a deterministic function, declared, never
-guessed. A fill resolves the puzzle only when every component of the
-target holds; the tool reports each component's value and its distance
-to the bound.
+A mapping names every element of the source and where it goes,
+including which element is which (decision 46). Anything not carried
+over is listed under `drops`; anything the target needs that the source
+lacks is listed under `adds`. Colouring knows nothing of noise, so the
+mapping drops it; the target stays on the original and is measured
+there after the answer comes back.
 
 ```
-puzzle sink-in-regime
-  sort Protein
-  find sink: Protein
-  measure iou: Protein -> Real exact            # deterministic, declared elsewhere
-  measure tm:  Protein -> Real within 0.001
-  target sink = (iou >= 0.95, tm >= 0.50)
-```
-
-A mapping names every element of the source and where it goes. Anything
-not carried over is listed under `drops`; anything the target needs that
-the source lacks is listed under `adds`. A mapping with empty `drops` and
-`adds` is an exact disguise; otherwise it is "similar enough but
-different", and the difference is on the page.
-
-```
-map exam-schedule -> graph-colouring
-  sort Exam => Node
-  sort Slot => Colour
-  rel  SharesStudent => Edge
-  find at => paint
-  rule r1 => c1
-  drops none
+puzzle-notation 1
+map party-tables -> graph-colouring
+  sort  Kid   => Node
+    elements ana => n1, ben => n2, cai => n3, dan => n4
+  sort  Table => Colour
+    elements red => one, blue => two
+  given Quarrel => Edge
+  find  seat => paint
+  rule  apart => differ
+  drops noise, loudness
   adds  none
 ```
 
-A lens set names one problem and the mappings that reframe it. Each
-mapping is a lens; its `drops` and `adds` already say how far the lens
-is from the problem.
+The mapping drops no rule and adds none, so its direction is exact
+(decision 41): every seating is a colouring and back.
+
+A lens set names one problem and the mappings that reframe it
+(decision 9).
 
 ```
-lenses sink-in-regime
-  lens colouring  via sink-to-colouring.map
-  lens exact-cover via sink-to-cover.map
-  lens ann-search via sink-to-centroids.map
+puzzle-notation 1
+lenses party-tables
+  lens colouring via party-to-colouring.map
+  lens two-sat   via party-to-2sat.map          # each kid: "at red?" true or false
 ```
 
-When a lens adds a concept the problem lacks, an extension carries it
-back. The original stays untouched; other lenses are checked against
-the extension.
+`split` writes one brief per lens: the lens puzzle and its data,
+translated through the mapping, and nothing of the original. The
+colouring session sees only this:
 
 ```
-puzzle sink-with-recall extends sink-in-regime
-  measure recall: Protein -> Real
-  target sink = (iou >= 0.95, tm >= 0.50, recall >= 0.99)
+puzzle-notation 1
+given graph-colouring
+  Node   = n1, n2, n3, n4
+  Colour = one, two
+  Edge   = (n1, n2), (n2, n3), (n3, n4)
 ```
+
+It answers `paint = n1 one, n2 two, n3 one, n4 two`. `gather` maps it
+back (n1 is ana, one is red, and so on), gets the seating above, checks
+`apart` and `loudness` on the original, and prints:
+
+```
+lens colouring
+  direction exact
+  keeps     Kid, Table, Quarrel, seat, apart
+  drops     noise, loudness
+  adds      none
+  loudness(seat) = 5   <= 6   pass   exact   single
+  resolved
+```
+
+Another wording of the problem brings a new concept: on the bus to the
+party, kids who like the sun want the sunny side. The original has no
+sun, so an extension carries the concept back (decision 30), and
+changes nothing of `party-tables`:
+
+```
+puzzle-notation 1
+puzzle party-sunny extends party-tables
+  given LikesSun(Kid)
+  given Sunny(Table)
+  rule  sun: forall k: Kid. LikesSun(k) => Sunny(seat(k))
+```
+
+with `LikesSun = dan` and `Sunny = blue` added to the given file. Checked
+against `party-sunny`, the colouring lens drops `sun`. If its session
+answers `paint = n1 two, n2 one, n3 two, n4 one`, the seating that comes
+back still keeps quarrels apart, but puts dan at red, so `sun` fails.
+The hint (decision 40) names `sun`, `LikesSun` and `Sunny`: what the lens
+dropped that mattered.
 
 # Config sketch
 
-None planned. Puzzle files, mapping files and a `lenses` file are the
-whole input; the `lenses` file is what groups them (decision 9).
+None planned. Puzzle, given, mapping, lens set and fill files are the
+whole input; the lens set is what groups them (decision 9).
 
 # CLI sketch
 
 ```
-puzzle check  exam-schedule.puz             # well-formed? exit 0 or list errors
-puzzle check  exam-to-colouring.map         # mapping holds? list kept/dropped/added
-puzzle show   exam-to-colouring.map         # print source and target side by side
-puzzle fmt    exam-schedule.puz             # canonical layout, one form only
+puzzle check  party-tables.puz party.given        # puzzle well formed, data fits it
+puzzle check  party-to-colouring.map              # mapping holds: kept, dropped, added
+puzzle show   party-to-colouring.map              # source and target side by side
+puzzle fmt    party-tables.puz                    # canonical layout; twice changes nothing
+puzzle synth  party-tables --size 1000 --seed 7   # synthetic given file and planted answer
+puzzle split  party.lenses party.given            # one brief per lens: lens puzzle and its data
+puzzle gather party.lenses results/               # map answers back, check, print vectors
+puzzle gather --confirm party.lenses results/     # also run every measure implementation
+puzzle check  --cross measures/                   # every measure implementation must agree
+puzzle extend party-to-colouring.map              # skeleton of an extension from the adds
 ```
 
-```
-puzzle split  sink.lenses                   # one brief per lens: target puzzle, nothing else
-puzzle gather sink.lenses results/          # map each result back, check, print vectors
-                                            # (background priority; --foreground opts out)
-puzzle gather --confirm sink.lenses results/ # also run every measure implementation, mark confirmed
-puzzle check  --cross measures/             # every measure implementation must agree
-puzzle extend sink-to-centroids.map         # skeleton of an extension from the mapping's adds
-```
-
-`split` writes one self-contained brief per lens, so a separate session
-(a person, a solver or an LLM) sees only the lens puzzle, not the
-original. `gather` reads each session's fill, maps it back through the
-lens's mapping, runs the original puzzle's target on it, and prints one
-similarity vector per lens.
-
-Exit codes: 0 holds, 1 refused (with each reason, file and line), 2 bad
-input (cannot parse).
+`gather` runs measure workers at background priority; `--foreground`
+opts out (decision 35). Exit codes are in decision 49: 0 resolved, 1
+refused, 2 bad input, 3 unresolved, 4 impossible, 5 undecided.
 
 # Decisions, round 1 (2026-11-26): the owner's stated intent
 
