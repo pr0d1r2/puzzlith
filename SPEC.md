@@ -109,7 +109,7 @@ R25|N-version|independent versions fail on same inputs ∴ agreement = evidence 
 ## §V INVARIANTS
 
 V1: core ⊥ guess: ⊥ search for mappings, ⊥ infer missing sorts, ⊥ fill defaults, ⊥ score similarity. every output follows mechanically from input files (D2, D4).
-V2: ∀ command deterministic: same input files → byte-identical stdout & files. ⊥ clock, ⊥ unseeded random, ⊥ hash-order iteration in output, ⊥ hidden state. test suite runs each command twice & compares (D52).
+V2: ∀ command deterministic: same input files → byte-identical stdout & files. ⊥ clock, ⊥ unseeded random, ⊥ hash-order iteration in output, ⊥ hidden state. test suite runs each command twice & compares (D52). sole clock: a measure's allowlisted timeout, which can only refuse (exit 1), ⊥ change a value (`measure:V10`).
 V3: `fmt` idempotent: `fmt(fmt(x)) = fmt(x)`, property-tested (D52).
 V4: ∀ file line 1 = `puzzle-notation <n>`; n ∉ known → exit 2. `fmt` keeps line (D51).
 V5: ∀ parser refuses ⊥ panics on any input. limits: 16 MiB per file, nesting depth 64; over → exit 2. ∀ parser has a `cargo-fuzz` target seeded from catalogue, run fixed time in CI (D50).
