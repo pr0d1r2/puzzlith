@@ -820,6 +820,30 @@ refused, 2 bad input, 3 unresolved, 4 impossible, 5 undecided.
     which decision 50's fuzz targets need, is "(MIT OR Apache-2.0) AND
     NCSA". NCSA is a BSD-style licence. Local.
 
+55. One local Cargo workspace first; separate repositories later, crate
+    by crate, when each is ready. Each part of the design is its own
+    crate from the start, with its own `SPEC.md` node under sherd
+    federation, its own tests and the MIT licence, and it uses other
+    crates only through their public API, so a split moves a directory
+    and changes nothing else. Proposed crates: `puzzle-syntax` (parser,
+    `fmt`, version line), `puzzle-canon` (canonical form), `puzzle-eval`
+    (rule evaluator), `puzzle-map` (mappings, element correspondence,
+    direction, hints), `puzzle-lens` (split, gather, vectors, exit
+    codes), `puzzle-measure` (measure trait and protocol, allowlist,
+    exactness, ladder, cross checks), `puzzle-exact` (rationals,
+    intervals, reproducible sums), `puzzle-synth` (SplitMix64,
+    planting), `puzzle-oracle` (the bounded test solver of decision 37,
+    kept independent of `puzzle-canon` so it can catch it), and
+    `puzzle-notation` (the CLI). The suggestion companion of decision 33
+    is a separate crate outside the core. Built here: everything above.
+    Taken as dependencies: test and fuzz tooling (`proptest`,
+    `cargo-fuzz`) and big-integer arithmetic if needed. Large solvers
+    (`z3`, `pumpkin-solver`) stay optional, behind features, for
+    measures and `--deep` only. A crate moves to its own repository when
+    its API has gone one release without a breaking change, something
+    outside this workspace wants it, and its `SPEC.md` node no longer
+    points into its siblings. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
