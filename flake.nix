@@ -1,0 +1,79 @@
+{
+  # Dev shell for puzzle-notation: every tool the gate names, on the four
+  # systems paradigm V28 lists. The nixpkgs rev is FOLLOWED from the fleet
+  # lock, never spelled here.
+  description = "puzzle-notation -- puzzles, lenses and answers mapped back";
+
+  # hk comes from nix-hk's cache: nixos-26.05 ships no hk.
+  nixConfig = {
+    extra-substituters = [ "https://pr0d1r2.cachix.org" ];
+    extra-trusted-public-keys = [
+      "pr0d1r2.cachix.org-1:NfWjbhgAj41byXhCKiaE+av3Vnphm1fTezHXEGsiQIM="
+    ];
+  };
+
+  # One nixpkgs: nix-hk and pklith follow the same lock.
+  inputs = {
+    nixpkgs-lock.url = "git+https://github.com/pr0d1r2/nixpkgs-lock?ref=main&shallow=1";
+    nixpkgs.follows = "nixpkgs-lock/nixpkgs";
+    nix-hk.url = "git+https://github.com/pr0d1r2/nix-hk?ref=main&shallow=1";
+    nix-hk.inputs.nixpkgs-lock.follows = "nixpkgs-lock";
+    # The spec tools (mth, sherd, itok) and catalog checks.
+    pklith.url = "git+https://github.com/pr0d1r2/pklith?ref=main&shallow=1";
+    pklith.inputs.nixpkgs-lock.follows = "nixpkgs-lock";
+    pklith.inputs.nix-hk.follows = "nix-hk";
+  };
+
+  outputs =
+    {
+      nixpkgs,
+      nix-hk,
+      pklith,
+      ...
+    }:
+    let
+      systems = [
+        "aarch64-darwin"
+        "x86_64-darwin"
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
+      forAll =
+        f: nixpkgs.lib.genAttrs systems (s: f (nixpkgs.legacyPackages.${s}.extend nix-hk.overlays.default));
+      catalog = pkgs: pklith.legacyPackages.${pkgs.stdenv.hostPlatform.system}.catalog;
+    in
+    {
+      devShells = forAll (pkgs: {
+        default = pkgs.mkShell {
+          packages = [
+            pkgs.rustc
+            pkgs.cargo
+            pkgs.clippy
+            pkgs.rustfmt
+            pkgs.git
+            # Gate runner: ops declared in hk.pkl.
+            pkgs.hk
+            # Coverage floor (root T6); llvm tools wired through the env below.
+            pkgs.cargo-llvm-cov
+            pkgs.llvmPackages.llvm
+            # Licence list (root T7, V13).
+            pkgs.cargo-deny
+            # Fuzz targets (root T8, V5).
+            pkgs.cargo-fuzz
+            # Spec tools: format check, federation, token counts.
+            (catalog pkgs).microlith
+            (catalog pkgs).sherd
+            (catalog pkgs).itok
+            # Linters for files no Rust tool parses.
+            pkgs.nixfmt
+            pkgs.taplo
+            pkgs.typos
+            pkgs.shellcheck
+            pkgs.ripsecrets
+          ];
+          LLVM_COV = "${pkgs.llvmPackages.llvm}/bin/llvm-cov";
+          LLVM_PROFDATA = "${pkgs.llvmPackages.llvm}/bin/llvm-profdata";
+        };
+      });
+    };
+}
