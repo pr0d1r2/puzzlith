@@ -521,6 +521,18 @@ input (cannot parse).
     failure is not the lens's abstraction but the session's fill.
     Local.
 
+41. Each lens has a direction, derived from its mapping's rules, after
+    abstract interpretation (Cousot and Cousot, 1977). A lens that only
+    drops rules is a relaxation: every solution of the original is a
+    solution of the lens. A lens that only adds rules is a restriction:
+    every lens solution that maps back is a solution of the original.
+    One that does both is mixed; one that does neither is exact. The
+    tool derives the direction; nobody declares it. A relaxation whose
+    session reports no solution, with a certificate the tool checks
+    (decision 42), proves the original has none: the vector then reads
+    `impossible`. Without a certificate, "no solution" proves nothing.
+    The direction goes in the lens's vector. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
