@@ -24,14 +24,19 @@ sib|suggest|optional lens-suggestion companion, local model
 
 - pure Rust. big-int via `num-bigint` ? (permissive, `.:§C`) | own; ⊥ `rug`, ⊥ `malachite` (LGPL).
 - ⊥ float inside `Rational`. floats enter only through `Interval` & `repro_sum`.
-- reproducible summation = technique from 2013 (`.:R24`) ∴ dated patent search in §R BEFORE `repro_sum` ships (`.:§C`).
+- `repro_sum` = Kulisch-style exact accumulation (1970s, patent window long over): every f64 summed exactly, then rounded once to nearest. ⊥ binned summation (2013, `.:R24`): patent search inconclusive (R1).
 
 ## §I INTERFACES
 
 - lib: `Rational` — exact, normalised (gcd 1, denominator > 0), total order, `+ - * /`, parse & print as `n/d` | integer
 - lib: `Interval` — `[lo, hi]` of f64, outward rounded; `side_of(bound) -> Below | Above | Straddles`
-- lib: `repro_sum(&[f64]) -> f64` — bit-identical ∀ order & platform
+- lib: `repro_sum(&[f64]) -> Result<f64, ExactError>` — exact sum rounded once to nearest, ties to even ∴ bit-identical ∀ order & platform; non-finite input | overflow → `NotFinite`
 - lib: `exact_dot(&[i64], &[i64]) -> Result<BigInt, ExactError>` — integer dot product for bit-vector measures (D32); `i128` while it fits, big-int after (V5); unequal lengths → `LengthMismatch`
+
+## §R RESEARCH
+
+id|topic|finding|src
+R1|patent search, binned reproducible summation|2026-11-27: 3 web searches (inventors Demmel, Ahrens, Hong Diep Nguyen; assignee terms; generic "reproducible floating-point accumulation") found papers & tech reports, ⊥ patent. web search ⊥ queries patent databases ∴ INCONCLUSIVE, ⊥ clear. binned method not used; exact accumulation instead|Demmel & Nguyen ARITH 2013; Ahrens, Demmel, Nguyen TOMS 2020 (doi 10.1145/3389360); UCB/EECS-2015-229
 
 ## §V INVARIANTS
 
@@ -46,8 +51,8 @@ V5: ⊥ panic: overflow → big-int; divide by zero → error value, ⊥ inf, �
 id|status|task|cites
 T1|x|`Rational` w/ big-int fallback|V1,V5
 T2|x|`Interval` outward rounding, `side_of`|V2,V3
-T3|.|patent search for binned reproducible summation, dated, in §R|-
-T4|.|`repro_sum` after T3 clear|V4
+T3|x|patent search for binned reproducible summation, dated, in §R: inconclusive (R1) ∴ T4 uses exact accumulation|-
+T4|.|`repro_sum` by exact accumulation & 1 round to nearest|V4
 T5|x|`exact_dot`|V5
 
 ## §B BUGS
