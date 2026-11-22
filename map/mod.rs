@@ -395,7 +395,13 @@ pub fn forth(map: &Map, src: &[&Puzzle], given: &Given) -> Result<Given, String>
             .get(sort)
             .and_then(|(_, m)| m.get(e))
             .cloned()
-            .ok_or_else(|| format!("`{}` of `{}` has no element map", e.0, sort.0))
+            .ok_or_else(|| {
+                format!(
+                    "`{e}` of `{sort}` is in the data but not in the map: add `{e} => <element>` to the `elements` of `sort {sort}`",
+                    e = e.0,
+                    sort = sort.0
+                )
+            })
     };
     let mut lines = Vec::new();
     for line in &given.lines {
@@ -507,13 +513,14 @@ pub fn back(map: &Map, src: &[&Puzzle], given: &Given, fill: &Fill) -> Result<Fi
             .flat_map(|(_, p)| p.iter().map(|(a, b)| (a, b)))
             .collect();
         let domain = sorts.get(from).map(|(_, m)| m);
-        let inverse: Option<BTreeMap<&Name, &Name>> = match to {
-            Type::Sort(b) => Some(
+        let inverse: Option<(&Name, BTreeMap<&Name, &Name>)> = match to {
+            Type::Sort(b) => Some((
+                b,
                 sorts
                     .get(b)
                     .map(|(_, m)| m.iter().map(|(x, y)| (y, x)).collect())
                     .unwrap_or_default(),
-            ),
+            )),
             _ => None,
         };
         let mut pairs = Vec::new();
@@ -523,10 +530,13 @@ pub fn back(map: &Map, src: &[&Puzzle], given: &Given, fill: &Fill) -> Result<Fi
             };
             let Some(v) = answer.get(e2) else { continue };
             let value = match (v, &inverse) {
-                (Atom::Name(v), Some(inv)) => Atom::Name(
-                    (*inv
-                        .get(v)
-                        .ok_or_else(|| format!("`{}` has no way back", v.0))?)
+                (Atom::Name(v), Some((b, inv))) => Atom::Name(
+                    (*inv.get(v).ok_or_else(|| {
+                        format!(
+                            "the answer `{}` has no way back: no `{}` element maps to it",
+                            v.0, b.0
+                        )
+                    })?)
                     .clone(),
                 ),
                 (v, _) => (*v).clone(),

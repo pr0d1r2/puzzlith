@@ -413,9 +413,10 @@ fn load(lenses: &str, given: &str) -> Result<(Vec<Puzzle>, Given, Vec<Loaded>), 
     let data = check_given(&refs(&src), given, &read(Path::new(given))?).map_err(refused(1))?;
     let mut out = Vec::new();
     for l in &set.lenses {
-        let ((map, dst, dst_texts), report) = load_map(&here.join(&l.via), Some(&src))?;
+        let via = here.join(&l.via);
+        let ((map, dst, dst_texts), report) = load_map(&via, Some(&src))?;
         let brief = lens::brief(&map, &refs(&src), &data)
-            .map_err(|e| Stop(1, format!("lens `{}`: {e}\n", l.name.0)))?;
+            .map_err(|e| Stop(1, format!("{}: lens `{}`: {e}\n", via.display(), l.name.0)))?;
         out.push(Loaded {
             name: l.name.clone(),
             via: l.via.clone(),
