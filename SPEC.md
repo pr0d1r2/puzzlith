@@ -16,6 +16,7 @@ dir|owns|⊥owns|tokens
 exact|rationals, outward-rounded intervals, reproducible sums, integer dot products|parsing, rules, measures themselves|-
 syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits|meaning of formulas, evaluation|-
 canon|canonical form of formulas, same-formula check|evaluating formulas on data, the test solver|-
+eval|rule evaluation on given data & fill|measures, mapping, parsing|-
 
 ## §N NAV
 
