@@ -53,6 +53,7 @@ V7: witness checked by its kind's checker; fails → refuse component; holds →
 V8: workers start at background priority; `--foreground` opts out; priority ⊥ changes results (D35).
 V9: catalogue bit-vector measures compute in integers (`exact_dot`) ∴ `exact` on any hardware (D32).
 V10: timeout | crash → refusal (exit 1) ⊥ verdict.
+V11: wire refusal = `measure <impl> (<path>): <what>`; bad value → its place from 1 & what was expected (`.:V14`).
 
 ## §T TASKS
 
@@ -66,6 +67,7 @@ T6|x|witness kinds & checkers: assignment, refutation, alignment|V7
 T7|x|worker priority|V8
 T8|x|catalogue measures `table-noise`, Tanimoto, interval IoU|V9
 T9|x|`Tanimoto`, `IntervalIou` as `Measure` over a find (root T15)|V9
+T10|.|clear wire refusals|V11
 
 ## §B BUGS
 

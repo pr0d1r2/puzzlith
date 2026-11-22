@@ -121,7 +121,7 @@ V10: rules exact: integers & exact rationals only. ⊥ float in any rule; reals 
 V11: names local to their puzzle. ⊥ link elements across puzzles by name; only `share` links, checked against both givens (D27, D56).
 V12: module uses sibling only via its `pub` items, ⊥ `pub(crate)` reach-ins across nodes. `oracle` ⊥ imports `canon`, directly or transitively; checked on the `use crate::` graph (D55, B1).
 V13: `cargo-deny` passes: every dep licence ∈ §C list (D44, D54).
-V14: fill, given & map from others = untrusted input: refused w/ reason, file & line, ⊥ trusted for anything a check did ⊥ verify (D50).
+V14: fill, given & map from others = untrusted input: refused w/ reason, file & line, ⊥ trusted for anything a check did ⊥ verify (D50). measure answers too: reason, impl & value place.
 
 ## §T TASKS
 
