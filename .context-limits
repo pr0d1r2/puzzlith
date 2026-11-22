@@ -2,8 +2,13 @@
 # Measured 2026-11-27 right after the spec run; each ceiling is the
 # measured chain plus about 15%, rounded up to 100. A raise is a reviewed
 # decision, never a drift.
+#
+# The root key `SPEC.md` has TWO readers. `sherd budget` gates the root
+# CHAIN at rule depth (§G §C §I §V §T: 2,695 tokens), while `itok check`
+# gates the whole FILE, §R and §B included (4,327 o200k tokens). The
+# ceiling must hold for both, so it is set from itok's count: 5000.
 
-SPEC.md    3000
+SPEC.md    5000
 canon      3500
 cli        3300
 eval       3400
