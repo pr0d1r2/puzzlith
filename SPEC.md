@@ -82,3 +82,20 @@ R22|robust predicates|float filter, exact only when undecided ∴ precision ladd
 R23|certifying algorithms|answer + witness, simple checker|Mehlhorn, Näher et al., LEDA 1990s
 R24|reproducible sums|binned summation: bit-identical float sums any order. 2013 ∴ patent search first|Demmel & Nguyen, ReproBLAS
 R25|N-version|independent versions fail on same inputs ∴ agreement = evidence ⊥ proof|Knight & Leveson 1986
+
+## §V INVARIANTS
+
+V1: core ⊥ guess: ⊥ search for mappings, ⊥ infer missing sorts, ⊥ fill defaults, ⊥ score similarity. every output follows mechanically from input files (D2, D4).
+V2: ∀ command deterministic: same input files → byte-identical stdout & files. ⊥ clock, ⊥ unseeded random, ⊥ hash-order iteration in output, ⊥ hidden state. test suite runs each command twice & compares (D52).
+V3: `fmt` idempotent: `fmt(fmt(x)) = fmt(x)`, property-tested (D52).
+V4: ∀ file line 1 = `puzzle-notation <n>`; n ∉ known → exit 2. `fmt` keeps line (D51).
+V5: ∀ parser refuses ⊥ panics on any input. limits: 16 MiB per file, nesting depth 64; over → exit 2. ∀ parser has a `cargo-fuzz` target seeded from catalogue, run fixed time in CI (D50).
+V6: verdict ! come from running its check on given data & fill. ⊥ verdict, value or PASS written by hand ever read as one (D6, D48).
+V7: ⊥ combined score anywhere: ⊥ weighted sum, ⊥ average, ⊥ vote, ⊥ pick between disagreeing implementations. vectors stay vectors (D13, D36).
+V8: exit codes exactly §I; `gather` takes first code that applies in §I order (D49).
+V9: puzzle file only NAMES a measure. executable runs only if listed in local allowlist w/ matching content hash. ⊥ code from a puzzle, given, map or fill ever runs (D12).
+V10: rules exact: integers & exact rationals only. ⊥ float in any rule; reals only from measures, compared only through target bounds (D57).
+V11: names local to their puzzle. ⊥ link elements across puzzles by name; only `share` links, checked against both givens (D27, D56).
+V12: crate uses sibling only via its public API. `oracle` ⊥ depends on `canon`, directly or transitively (D55).
+V13: `cargo-deny` passes: every dep licence ∈ §C list (D44, D54).
+V14: fill, given & map from others = untrusted input: refused w/ reason, file & line, ⊥ trusted for anything a check did ⊥ verify (D50).
