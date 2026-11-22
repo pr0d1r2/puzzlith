@@ -279,6 +279,17 @@ input (cannot parse).
     never from the puzzle, so opening someone else's puzzle runs none of
     their code. Closes open question 17. Local.
 
+13. A lens's similarity vector holds: the names of the elements the
+    lens keeps, drops and adds, from its mapping, as names rather than
+    counts, since a count depends on how finely the mapping is written;
+    each original target component's value on the mapped-back fill and
+    its distance to the bound; and a `resolved` flag, true only when
+    every component holds (open question 18). Every lens maps back to
+    the same original target, so all vectors share their components.
+    The tool never folds a vector into one score. It may report that
+    one lens is at least as good as another on every component, which
+    needs no weights. Closes open question 18. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -334,12 +345,7 @@ input (cannot parse).
     anonymously (the paradigm's habit)?
 16. Closed by decision 11.
 17. Closed by decision 12.
-18. What a lens's similarity vector holds. Proposed: (a) structure:
-    counts of kept, dropped and added elements from the mapping; (b)
-    transfer: each original target component's value on the mapped-back
-    fill, and its distance to the bound; (c) a `resolved` flag, true
-    only when every component holds. No weighted sum into one score
-    (decision 2): the vector stays a vector.
+18. Closed by decision 13.
 19. Mapping back needs the inverse of a lens on the gaps. Must every
     lens map its `find`s one-to-one, or may a lens drop a gap, which
     then shows up in the vector as unanswered?
