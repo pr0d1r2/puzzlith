@@ -3,7 +3,9 @@
 //! equal bytes when printed.
 
 use super::ExactError;
-use num_bigint::BigInt;
+use num_bigint::{BigInt, Sign};
+use num_integer::Integer;
+use num_traits::{One, Zero};
 
 /// An exact rational, always normalised.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -15,51 +17,82 @@ pub struct Rational {
 impl Rational {
     /// `num / den`, normalised; a zero denominator has no value.
     pub fn new(num: BigInt, den: BigInt) -> Result<Self, ExactError> {
-        let _ = (num, den);
-        todo!()
+        if den.is_zero() {
+            return Err(ExactError::DivideByZero);
+        }
+        let g = num.gcd(&den);
+        let (num, den) = (num / &g, den / &g);
+        Ok(if den.sign() == Sign::Minus {
+            Self {
+                num: -num,
+                den: -den,
+            }
+        } else {
+            Self { num, den }
+        })
     }
 
     /// The integer `n`.
     pub fn from_integer(n: i64) -> Self {
-        let _ = n;
-        todo!()
+        Self {
+            num: BigInt::from(n),
+            den: BigInt::one(),
+        }
     }
 
-    /// Reads `n` or `n/d`, with an optional leading `-`.
+    /// Reads `n` or `n/d`, with an optional leading `-` on either part.
     pub fn parse(text: &str) -> Result<Self, ExactError> {
-        let _ = text;
-        todo!()
+        let (num, den) = match text.split_once('/') {
+            Some((n, d)) => (integer(n)?, integer(d)?),
+            None => (integer(text)?, BigInt::one()),
+        };
+        Self::new(num, den)
     }
 
     /// `self + other`, exact.
     pub fn add(&self, other: &Self) -> Self {
-        let _ = other;
-        todo!()
+        let num = &self.num * &other.den + &other.num * &self.den;
+        Self::from_parts(num, &self.den * &other.den)
     }
 
     /// `self - other`, exact.
     pub fn sub(&self, other: &Self) -> Self {
-        let _ = other;
-        todo!()
+        let num = &self.num * &other.den - &other.num * &self.den;
+        Self::from_parts(num, &self.den * &other.den)
     }
 
     /// `self * other`, exact.
     pub fn mul(&self, other: &Self) -> Self {
-        let _ = other;
-        todo!()
+        Self::from_parts(&self.num * &other.num, &self.den * &other.den)
     }
 
     /// `self / other`; dividing by zero has no value.
     pub fn checked_div(&self, other: &Self) -> Result<Self, ExactError> {
-        let _ = other;
-        todo!()
+        Self::new(&self.num * &other.den, &self.den * &other.num)
     }
+
+    /// Normalises parts whose denominator is a product of positive ones.
+    fn from_parts(num: BigInt, den: BigInt) -> Self {
+        let g = num.gcd(&den);
+        Self {
+            num: num / &g,
+            den: den / &g,
+        }
+    }
+}
+
+/// An integer literal: digits, with at most one leading `-`.
+fn integer(text: &str) -> Result<BigInt, ExactError> {
+    let digits = text.strip_prefix('-').unwrap_or(text);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(ExactError::Malformed);
+    }
+    text.parse().map_err(|_| ExactError::Malformed)
 }
 
 impl Ord for Rational {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        let _ = other;
-        todo!()
+        (&self.num * &other.den).cmp(&(&other.num * &self.den))
     }
 }
 
@@ -72,7 +105,10 @@ impl PartialOrd for Rational {
 /// `n` for an integer, `n/d` otherwise.
 impl std::fmt::Display for Rational {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let _ = f;
-        todo!()
+        if self.den.is_one() {
+            write!(f, "{}", self.num)
+        } else {
+            write!(f, "{}/{}", self.num, self.den)
+        }
     }
 }

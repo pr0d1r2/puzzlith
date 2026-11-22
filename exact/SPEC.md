@@ -44,7 +44,7 @@ V5: ⊥ panic: overflow → big-int; divide by zero → error value, ⊥ inf, �
 ## §T TASKS
 
 id|status|task|cites
-T1|.|`Rational` w/ big-int fallback|V1,V5
+T1|x|`Rational` w/ big-int fallback|V1,V5
 T2|.|`Interval` outward rounding, `side_of`|V2,V3
 T3|.|patent search for binned reproducible summation, dated, in §R|-
 T4|.|`repro_sum` after T3 clear|V4
