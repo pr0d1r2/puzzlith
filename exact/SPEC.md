@@ -52,7 +52,7 @@ id|status|task|cites
 T1|x|`Rational` w/ big-int fallback|V1,V5
 T2|x|`Interval` outward rounding, `side_of`|V2,V3
 T3|x|patent search for binned reproducible summation, dated, in §R: inconclusive (R1) ∴ T4 uses exact accumulation|-
-T4|.|`repro_sum` by exact accumulation & 1 round to nearest|V4
+T4|x|`repro_sum` by exact accumulation & 1 round to nearest|V4
 T5|x|`exact_dot`|V5
 
 ## §B BUGS

@@ -36,6 +36,9 @@ fn ties_round_to_even() {
     assert_eq!(sum(&[1.0, half_ulp]), 1.0);
     let one_up = f64::from_bits(1.0_f64.to_bits() + 1);
     assert_eq!(sum(&[one_up, half_ulp]).to_bits(), 1.0_f64.to_bits() + 2);
+    // A tie just under 2 rounds up into the next binade.
+    let below_two = f64::from_bits(2.0_f64.to_bits() - 1);
+    assert_eq!(sum(&[below_two, half_ulp]), 2.0);
 }
 
 #[test]
