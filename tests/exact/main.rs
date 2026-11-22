@@ -4,6 +4,7 @@
 mod dot;
 mod interval;
 mod rational;
+mod sum;
 
 use puzzle_notation::exact;
 

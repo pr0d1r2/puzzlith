@@ -11,6 +11,10 @@ pub mod dot;
 
 pub use dot::exact_dot;
 
+pub mod sum;
+
+pub use sum::repro_sum;
+
 pub mod interval;
 
 pub use interval::Interval;
