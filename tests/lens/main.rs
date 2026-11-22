@@ -204,10 +204,23 @@ fn a_missing_answer_is_unanswered() {
         gather(&original, &[input(&w, &b, None, "colouring")]).unwrap_or_else(|e| panic!("{e}"));
     let text = print_report(&r);
     assert!(
-        text.contains("    unanswered seat") && text.contains("    rule apart unanswered seat"),
+        text.contains("    unanswered seat missing ana, ben, cai, dan\n")
+            && text.contains("    rule apart unanswered seat"),
         "{text}"
     );
     assert_eq!(exit_code(&r), 3);
+    let half = parse_fill(
+        "f",
+        "puzzle-notation 1\nfill graph-colouring\n  paint = n1 one, n3 two\n",
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    let r = gather(&original, &[input(&w, &b, Some(&half), "colouring")])
+        .unwrap_or_else(|e| panic!("{e}"));
+    let text = print_report(&r);
+    assert!(
+        text.contains("    unanswered seat missing ben, dan\n"),
+        "{text}"
+    );
 }
 
 #[test]

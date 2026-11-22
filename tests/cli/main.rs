@@ -715,3 +715,59 @@ fn gather_refuses_a_bad_fill_at_its_line() {
         assert_eq!(gather(body), (1, String::new(), says), "{body}");
     }
 }
+
+/// Lens report: past ten missing elements the rest are counted.
+#[test]
+fn a_long_unanswered_list_is_cut_after_ten() {
+    let d = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("cli")
+        .join("many");
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(d.join("results")).unwrap_or_else(|e| panic!("{e}"));
+    let kids: Vec<String> = (1..=12).map(|i| format!("k{i:02}")).collect();
+    let pairs: Vec<String> = kids
+        .iter()
+        .map(|k| format!("{k} => n{}", &k[1..]))
+        .collect();
+    let files = [
+        (
+            "big.puz",
+            "puzzle-notation 1\npuzzle big\n  sort Kid\n  sort Table\n  find seat: Kid -> Table\n  goal seat\n".to_owned(),
+        ),
+        (
+            "small.puz",
+            "puzzle-notation 1\npuzzle small\n  sort Node\n  sort Colour\n  find paint: Node -> Colour\n  goal paint\n".to_owned(),
+        ),
+        (
+            "big.given",
+            format!("puzzle-notation 1\ngiven big\n  Kid = {}\n  Table = red\n", kids.join(", ")),
+        ),
+        (
+            "big-to-small.map",
+            format!(
+                "puzzle-notation 1\nmap big -> small\n  sort Kid => Node\n    elements {}\n  sort Table => Colour\n    elements red => one\n  find seat => paint\n  drops none\n  adds none\n",
+                pairs.join(", ")
+            ),
+        ),
+        (
+            "big.lenses",
+            "puzzle-notation 1\nlenses big\n  lens small via big-to-small.map\n".to_owned(),
+        ),
+    ];
+    for (name, text) in &files {
+        std::fs::write(d.join(name), text).unwrap_or_else(|e| panic!("{e}"));
+    }
+    let (code, out, err) = run(&[
+        "gather",
+        &path(&d, "big.lenses"),
+        &path(&d, "big.given"),
+        &path(&d, "results"),
+    ]);
+    assert_eq!(code, 3, "{err}");
+    assert!(
+        out.contains(
+            "    unanswered seat missing k01, k02, k03, k04, k05, k06, k07, k08, k09, k10 and 2 more\n"
+        ),
+        "{out}"
+    );
+}
