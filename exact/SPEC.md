@@ -48,7 +48,7 @@ T1|x|`Rational` w/ big-int fallback|V1,V5
 T2|x|`Interval` outward rounding, `side_of`|V2,V3
 T3|.|patent search for binned reproducible summation, dated, in §R|-
 T4|.|`repro_sum` after T3 clear|V4
-T5|.|`exact_dot`|V5
+T5|x|`exact_dot`|V5
 
 ## §B BUGS
 
