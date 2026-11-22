@@ -30,6 +30,7 @@ fn measure(test: &str, body: &str, timeout: u64) -> ProcessMeasure {
     let path = script(test, body).display().to_string();
     let sha256 = sha256_hex(&path).unwrap_or_else(|e| panic!("{e}"));
     ProcessMeasure {
+        name: n(test),
         path,
         sha256,
         timeout,
@@ -236,4 +237,19 @@ fn priority_never_changes_a_result() {
     let background = ctx_run(&m, &[Value::Elem(n("a"))]);
     m.priority = Priority::Foreground;
     assert_eq!(ctx_run(&m, &[Value::Elem(n("a"))]), background);
+}
+
+#[test]
+fn the_request_names_the_implementation() {
+    let m = measure(
+        "named-impl",
+        "case \"$(cat)\" in *'\"measure\":\"named-impl\"'*) echo '{\"values\":[{\"exact\":\"1\"}]}';; *) echo '{\"values\":[{\"exact\":\"0\"}]}';; esac",
+        30,
+    );
+    assert_eq!(
+        ctx_run(&m, &[Value::Func(n("seat"))]),
+        Ok(vec![Output::Exact(
+            puzzle_notation::exact::Rational::from_integer(1)
+        )])
+    );
 }

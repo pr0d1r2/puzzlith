@@ -26,6 +26,8 @@ pub enum Priority {
 /// One allowlisted executable.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProcessMeasure {
+    /// The name it is allowlisted under, sent as the request's `measure`.
+    pub name: Name,
     /// The executable.
     pub path: String,
     /// Its SHA-256, lowercase hex; checked before every run.
@@ -218,6 +220,7 @@ impl Registry {
             r.register(
                 Name((*name).to_owned()),
                 Box::new(ProcessMeasure {
+                    name: Name((*name).to_owned()),
                     path: (*path).to_owned(),
                     sha256,
                     timeout,
