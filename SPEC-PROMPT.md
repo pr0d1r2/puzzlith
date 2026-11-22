@@ -369,6 +369,11 @@ input (cannot parse).
     v2; until then the tool never links elements across puzzles by
     name. Closes open question 13. Local.
 
+28. Two-stage gates wait for v2 (open question 14). When they come,
+    the cheap stage's bound is a declared measure, and any recall the
+    stage can lose is listed under `drops`, as in decision 16. Closes
+    open question 14. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -404,9 +409,7 @@ input (cannot parse).
 11. Closed by decision 25.
 12. Closed by decision 26.
 13. Closed by decision 27.
-14. Two-stage gates: a cheap filter with a provable bound, then an exact
-    check. Is the bound a declared part of the rule, so the tool can say
-    whether a stage loses recall?
+14. Closed by decision 28.
 15. Closed by decision 15.
 16. Closed by decision 11.
 17. Closed by decision 12.
