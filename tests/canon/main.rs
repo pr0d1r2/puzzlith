@@ -234,3 +234,17 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn a_bad_number_is_refused_in_plain_words() {
+    use puzzle_notation::syntax::ast::{CmpOp, Expr, Number};
+    let f = Formula::Cmp(
+        CmpOp::Eq,
+        Expr::Num(Number("1/0".to_owned())),
+        Expr::Num(Number("1".to_owned())),
+    );
+    assert_eq!(
+        canonical(&f, &Defs::default(), &Renaming::default()).map_err(|e| e.0),
+        Err("`1/0` is not a number: division by zero".to_owned())
+    );
+}
