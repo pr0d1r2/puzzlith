@@ -38,6 +38,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - `fmt` rewrites the file in place; `--check` writes nothing, exit 1 when it would change
 - measures: built-in catalogue: `group-max-<f>` = `GroupMax` over given fn `f` · `tanimoto-<R>` = `Tanimoto` over relation `R` · `interval-iou` = `IntervalIou` over given fns `start`, `end`
 - out: reports & printed files on stdout; refusals on stderr as `file:line:col: reason`; parse failures exit 2, check failures exit 1
+- args: `help` → usage on stdout, exit 0, 1 form per line + purpose. bad args → stderr, exit 2: unknown command named as unknown; known command → args it got + only its forms
 
 ## §V INVARIANTS
 
