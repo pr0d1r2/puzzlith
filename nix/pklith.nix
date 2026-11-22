@@ -9,6 +9,7 @@ catalog: [
   catalog.clippy
   catalog.deadnix
   catalog.editorconfig-checker
+  catalog.git
   catalog.gnugrep
   catalog.itok
   catalog.jq
