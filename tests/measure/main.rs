@@ -417,6 +417,7 @@ fn tanimoto_refuses_what_it_cannot_score() {
     let bare = "  Mol = a, b\n  Has = (a, a)\n";
     assert!(least(&m, bare, "b b").is_err_and(|e| e.contains("`b`")));
     assert!(least(&m, "  Mol = a\n", "a a").is_err_and(|e| e.contains("`Has`")));
+    assert!(least(&m, MOLS, "a 3").is_err_and(|e| e.contains("number")));
     let g = parse_given("g", &format!("puzzle-notation 1\ngiven p\n{MOLS}"))
         .unwrap_or_else(|r| panic!("{r:?}"));
     let f = parse_fill("f", "puzzle-notation 1\nfill p\n").unwrap_or_else(|r| panic!("{r:?}"));
@@ -431,6 +432,18 @@ fn tanimoto_refuses_what_it_cannot_score() {
     assert!(
         m.eval_batch(&ctx, &[Value::Num(q("1"))])
             .is_err_and(|e| e.contains("find"))
+    );
+    let empty = Fill {
+        puzzle: n("p"),
+        finds: vec![(n("near"), vec![])],
+    };
+    let ctx = Context {
+        given: &g,
+        fill: &empty,
+    };
+    assert!(
+        m.eval_batch(&ctx, &[Value::Func(n("near"))])
+            .is_err_and(|e| e.contains("nothing"))
     );
 }
 

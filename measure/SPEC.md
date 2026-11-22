@@ -65,7 +65,7 @@ T5|x|cross & reference checks|V6
 T6|x|witness kinds & checkers: assignment, refutation, alignment|V7
 T7|x|worker priority|V8
 T8|x|catalogue measures `table-noise`, Tanimoto, interval IoU|V9
-T9|.|`Tanimoto`, `IntervalIou` as `Measure` over a find (root T15)|V9
+T9|x|`Tanimoto`, `IntervalIou` as `Measure` over a find (root T15)|V9
 
 ## §B BUGS
 

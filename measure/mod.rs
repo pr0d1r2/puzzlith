@@ -320,16 +320,7 @@ impl GroupMax {
         weights: &BTreeMap<&Name, Rational>,
         arg: &Value,
     ) -> Result<Output, String> {
-        let Value::Func(find) = arg else {
-            return Err("`GroupMax` takes a find".to_owned());
-        };
-        let pairs = ctx
-            .fill
-            .finds
-            .iter()
-            .find(|(f, _)| f == find)
-            .map(|(_, p)| p)
-            .ok_or_else(|| format!("`{}` is not filled", find.0))?;
+        let (find, pairs) = filled(ctx, arg, "GroupMax")?;
         let mut sums: BTreeMap<&Atom, Rational> = BTreeMap::new();
         for (element, group) in pairs {
             let w = weights
@@ -347,6 +338,43 @@ impl GroupMax {
     }
 }
 
+/// A find's name and its filled pairs.
+type Filled<'c> = (&'c Name, &'c [(Name, Atom)]);
+
+/// The find `arg` names and its filled pairs.
+fn filled<'c>(ctx: &Context<'c>, arg: &Value, who: &str) -> Result<Filled<'c>, String> {
+    let Value::Func(find) = arg else {
+        return Err(format!("`{who}` takes a find"));
+    };
+    ctx.fill
+        .finds
+        .iter()
+        .find(|(f, _)| f == find)
+        .map(|(f, p)| (f, p.as_slice()))
+        .ok_or_else(|| format!("`{}` is not filled", find.0))
+}
+
+/// The least of `score` over the pairs of the find `arg`, `X -> X`.
+fn least_pair(
+    ctx: &Context<'_>,
+    arg: &Value,
+    who: &str,
+    score: impl Fn(&Name, &Name) -> Result<Rational, String>,
+) -> Result<Output, String> {
+    let (find, pairs) = filled(ctx, arg, who)?;
+    let mut least: Option<Rational> = None;
+    for (x, y) in pairs {
+        let Atom::Name(y) = y else {
+            return Err(format!("`{}` maps `{}` to a number", find.0, x.0));
+        };
+        let s = score(x, y)?;
+        least = Some(least.map_or(s.clone(), |l| l.min(s)));
+    }
+    least
+        .map(Output::Exact)
+        .ok_or_else(|| format!("`{}` pairs nothing", find.0))
+}
+
 /// The least Tanimoto similarity over the pairs of a find `X -> X`, each
 /// element's fingerprint drawn from given relation `rel` (T9). Exact.
 pub struct Tanimoto {
@@ -355,8 +383,43 @@ pub struct Tanimoto {
 }
 
 impl Measure for Tanimoto {
-    fn eval_batch(&self, _ctx: &Context<'_>, _args: &[Value]) -> Result<Vec<Output>, String> {
-        todo!("measure T9")
+    fn eval_batch(&self, ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
+        let tuples = ctx
+            .given
+            .lines
+            .iter()
+            .find_map(|l| match l {
+                GivenLine::Facts { rel, tuples } if *rel == self.rel => Some(tuples),
+                _ => None,
+            })
+            .ok_or_else(|| format!("no facts for `{}`", self.rel.0))?;
+        let places: Vec<&Name> = tuples
+            .iter()
+            .filter_map(|t| t.get(1))
+            .collect::<std::collections::BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        let fp = |x: &Name| -> Vec<i64> {
+            places
+                .iter()
+                .map(|p| {
+                    i64::from(
+                        tuples
+                            .iter()
+                            .any(|t| t.first() == Some(x) && t.get(1) == Some(p)),
+                    )
+                })
+                .collect()
+        };
+        args.iter()
+            .map(|a| {
+                least_pair(ctx, a, "Tanimoto", |x, y| {
+                    tanimoto(&fp(x), &fp(y)).map_err(|_| {
+                        format!("`{}` and `{}` have no `{}` facts", x.0, y.0, self.rel.0)
+                    })
+                })
+            })
+            .collect()
     }
 }
 
@@ -370,9 +433,44 @@ pub struct IntervalIou {
 }
 
 impl Measure for IntervalIou {
-    fn eval_batch(&self, _ctx: &Context<'_>, _args: &[Value]) -> Result<Vec<Output>, String> {
-        todo!("measure T9")
+    fn eval_batch(&self, ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
+        let (start, end) = (integers(ctx, &self.start)?, integers(ctx, &self.end)?);
+        let span = |x: &Name| -> Result<(i64, i64), String> {
+            let at = |m: &BTreeMap<&Name, i64>, f: &Name| {
+                m.get(x)
+                    .copied()
+                    .ok_or_else(|| format!("`{}` has no `{}`", x.0, f.0))
+            };
+            Ok((at(&start, &self.start)?, at(&end, &self.end)?))
+        };
+        args.iter()
+            .map(|a| {
+                least_pair(ctx, a, "IntervalIou", |x, y| {
+                    interval_iou(span(x)?, span(y)?)
+                        .map_err(|e| format!("`{}` and `{}`: {e:?}", x.0, y.0))
+                })
+            })
+            .collect()
     }
+}
+
+/// The integer values of given function `func`.
+fn integers<'c>(ctx: &Context<'c>, func: &Name) -> Result<BTreeMap<&'c Name, i64>, String> {
+    ctx.given
+        .lines
+        .iter()
+        .find_map(|l| match l {
+            GivenLine::Values { func: f, pairs } if f == func => Some(pairs),
+            _ => None,
+        })
+        .ok_or_else(|| format!("no values for `{}`", func.0))?
+        .iter()
+        .map(|(e, v)| {
+            v.0.parse::<i64>()
+                .map(|i| (e, i))
+                .map_err(|_| format!("`{}` {} is not an integer", func.0, v.0))
+        })
+        .collect()
 }
 
 /// Tanimoto similarity of two 0/1 fingerprints, `c / (a + b - c)`, exact
