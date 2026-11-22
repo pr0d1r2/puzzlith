@@ -354,6 +354,11 @@ input (cannot parse).
     it decides pass or fail. The tool refuses a rule that passes on a
     graded value without a bound. Closes open question 10. Local.
 
+25. Conservation and flow invariants are not a rule kind of their own
+    in v1 (open question 11). They are written as ordinary rules over
+    measures, such as a sum of measured masses equal to S0. Closes
+    open question 11. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -386,8 +391,7 @@ input (cannot parse).
 8. Closed by decision 22.
 9. Closed by decision 23.
 10. Closed by decision 24.
-11. Conservation and flow invariants (mass sums to S0; the sink outruns
-    upstream, kcat2 > kcat1) as a first-class rule kind?
+11. Closed by decision 25.
 12. "No transform, no pass": does a mapping that keeps the source
     unchanged count, or must at least one role transform?
 13. Identity across puzzles. May one protein fill slots in several
