@@ -68,7 +68,7 @@ fn each_broken_rule_is_refused_on_its_line() {
     for (extra, reason) in cases {
         let r = refused(extra);
         assert!(r.reason.contains(reason), "{extra:?}: {r:?}");
-        assert_eq!(r.pos.line, 10, "{extra:?}: {r:?}");
+        assert_eq!(r.pos.line, 9, "{extra:?}: {r:?}");
     }
 }
 
@@ -133,4 +133,64 @@ fn the_party_data_fits_and_broken_data_is_refused() {
     assert!(missing.is_err_and(|r| r.reason.contains("`Table` has no elements line")));
     let wrong = check_given(&[&p], "g", "puzzle-notation 1\ngiven other\n");
     assert!(wrong.is_err_and(|r| r.reason.contains("party-tables")));
+}
+
+#[test]
+fn arithmetic_connectives_and_term_misuse() {
+    let ok = check_puzzle(
+        "p.puz",
+        &format!(
+            "{HEAD}  rule r: forall a: Kid. noise(a) + 1 > 2 and (Q(a, a) or noise(a) * 2 = 4)\n  target m(seat) - 1 >= 0\n"
+        ),
+        None,
+    );
+    assert!(ok.is_ok(), "{ok:?}");
+    let cases = [
+        (
+            "  rule r: forall a: Kid. seat(a) + 1 > 2\n",
+            "arithmetic needs numbers",
+        ),
+        (
+            "  rule r: forall a: Kid. Q(a, a) = 1\n",
+            "`Q` is not a function or measure",
+        ),
+        (
+            "  rule r: forall a: Kid. noise(a, a) = 1\n",
+            "`noise` takes 1 argument",
+        ),
+    ];
+    for (extra, reason) in cases {
+        let r = refused(extra);
+        assert!(r.reason.contains(reason), "{extra:?}: {r:?}");
+    }
+}
+
+#[test]
+fn base_and_data_mismatches() {
+    let p = party();
+    let plain = check_puzzle("g.puz", &fixture("graph-colouring.puz"), Some(&p));
+    assert!(plain.is_err_and(|r| r.reason.contains("extends none")));
+    assert!(
+        check_given(&[], "g", &fixture("party.given"))
+            .is_err_and(|r| r.reason.contains("no puzzle"))
+    );
+    let base = "puzzle-notation 1\ngiven party-tables\n  Table = red\n  noise = ana 1\n";
+    let cases = [
+        ("  Kid = ana, ana\n", "listed twice in `Kid`"),
+        (
+            "  Kid = ana\n  Likes = (ana)\n",
+            "`Likes` is not a given relation",
+        ),
+        (
+            "  Kid = ana\n  age = ana 3\n",
+            "`age` is not a given function",
+        ),
+    ];
+    for (extra, reason) in cases {
+        let r = check_given(&[&p], "g", &format!("{base}{extra}"));
+        assert!(
+            r.as_ref().is_err_and(|r| r.reason.contains(reason)),
+            "{extra:?}: {r:?}"
+        );
+    }
 }

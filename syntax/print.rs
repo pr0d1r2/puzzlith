@@ -200,7 +200,7 @@ fn exactness(e: &Exactness) -> String {
 
 /// A type; a function on the left of `->` is grouped, since `->` is
 /// right-associative.
-fn ty(t: &Type) -> String {
+pub(super) fn ty(t: &Type) -> String {
     match t {
         Type::Sort(s) => s.0.clone(),
         Type::Int => "Int".to_owned(),

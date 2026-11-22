@@ -61,7 +61,7 @@ T3|x|given, map, lenses, fill parsers; report parser ∈ `lens`|V4,V7
 T4|x|canonical printer ∀ kinds|V1,V2
 T5|x|round-trip property tests ∀ kinds|V1
 T6|.|`cargo-fuzz` target per parser, corpus from catalogue|V5
-T7|.|`check_puzzle` & `check_given`: scope, arity, sorts, totality|V4,V8,V9
+T7|x|`check_puzzle` & `check_given`: scope, arity, sorts, totality|V4,V8,V9
 
 ## §B BUGS
 
