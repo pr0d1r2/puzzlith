@@ -507,6 +507,20 @@ input (cannot parse).
     1997), and the precision counterpart of the two-stage gates of
     decision 28; unlike those, it loses no recall and is in v1. Local.
 
+# Decisions, round 8 (2026-11-27): prior techniques and licences
+
+40. A failed lens names what it dropped that mattered, after
+    counterexample-guided abstraction refinement (CEGAR; Clarke and
+    others, 2000). When a lens's fill, mapped back, fails a component of
+    the original target, `gather` lists the elements that component's
+    measures and rules mention and that the lens mapping drops. That
+    list is the refinement hint: the owner answers it with an extension
+    (decision 30) or a new lens, and the next gather checks again. The
+    hint is a set intersection, computed mechanically; the tool never
+    writes the refinement itself (decision 2). An empty list means the
+    failure is not the lens's abstraction but the session's fill.
+    Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
