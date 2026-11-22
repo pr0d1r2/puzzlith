@@ -25,7 +25,7 @@ fn new_refuses_a_zero_denominator() {
 
 #[test]
 fn parse_refuses_what_is_not_a_number() {
-    for bad in ["", "1/", "/2", "1.5", "a", "1/2/3", "--1", "1/0"] {
+    for bad in ["", "1/", "/2", "a", "1/2/3", "--1", "1/0"] {
         assert!(Rational::parse(bad).is_err(), "{bad:?} parsed");
     }
     assert_eq!(Rational::parse("1/0"), Err(ExactError::DivideByZero));
@@ -71,4 +71,16 @@ fn large_and_subnormal_floats_convert_exactly() {
     let tiny = Rational::from_f64_exact(f64::from_bits(1)).unwrap_or_else(|e| panic!("{e:?}"));
     assert!(tiny.to_string().starts_with("1/"));
     assert!(tiny > Rational::from_integer(0));
+}
+
+#[test]
+fn decimal_and_scientific_literals_are_exact() {
+    assert_eq!(q("1.25"), q("5/4"));
+    assert_eq!(q("-0.001"), q("-1/1000"));
+    assert_eq!(q("1e-9"), q("1/1000000000"));
+    assert_eq!(q("2.5e3"), q("2500"));
+    assert_eq!(q("0.1").to_string(), "1/10");
+    for bad in ["1.", ".5", "1e", "1e-", "1.2.3", "1e5e5", "1.5/2"] {
+        assert_eq!(Rational::parse(bad), Err(ExactError::Malformed), "{bad:?}");
+    }
 }
