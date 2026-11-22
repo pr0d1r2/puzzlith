@@ -23,7 +23,7 @@ sib|suggest|optional lens-suggestion companion, local model
 ## §C CONSTRAINTS
 
 - depends on `syntax`, `exact`, `eval` (`Value` & `Measures`).
-- processes run w/ cleared env, temp working dir, inputs on stdin only.
+- processes run w/ cleared env, temp working dir, inputs on stdin only; stderr read only for refusal text.
 - hardware: measure's choice; core CPU (`.:§C`).
 
 ## §I INTERFACES
@@ -53,7 +53,7 @@ V7: witness checked by its kind's checker; fails → refuse component; holds →
 V8: workers start at background priority; `--foreground` opts out; priority ⊥ changes results (D35).
 V9: catalogue bit-vector measures compute in integers (`exact_dot`) ∴ `exact` on any hardware (D32).
 V10: timeout | crash → refusal (exit 1) ⊥ verdict.
-V11: wire refusal = `measure <impl> (<path>): <what>`; bad value → its place from 1 & what was expected (`.:V14`).
+V11: wire refusal = `measure <impl> (<path>): <what>`; bad value → its place from 1 & what was expected; nonzero exit → status & last stderr line, ≤ 200 chars (`.:V14`).
 
 ## §T TASKS
 
