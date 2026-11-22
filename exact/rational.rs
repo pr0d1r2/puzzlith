@@ -49,6 +49,13 @@ impl Rational {
         Self::new(num, den)
     }
 
+    /// The exact value of a finite float: every finite `f64` is a
+    /// rational with a power-of-two denominator.
+    pub fn from_f64_exact(x: f64) -> Result<Self, ExactError> {
+        let _ = x;
+        todo!()
+    }
+
     /// `self + other`, exact.
     pub fn add(&self, other: &Self) -> Self {
         let num = &self.num * &other.den + &other.num * &self.den;

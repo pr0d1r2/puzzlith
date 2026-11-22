@@ -55,3 +55,12 @@ fn no_overflow_past_i64() {
     let big = Rational::from_integer(i64::MAX).mul(&Rational::from_integer(i64::MAX));
     assert_eq!(big.to_string(), "85070591730234615847396907784232501249");
 }
+
+#[test]
+fn finite_floats_convert_exactly() {
+    assert_eq!(Rational::from_f64_exact(0.75), Ok(q("3/4")));
+    assert_eq!(
+        Rational::from_f64_exact(f64::INFINITY),
+        Err(ExactError::NotFinite)
+    );
+}

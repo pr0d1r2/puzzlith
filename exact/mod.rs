@@ -7,15 +7,9 @@ pub mod rational;
 
 pub use rational::Rational;
 
-/// An interval of reals, outward rounded so it encloses the true result
-/// (V2).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Interval {
-    /// Lower end, rounded down.
-    pub lo: f64,
-    /// Upper end, rounded up.
-    pub hi: f64,
-}
+pub mod interval;
+
+pub use interval::Interval;
 
 /// Where an interval sits against a bound (V3): only a whole interval on
 /// one side decides.
@@ -36,4 +30,7 @@ pub enum ExactError {
     DivideByZero,
     /// Text that is not a number: an integer `n` or a ratio `n/d`.
     Malformed,
+    /// A float that is infinite or NaN, or an interval whose ends are out
+    /// of order.
+    NotFinite,
 }
