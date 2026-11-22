@@ -14,6 +14,7 @@ cargo-test|test|cargo|**/*.rs, **/Cargo.toml, Cargo.lock|cargo test --workspace 
 tdd-order|test|-|-|pklith check --range "$(cat .tdd-base)..HEAD"|-|-|a commit changed a module file before its mirror test; commit the test first or with it
 coverage|coverage|sherd|**/*.rs, **/Cargo.toml, .coverage|sherd coverage --check|-|-|line coverage fell below the floor in .coverage (root T6)
 cargo-deny|supply|cargo-deny|**/Cargo.toml, Cargo.lock, deny.toml|cargo deny --offline --workspace check licenses bans|-|-|a dependency licence is off the permissive list, or a ban is broken (root V13)
+shellcheck|lint|shellcheck|.githooks/*, .envrc|shellcheck --shell=bash {{files}}|-|-|shell script finding
 
 ## rules
 id|kind|select|target|except
@@ -38,7 +39,7 @@ LICENSE|-|-|MIT licence text, never edited; hygiene steps only
 path:deny.toml|taplo, cargo-deny|-|-
 editorconfig|-|-|written by pklith (seed or gen)
 coverage|coverage|-|-
-envrc|-|-|two-line direnv entry (`use flake`); hygiene steps only
+envrc|shellcheck|-|-
 format-upstream|-|-|revision pin copied with the vendored FORMAT.md; hygiene steps only
 gitattributes|-|-|written by pklith (seed or gen)
 gitignore|-|-|git configuration; hygiene steps only
@@ -55,8 +56,8 @@ path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal, cargo-d
 path:flake.lock|-|-|written by `nix flake lock`; hygiene steps only
 pklith|gen-check, pklith-check, confirm, tdd-order|-|-
 pkl|no-stash|-|-
-pre-commit|-|-|written by pklith (seed or gen)
-pre-push|-|-|written by pklith (seed or gen)
+pre-commit|shellcheck|-|-
+pre-push|shellcheck|-|-
 tdd-base|tdd-order|-|-
 toml|taplo|-|-
 rs|rustfmt, clippy, cargo-universal, sherd-check, cargo-test, coverage|-|-
