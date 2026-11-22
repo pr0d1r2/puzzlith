@@ -64,7 +64,7 @@ T4|x|canonical printer ∀ kinds|V1,V2
 T5|x|round-trip property tests ∀ kinds|V1
 T6|x|`cargo-fuzz` target over every parser & `fmt`, seeded from the party fixtures & `catalogue/`|V5
 T7|x|`check_puzzle` & `check_given`: scope, arity, sorts, totality|V4,V8,V9
-T8|.|`check_fill`: a fill refused at its line & column|V3
+T8|x|`check_fill`: a fill refused at its line & column|V3
 
 ## §B BUGS
 

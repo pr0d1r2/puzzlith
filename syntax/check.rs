@@ -4,7 +4,7 @@
 
 use super::ast::*;
 use super::lex::{self, Line};
-use super::parse::{parse_given, parse_puzzle};
+use super::parse::{parse_fill, parse_given, parse_puzzle};
 use super::print;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -334,14 +334,102 @@ pub fn check_given(puzzles: &[&Puzzle], file: &str, text: &str) -> Result<Given,
     Ok(g)
 }
 
-/// Parses a fill and checks it fits `puzzles` and the data it answers.
+/// Parses a fill and checks it fits `puzzles` and the data it answers:
+/// a partial fill passes, its gaps left for the report to call unanswered.
 pub fn check_fill(
-    _puzzles: &[&Puzzle],
-    _given: &Given,
-    _file: &str,
-    _text: &str,
+    puzzles: &[&Puzzle],
+    given: &Given,
+    file: &str,
+    text: &str,
 ) -> Result<Fill, Refusal> {
-    todo!("syntax T8")
+    let f = parse_fill(file, text)?;
+    let numbers = body_lines(file, text)?;
+    let Some(top) = puzzles.first() else {
+        return Err(lex::refuse(
+            file,
+            2,
+            1,
+            "no puzzle to check this fill against",
+        ));
+    };
+    if f.puzzle != top.name {
+        return Err(lex::refuse(
+            file,
+            2,
+            1,
+            &format!("this fill is for `{}`, not `{}`", f.puzzle.0, top.name.0),
+        ));
+    }
+    let finds: BTreeMap<&Name, (&Name, &Type)> = puzzles
+        .iter()
+        .flat_map(|p| &p.decls)
+        .filter_map(|d| match d {
+            Decl::Find { name, from, to } => Some((name, (from, to))),
+            _ => None,
+        })
+        .collect();
+    let sorts: BTreeMap<&Name, &Vec<Name>> = given
+        .lines
+        .iter()
+        .filter_map(|l| match l {
+            GivenLine::Elements { sort, elements } => Some((sort, elements)),
+            _ => None,
+        })
+        .collect();
+    let member = |e: &Name, sort: &Name| {
+        if sorts.get(sort).is_some_and(|all| all.contains(e)) {
+            Ok(())
+        } else {
+            Err(format!("`{}` is not an element of `{}`", e.0, sort.0))
+        }
+    };
+    let mut seen = BTreeSet::new();
+    for ((find, pairs), line) in f.finds.iter().zip(numbers) {
+        let fail = |reason: String| lex::refuse(file, line, 3, &reason);
+        let (from, to) = finds
+            .get(find)
+            .ok_or_else(|| fail(format!("`{}` is not a find of `{}`", find.0, top.name.0)))?;
+        if !seen.insert(find) {
+            return Err(fail(format!("`{}` listed twice", find.0)));
+        }
+        let mut done = BTreeSet::new();
+        for (e, v) in pairs {
+            member(e, from).map_err(fail)?;
+            if !done.insert(e) {
+                return Err(fail(format!("`{}` has two values in `{}`", e.0, find.0)));
+            }
+            value(find, to, e, v).map_err(fail)?;
+            if let (Type::Sort(b), Atom::Name(v)) = (to, v) {
+                member(v, b).map_err(fail)?;
+            }
+        }
+    }
+    Ok(f)
+}
+
+/// `v` has the kind `find`'s type `to` wants for element `e`.
+fn value(find: &Name, to: &Type, e: &Name, v: &Atom) -> Result<(), String> {
+    let into = |want: &str, got: String| {
+        format!(
+            "`{}` maps into `{}`: `{}` needs {want}, not {got}",
+            find.0,
+            print::ty(to),
+            e.0
+        )
+    };
+    match (to, v) {
+        (Type::Sort(_), Atom::Name(_)) => Ok(()),
+        (Type::Sort(_), Atom::Number(n)) => Err(into("an element", n.0.clone())),
+        (_, Atom::Name(n)) => Err(into("a number", format!("`{}`", n.0))),
+        (Type::Int, Atom::Number(n)) if !is_integer(&n.0) => Err(into("an integer", n.0.clone())),
+        (_, Atom::Number(_)) => Ok(()),
+    }
+}
+
+/// Integer text: digits, maybe after a minus.
+fn is_integer(text: &str) -> bool {
+    let digits = text.strip_prefix('-').unwrap_or(text);
+    !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// The declarations given data must fit, and what has been listed so far.
