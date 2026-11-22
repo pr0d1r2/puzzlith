@@ -259,3 +259,81 @@ fn split_and_gather_refuse_what_they_cannot_do() {
         "{err}"
     );
 }
+
+#[test]
+fn synth_writes_data_and_answer_that_check() {
+    let d = party("synth");
+    let out = d.join("synthetic");
+    let args = [
+        "synth",
+        &path(&d, "party-tables.puz"),
+        "10",
+        "7",
+        &out.display().to_string(),
+    ];
+    assert_eq!(run(&args).0, 0);
+    let given = out.join("party-tables.given");
+    assert_eq!(
+        run(&[
+            "check",
+            &path(&d, "party-tables.puz"),
+            &given.display().to_string()
+        ])
+        .0,
+        0
+    );
+    assert!(
+        read(&out.join("party-tables.fill"))
+            .starts_with("puzzle-notation 1\nfill party-tables\n  seat = k1 ")
+    );
+    assert_eq!(
+        run(&[
+            "synth",
+            &path(&d, "party-sunny.puz"),
+            "3",
+            "1",
+            &out.display().to_string()
+        ])
+        .0,
+        1
+    );
+    assert_eq!(
+        run(&[
+            "synth",
+            &path(&d, "party-tables.puz"),
+            "ten",
+            "1",
+            &out.display().to_string()
+        ])
+        .0,
+        2
+    );
+}
+
+#[test]
+fn extend_prints_a_skeleton_from_the_adds() {
+    let d = party("extend");
+    let target = read(&d.join("graph-colouring.puz")) + "  given Window(Colour)\n";
+    std::fs::write(d.join("graph-colouring.puz"), target).unwrap_or_else(|e| panic!("{e}"));
+    let map = read(&d.join("party-to-colouring.map")).replace("  adds none\n", "  adds Window\n");
+    std::fs::write(d.join("party-to-colouring.map"), map).unwrap_or_else(|e| panic!("{e}"));
+    let (code, out, err) = run(&["extend", &path(&d, "party-to-colouring.map")]);
+    assert_eq!(
+        (code, out.as_str()),
+        (
+            0,
+            "puzzle-notation 1\npuzzle party-tables-extended extends party-tables\n  given Window(Colour)\n"
+        ),
+        "{err}"
+    );
+}
+
+#[test]
+fn show_lines_up_both_sides() {
+    let d = party("show");
+    let (code, out, _) = run(&["show", &path(&d, "party-to-colouring.map")]);
+    assert_eq!(code, 0);
+    assert!(out.contains("sort Kid  =>  sort Node\n"), "{out}");
+    assert!(out.contains("rule apart: forall a: Kid, b: Kid. Quarrel(a, b) => seat(a) != seat(b)  =>  rule differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)\n"), "{out}");
+    assert!(out.ends_with("drops noise, loudness\nadds none\n"), "{out}");
+}

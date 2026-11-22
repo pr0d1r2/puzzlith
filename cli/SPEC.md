@@ -28,7 +28,9 @@ sib|suggest|optional lens-suggestion companion, local model
 ## §I INTERFACES
 
 - lib: `run(args, stdout, stderr) -> u8`: the whole command in process, so tests reach it; `main` only passes `std::env::args` & exits with the code
-- cmd: `puzzle check <x.puz> [<x.given>]` · `puzzle check <m.map>` · `puzzle fmt [--check] <file>` · `puzzle split <l.lenses> <x.given> <out-dir>` · `puzzle gather <l.lenses> <x.given> <results-dir>`
+- cmd: `puzzle check <x.puz> [<x.given>]` · `puzzle check <m.map>` · `puzzle fmt [--check] <file>` · `puzzle split <l.lenses> <x.given> <out-dir>` · `puzzle gather <l.lenses> <x.given> <results-dir>` · `puzzle synth <x.puz> <size> <seed> <out-dir>` · `puzzle extend <m.map>` · `puzzle show <m.map>`
+- `extend` prints `puzzle <src>-extended extends <src>` w/ the target's declaration of every name the map adds: a skeleton, ⊥ checked (D30)
+- `show` prints 1 line per mapped item: source declaration `=>` target declaration, then the drops & adds
 - files by name: puzzle `p` is `p.puz` beside the file that names it (a map's header, an `extends`, a lens set); a lens `via` path is relative to its lens set; a session's fill for lens `l` is `<results-dir>/l.fill`
 - `split` writes `<out-dir>/<lens>/` holding the lens puzzle files and `<lens puzzle>.given`, nothing of the original (`lens:V1`)
 - `fmt` rewrites the file in place; `--check` writes nothing, exit 1 when it would change
