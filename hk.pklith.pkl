@@ -135,4 +135,8 @@ push: Mapping<String, Config.Step> = new {
     glob = List("**/*.rs", "**/Cargo.toml", "**/Cargo.lock")
     check = "command -v cargo-universal >/dev/null 2>&1 || { echo 'cargo-universal: cargo-universal is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo-universal || { echo 'cargo-universal: a Mac release binary is not universal: it must hold exactly the arm64 and x86_64 slices, each at the paradigm V28 minos floor' >&2; exit 1; }"
   }
+  ["cargo-test"] {
+    glob = List("**/*.rs", "**/Cargo.toml", "Cargo.lock")
+    check = "command -v cargo >/dev/null 2>&1 || { echo 'cargo-test: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo test --workspace --all-targets --quiet || { echo 'cargo-test: a test fails (root T5)' >&2; exit 1; }"
+  }
 }

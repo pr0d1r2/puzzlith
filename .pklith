@@ -10,6 +10,7 @@ gen-check|gate|-|-|pklith gen --check|-|-|a step in hk.pklith.pkl no longer matc
 pklith-check|gate|-|-|pklith check|-|-|a tracked file type has no row in .pklith, or a row matches nothing
 confirm|gate|-|-|pklith confirm|-|-|the gate is incomplete, stale, unrunnable or evaluates to no steps
 no-stash|gate|gnugrep|-|! grep -nE 'stash *= *(true\|"git"\|"patch-file")' hk.pkl|-|-|hk.pkl stashes in a hook; parallel wave worktrees share git stash (paradigm/V15)
+cargo-test|test|cargo|**/*.rs, **/Cargo.toml, Cargo.lock|cargo test --workspace --all-targets --quiet|-|-|a test fails (root T5)
 
 ## types
 type|checks|min|exempt
@@ -33,4 +34,4 @@ pklith|gen-check, pklith-check, confirm|-|-
 pkl|no-stash|-|-
 pre-commit|-|-|written by pklith (seed or gen)
 pre-push|-|-|written by pklith (seed or gen)
-rs|rustfmt, clippy, cargo-universal, sherd-check|-|-
+rs|rustfmt, clippy, cargo-universal, sherd-check, cargo-test|-|-
