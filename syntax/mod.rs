@@ -4,3 +4,4 @@
 pub const NODE: &str = "syntax";
 
 pub mod ast;
+pub mod lex;
