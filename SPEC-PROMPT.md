@@ -11,10 +11,12 @@ answers it in a gap round.
 # puzzle-notation
 
 A small, strict text notation for writing any problem down as a puzzle
-(pieces, relations, rules, goal), and for writing an explicit mapping from
-one puzzle to another. A Rust tool checks both: that a puzzle is well
-formed, and that a mapping really carries the structure across, listing
-exactly what it keeps, what it drops and what it adds.
+(pieces, relations, rules, gaps to fill, and a deterministic target that
+says when the gaps are filled well enough), and for writing an explicit
+mapping from one puzzle to another. A Rust tool checks all of it: that a
+puzzle is well formed, that a proposed fill meets its target, and that a
+mapping really carries the structure across, listing exactly what it
+keeps, what it drops and what it adds.
 
 # Problem and goals
 
@@ -34,6 +36,9 @@ The owner wants:
   structure, but it must say so, line by line, and the tool must agree
 - inference free, as far as possible (decision 2): the tool checks what
   is written; it does not guess, search for or suggest analogies
+- one framework for every case with gaps to fill (decision 8): a puzzle
+  states its gaps and a vector-like target, each component computed by
+  deterministic code, so "resolved" is a result, not an opinion
 - an implementation in Rust (decision 1)
 
 # Naming
@@ -107,6 +112,21 @@ puzzle graph-colouring
   goal paint
 ```
 
+A gap is a `find`. A target is a vector of measured components, each
+with a bound. A measure is a deterministic function, declared, never
+guessed. A fill resolves the puzzle only when every component of the
+target holds; the tool reports each component's value and its distance
+to the bound.
+
+```
+puzzle sink-in-regime
+  sort Protein
+  find sink: Protein
+  measure iou: Protein -> Real    # deterministic, declared elsewhere
+  measure tm:  Protein -> Real
+  target sink = (iou >= 0.95, tm >= 0.50)
+```
+
 A mapping names every element of the source and where it goes. Anything
 not carried over is listed under `drops`; anything the target needs that
 the source lacks is listed under `adds`. A mapping with empty `drops` and
@@ -170,7 +190,7 @@ input (cannot parse).
    (temperature, pH, salt), with one condition and one SQL gate per
    role. The notation must be able to state that template, its 5
    instances, and the mapping between instances in different regimes.
-   Local.
+   Local. Superseded by decision 8.
 6. A slot's verdict must come from running its gate, never from a value
    written by hand. Today 3 of the 4 gate verdicts per puzzle are literals
    in the Python spec, the gate strings are stored but never run, and some
@@ -181,6 +201,16 @@ input (cannot parse).
    (dense ANN search into atom spheres, Tanimoto, interval IoU) becomes a
    catalogue mapping with explicit `drops`. For example, approximate
    nprobe modes drop exact recall. Pending owner go-ahead. Local.
+
+# Decisions, round 4 (2026-11-27): scope
+
+8. No first consumer. The bio-pipelines puzzle board is one example of
+   the idea, to extrapolate from in many directions, not a consumer the
+   tool is built for. The product is a unified framework for any case
+   with gaps to fill: a puzzle states its gaps and a deterministic,
+   vector-like target, and a fill resolves the puzzle only when the
+   target's checks run and hold. Decision 6 now reads this way for every
+   puzzle, not only the board. Supersedes decision 5. Local.
 
 # Non-goals
 
@@ -239,3 +269,11 @@ input (cannot parse).
 15. Source attribution. The ideas come from one upstream author's public
     posts. Name the posts and author in this file, or state the ideas
     anonymously (the paradigm's habit)?
+16. What "vector-like target" means: (a) a box, one bound per
+    component (proposed in the sketch); (b) a point in a feature space
+    with a declared metric and radius, like a nearest-centroid match;
+    (c) both, with (b) as a declared measure inside (a)?
+17. Where measures live: written in the notation (a small expression
+    language), or named functions in a Rust library or external
+    executable the tool runs, with the notation only declaring their
+    types?
