@@ -27,14 +27,16 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §I INTERFACES
 
-- lib: `canonical(&Formula, &Renaming) -> Canon`
-- lib: `same(a, b, &Renaming) -> Same | Differs{reason}`
+- lib: `Defs` = a puzzle's defs by name; `defs(&Puzzle) -> Defs`
+- lib: `Renaming` = source name → target name, for relations, functions, finds, measures and sorts; a name not in it stays
+- lib: `canonical(&Formula, &Defs, &Renaming) -> Result<Canon, CanonError>`; `Canon: Ord + Display`, `Canon::formula() -> Formula` (bound variables named `x0`, `x1`, ..)
+- lib: `same(a, &Defs, b, &Defs, &Renaming) -> Result<Same, CanonError>`: `a` renamed, each expanded by its own defs; `Same` | `Differs{reason}`, the reason holding both canonical forms
 
 ## §V INVARIANTS
 
 V1: SOUND: `Same` ⊥ ever returned for 2 formulas that differ on some finite model. checked against `oracle` on generated pairs; a contradiction fails the build (D37).
 V2: incomplete allowed: equivalent formulas written differently ? get `Differs`; such pairs found by tests are recorded as candidate rules, ⊥ fail (D37).
-V3: canonical form: bound variables renamed consistently (de Bruijn) · `and`/`or` operands flattened & ordered · `=`/`!=` symmetric · `=>` & `<=>` rewritten 1 way · `+`/`*` operands ordered · exact constants folded (D10, D57).
+V3: canonical form: bound variables renamed consistently (de Bruijn) · nested quantifiers of 1 kind merged · `and`/`or` operands flattened, ordered & deduplicated · `not not φ` = φ · `φ => ψ` = `not φ or ψ` · `<=>` operands ordered · `=`/`!=` operands ordered · `>`/`>=` = `<`/`<=` swapped · `+`/`*` operands flattened & ordered, their constants folded into 1 · number literals read exactly (`2/4` = `0.5` = `1/2`) (D10, D57). binder order within 1 quantifier kept: `forall a, b` ≠ `forall b, a` unless the body says so (V2).
 V4: term order total & deterministic, ⊥ hash order (`.:V2`).
 V5: `canonical(canonical(x)) = canonical(x)`.
 
