@@ -60,7 +60,7 @@ T5|x|conflicts & dominance|V7,V8
 T6|x|impossible & contradiction, by checked `.none` counts (D41, D42)|V9,V10
 T7|x|`share` checks|V11
 T8|x|exit code selection per `.:V8`|-
-T9|.|`parse_report`, `fmt_report`; fuzzed; cli `fmt` takes `.report`|`.:V3`,`.:V5`
+T9|x|`parse_report`, `fmt_report`; fuzzed; cli `fmt` takes `.report`|`.:V3`,`.:V5`
 
 ## §B BUGS
 

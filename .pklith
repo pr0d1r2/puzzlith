@@ -19,7 +19,7 @@ flake-lock-graph|supply|jq|flake.lock|jq -e '[.nodes[] \| select(.locked.repo? =
 no-core-worktree|gate|git|-|test -z "$(git config --local --get core.worktree)"|-|-|core.worktree is set in the shared .git/config, so every wave worktree acts on one checkout (paradigm/V15)
 links|lint|lychee|**/*.md|git ls-files -z '*.md' \| xargs -0 lychee --offline --no-progress --include-fragments|-|-|a relative link or anchor is broken
 fuzz|test|cargo-fuzz|**/*.rs, fuzz/Cargo.toml|cargo fuzz run --fuzz-dir fuzz parse fuzz/corpus/parse tests/fixtures/party catalogue --sanitizer none -- -max_total_time=20|-|-|a parser panicked or fmt was not idempotent on fuzzed input (root V5, T8)
-notation-fmt|format|cargo|**/*.puz, **/*.given, **/*.map, **/*.lenses, **/*.fill|for f in {{files}}; do cargo run -q --bin puzzle -- fmt --check "$f" \|\| exit 1; done|for f in {{files}}; do cargo run -q --bin puzzle -- fmt "$f" \|\| exit 1; done|-|a notation file is not in canonical layout; run `puzzle fmt`
+notation-fmt|format|cargo|**/*.puz, **/*.given, **/*.map, **/*.lenses, **/*.fill, **/*.report|for f in {{files}}; do cargo run -q --bin puzzle -- fmt --check "$f" \|\| exit 1; done|for f in {{files}}; do cargo run -q --bin puzzle -- fmt "$f" \|\| exit 1; done|-|a notation file is not in canonical layout; run `puzzle fmt`
 
 ## rules
 id|kind|select|target|except
@@ -51,7 +51,7 @@ given|notation-fmt|-|-
 lenses|notation-fmt|-|-
 map|notation-fmt|-|-
 puz|notation-fmt|-|-
-report|-|-|expected `gather` output, compared byte for byte by the catalogue test (root T13)
+report|notation-fmt|-|-
 gitattributes|-|-|written by pklith (seed or gen)
 gitignore|-|-|git configuration; hygiene steps only
 markdownlintignore|-|-|ignore patterns, no linter reads them
