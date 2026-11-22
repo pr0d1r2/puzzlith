@@ -419,6 +419,16 @@ input (cannot parse).
     tolerance or computes in integers. The tolerance appears in the
     lens vector next to the value. Closes open question 21. Local.
 
+32. Similarity measures over bit vectors compute in integers. For 0/1
+    fingerprints, every intersection count is one integer matrix
+    product, `C = A·Bᵀ`; Tanimoto is `c / (a + b - c)` from those
+    counts, kept as an exact ratio until the bound is compared. Interval
+    overlaps are integer counts the same way. Integer sums give the same
+    result in any order, so such a measure is `exact` (decision 31) on a
+    CPU, on matrix units through Accelerate or on a GPU alike. The
+    starter catalogue's measures (decision 21) take this form wherever
+    the quantity allows. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
