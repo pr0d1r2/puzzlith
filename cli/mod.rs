@@ -150,11 +150,33 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
 }
 
 fn read(path: &Path) -> Result<String, Stop> {
-    std::fs::read_to_string(path).map_err(|e| Stop(2, format!("{}: {e}\n", path.display())))
+    std::fs::read_to_string(path).map_err(|e| {
+        Stop(
+            2,
+            format!("{}: cannot read it: {}\n", path.display(), plain(&e)),
+        )
+    })
+}
+
+/// An I/O error in words: "no such file or directory", not "No such file
+/// or directory (os error 2)".
+fn plain(e: &std::io::Error) -> String {
+    let text = e.to_string();
+    let text = text.split(" (os error").next().unwrap_or(&text);
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map(|c| c.to_lowercase().chain(chars).collect())
+        .unwrap_or_default()
 }
 
 fn write(path: &Path, text: &str) -> Result<(), Stop> {
-    std::fs::write(path, text).map_err(|e| Stop(2, format!("{}: {e}\n", path.display())))
+    std::fs::write(path, text).map_err(|e| {
+        Stop(
+            2,
+            format!("{}: cannot write it: {}\n", path.display(), plain(&e)),
+        )
+    })
 }
 
 /// A refusal as `file:line:col: reason`, with its exit code.
@@ -235,8 +257,8 @@ fn check(file: &str, given: Option<&str>) -> Done {
 /// oracle's models, within the bound given (D10, D56).
 fn check_deep(file: &str, size: &str, models: &str) -> Done {
     let bound = Bound {
-        size: number("check", "size", size)?,
-        models: number("check", "models", models)?,
+        size: at_least_one("check", "size", size)?,
+        models: at_least_one("check", "models", models)?,
     };
     let (_, checked) = check(file, None)?;
     let path = Path::new(file);
@@ -568,6 +590,20 @@ fn none_claim(results: &str, l: &Loaded, answered: bool) -> Result<Option<u64>, 
         ));
     }
     Ok(Some(claim.exhausted))
+}
+
+/// Argument `what` of `cmd` as a whole number of at least 1.
+fn at_least_one(cmd: &str, what: &str, text: &str) -> Result<u64, Stop> {
+    match number(cmd, what, text)? {
+        0 => Err(Stop(
+            2,
+            format!(
+                "puzzle: `{cmd}` needs at least 1 for <{what}>, got `{text}`\nusage:\n{}",
+                forms(Some(cmd))
+            ),
+        )),
+        n => Ok(n),
+    }
 }
 
 /// Argument `what` of `cmd` as a whole number.

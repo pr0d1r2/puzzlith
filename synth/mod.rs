@@ -55,7 +55,7 @@ pub fn synth(p: &Puzzle, size: u64, seed: u64) -> Result<(Given, Fill), String> 
         "graph-colouring" => colouring(&mut r, size),
         other => {
             return Err(format!(
-                "`{other}` is not a catalogue puzzle; use `generic` with an explicit search"
+                "`{other}` has no built-in generator: `synth` plants answers for `party-tables` and `graph-colouring` only (in the library, `synth::generic` searches for any puzzle)"
             ));
         }
     };
