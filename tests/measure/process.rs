@@ -1,0 +1,159 @@
+//! Mirror test for `measure/process.rs` (measure V1, V10).
+
+use puzzle_notation::eval::{Measures, Value};
+use puzzle_notation::measure::process::sha256_hex;
+use puzzle_notation::measure::{Context, Measure, Output, ProcessMeasure, Registry};
+use puzzle_notation::syntax::ast::{Fill, Given, Name};
+use std::path::{Path, PathBuf};
+
+fn n(s: &str) -> Name {
+    Name(s.to_owned())
+}
+
+/// An executable shell script in its own directory.
+fn script(test: &str, body: &str) -> PathBuf {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("measure-process")
+        .join(test);
+    std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{e}"));
+    let path = dir.join("measure.sh");
+    std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap_or_else(|e| panic!("{e}"));
+    let mut perms = std::fs::metadata(&path)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .permissions();
+    std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
+    std::fs::set_permissions(&path, perms).unwrap_or_else(|e| panic!("{e}"));
+    path
+}
+
+fn measure(test: &str, body: &str, timeout: u64) -> ProcessMeasure {
+    let path = script(test, body).display().to_string();
+    let sha256 = sha256_hex(&path).unwrap_or_else(|e| panic!("{e}"));
+    ProcessMeasure {
+        path,
+        sha256,
+        timeout,
+    }
+}
+
+fn ctx_run(m: &ProcessMeasure, args: &[Value]) -> Result<Vec<Output>, String> {
+    let given = Given {
+        puzzle: n("p"),
+        lines: vec![],
+    };
+    let fill = Fill {
+        puzzle: n("p"),
+        finds: vec![],
+    };
+    m.eval_batch(
+        &Context {
+            given: &given,
+            fill: &fill,
+        },
+        args,
+    )
+}
+
+#[test]
+fn a_process_answers_one_value_per_input() {
+    let m = measure(
+        "answers",
+        "cat > request.json\ncase \"$(cat request.json)\" in *'\"func\":\"seat\"'*) echo '{\"values\":[{\"float\":0.75},{\"exact\":\"1/2\"}]}';; *) echo '{\"values\":[]}';; esac",
+        5,
+    );
+    let out = ctx_run(&m, &[Value::Func(n("seat")), Value::Elem(n("ana"))]);
+    assert_eq!(
+        out,
+        Ok(vec![
+            Output::Float(0.75),
+            Output::Exact(
+                puzzle_notation::exact::Rational::parse("1/2").unwrap_or_else(|e| panic!("{e:?}"))
+            )
+        ])
+    );
+}
+
+#[test]
+fn the_environment_is_cleared_and_the_directory_fresh() {
+    let m = measure(
+        "env",
+        "cat > /dev/null\nif [ -z \"$HOME$PATH$USER\" ] && [ -z \"$(ls)\" ]; then echo '{\"values\":[{\"exact\":\"1\"}]}'; else echo '{\"values\":[{\"exact\":\"0\"}]}'; fi",
+        5,
+    );
+    let one = puzzle_notation::exact::Rational::from_integer(1);
+    assert_eq!(
+        ctx_run(&m, &[Value::Elem(n("a"))]),
+        Ok(vec![Output::Exact(one)])
+    );
+}
+
+#[test]
+fn a_changed_executable_is_refused_before_it_runs() {
+    let mut m = measure("hash", "echo '{\"values\":[]}'", 5);
+    m.sha256 = "0".repeat(64);
+    assert!(ctx_run(&m, &[]).is_err_and(|e| e.contains("sha256")));
+}
+
+#[test]
+fn hangs_crashes_and_nonsense_are_refusals() {
+    let slow = measure("slow", "sleep 5", 1);
+    assert!(ctx_run(&slow, &[Value::Elem(n("a"))]).is_err_and(|e| e.contains("timed out")));
+    let crash = measure("crash", "exit 3", 5);
+    assert!(ctx_run(&crash, &[]).is_err_and(|e| e.contains("exited")));
+    let nonsense = measure("nonsense", "cat > /dev/null; echo not json", 5);
+    assert!(ctx_run(&nonsense, &[]).is_err_and(|e| e.contains("JSON")));
+    let short = measure("short", "cat > /dev/null; echo '{\"values\":[]}'", 5);
+    assert!(ctx_run(&short, &[Value::Elem(n("a"))]).is_err_and(|e| e.contains("1 inputs")));
+    let odd = measure(
+        "odd",
+        "cat > /dev/null; echo '{\"values\":[{\"exact\":\"x\"},{\"other\":1}]}'",
+        5,
+    );
+    assert!(ctx_run(&odd, &[Value::Elem(n("a")), Value::Elem(n("b"))]).is_err());
+    assert!(sha256_hex("/nonexistent/measure").is_err());
+}
+
+#[test]
+fn an_allowlist_registers_its_processes() {
+    let m = measure(
+        "allow",
+        "cat > /dev/null; echo '{\"values\":[{\"exact\":\"7\"}]}'",
+        5,
+    );
+    let text = format!(
+        "puzzle-notation 1\nmeasures\n  allow seven = {} sha256-{} licence MIT timeout 5\n",
+        m.path, m.sha256
+    );
+    let reg = Registry::from_allowlist("measures", &text).unwrap_or_else(|e| panic!("{e}"));
+    let given = Given {
+        puzzle: n("p"),
+        lines: vec![],
+    };
+    let fill = Fill {
+        puzzle: n("p"),
+        finds: vec![],
+    };
+    let seven = reg
+        .get(&n("seven"))
+        .unwrap_or_else(|| panic!("not registered"));
+    assert!(
+        seven
+            .eval_batch(
+                &Context {
+                    given: &given,
+                    fill: &fill
+                },
+                &[Value::Elem(n("a"))]
+            )
+            .is_ok()
+    );
+    for bad in [
+        "puzzle-notation 1\nmeasures\n  allow x = /bin/true\n",
+        "puzzle-notation 1\nnot-measures\n",
+        "measures\n",
+        "puzzle-notation 1\nmeasures\n  allow x = /p sha256-ab licence MIT timeout soon\n",
+    ] {
+        assert!(Registry::from_allowlist("m", bad).is_err(), "{bad:?}");
+    }
+    let _: Option<&dyn Measures> = None;
+}

@@ -12,6 +12,10 @@ use std::collections::BTreeMap;
 /// The spec node this module implements: its directory name.
 pub const NODE: &str = "measure";
 
+pub mod process;
+
+pub use process::ProcessMeasure;
+
 /// One measured value, before its declared exactness applies.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Output {

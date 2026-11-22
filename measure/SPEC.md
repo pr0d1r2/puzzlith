@@ -33,8 +33,8 @@ sib|suggest|optional lens-suggestion companion, local model
 - lib: `Bound::calls()`: every call served, w/ its raw output & tolerance, for the report's raw values
 - lib: `check_twice(..)` (V2) · `cross(..) -> Confirmation` = `Single` | `Confirmed` (V6) · `worst_difference(..)` against a reference (V6)
 - lib: catalogue: `GroupMax` (largest per-group sum of a given function under a find: `table-noise`) · `tanimoto(&[i64], &[i64])` · `interval_iou((i64, i64), (i64, i64))`, exact (V9)
-- proc: request `{"v":1,"measure":<name>,"givens":{..},"inputs":[..]}` → response `{"values":[..],"witnesses"?:[..]}`
-- file: allowlist line: `allow <name> = <path> sha256-<hash> licence <spdx>`
+- proc: request on stdin `{"v":1,"measure":<name>,"given":<given file text>,"fill":<fill file text>,"inputs":[..]}`, an input `{"elem":..}` | `{"num":"n/d"}` | `{"func":..}` → response on stdout `{"values":[{"exact":"n/d"} | {"float":x}, ..]}`, 1 per input
+- file: allowlist, a notation file: `puzzle-notation 1`, `measures`, then `allow <name> = <path> sha256-<hex> licence <spdx> timeout <seconds>`; `ProcessMeasure` per line; `Registry::from_allowlist(file, text)`
 - exactness: `exact` | `within <q>` | `ladder (<step> within <q>, .., exact)`; ? `reference <name>`; ? `also <name>` (more implementations)
 
 ## §V INVARIANTS

@@ -1,6 +1,8 @@
 //! Mirror test for `measure/mod.rs` (measure V2-V6, V9), through the
 //! public API (root V12).
 
+mod process;
+
 use puzzle_notation::eval::{Evaluator, Truth, Unknown, Value};
 use puzzle_notation::exact::{ExactError, Rational};
 use puzzle_notation::measure::{
