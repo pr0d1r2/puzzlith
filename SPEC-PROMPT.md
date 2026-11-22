@@ -126,8 +126,8 @@ to the bound.
 puzzle sink-in-regime
   sort Protein
   find sink: Protein
-  measure iou: Protein -> Real    # deterministic, declared elsewhere
-  measure tm:  Protein -> Real
+  measure iou: Protein -> Real exact            # deterministic, declared elsewhere
+  measure tm:  Protein -> Real within 0.001
   target sink = (iou >= 0.95, tm >= 0.50)
 ```
 
@@ -405,6 +405,20 @@ input (cannot parse).
     a concept defined by a formula over A waits for v2, with
     relation-to-formula mappings (decision 18). Local.
 
+# Decisions, round 7 (2026-11-27): hardware
+
+31. The core tool runs on the CPU only: parsing, canonical forms,
+    mapping checks, split and gather are small and branchy, and a GPU
+    launch costs more than the work. A measure may use any hardware
+    (GPU through Metal or CUDA, matrix units through Accelerate, SIMD),
+    and each measure declares how exact it is: `exact`, checked by
+    comparing result hashes across two runs (decision 12), or
+    `within <tolerance>`, checked by comparing values within it. A GPU
+    floating-point sum can change with thread order and between
+    machines, so a measure that sums floats on a GPU declares a
+    tolerance or computes in integers. The tolerance appears in the
+    lens vector next to the value. Closes open question 21. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -447,3 +461,4 @@ input (cannot parse).
 18. Closed by decision 13.
 19. Closed by decision 14.
 20. Closed by decision 29.
+21. Closed by decision 31.
