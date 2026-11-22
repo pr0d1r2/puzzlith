@@ -233,9 +233,10 @@ impl Converter<'_> {
                 Some((_, Bind::Term(t))) => t.clone(),
                 None => CT::Free(self.rename(x)),
             },
-            Expr::Num(q) => {
-                CT::Num(Rational::parse(&q.0).map_err(|e| CanonError(format!("`{}`: {e:?}", q.0)))?)
-            }
+            Expr::Num(q) => CT::Num(
+                Rational::parse(&q.0)
+                    .map_err(|e| CanonError(format!("`{}` is not a number: {e}", q.0)))?,
+            ),
             Expr::Apply(f, args) => {
                 let args = args
                     .iter()
