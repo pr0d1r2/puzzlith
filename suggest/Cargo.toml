@@ -9,3 +9,6 @@ publish = false
 [[bin]]
 name = "puzzle-suggest"
 path = "main.rs"
+
+[dependencies]
+puzzle-notation = { path = ".." }

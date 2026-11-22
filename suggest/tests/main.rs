@@ -155,3 +155,22 @@ fn bad_input_exits_2_with_a_reason() {
     let (code, _, err) = run(&[&ok, &ok]);
     assert_eq!(code, 2, "{err}");
 }
+
+const SUMS: &str = "puzzle-notation 1\npuzzle sums\n  sort Box\n  given w: Box -> Int\n  find pick: Box -> Int\n  find plan: Box -> (Box -> Box)\n  rule fit: forall b: Box. pick(b) * w(b) + 1 <= 9 and (pick(b) >= 0 or w(b) = 0)\n  goal pick\n";
+
+#[test]
+fn arithmetic_and_function_finds_are_structure_too() {
+    let total = SUMS
+        .replace("sums", "total")
+        .replace("Box", "Bin")
+        .replace("pick", "take");
+    let d = dir(
+        "sums",
+        &[
+            ("sums.puz", SUMS),
+            ("total.puz", &total),
+            ("g.puz", &named("g")),
+        ],
+    );
+    assert_eq!(suggest(&d.join("sums.puz"), &d), "total\ng\n");
+}

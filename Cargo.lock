@@ -313,6 +313,9 @@ dependencies = [
 [[package]]
 name = "puzzle-suggest"
 version = "0.0.0"
+dependencies = [
+ "puzzle-notation",
+]
 
 [[package]]
 name = "quick-error"

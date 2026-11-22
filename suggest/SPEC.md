@@ -42,8 +42,8 @@ V4: same input & catalogue → same output, byte for byte.
 ## §T TASKS
 
 id|status|task|cites
-T1|.|embedding of puzzle structure & catalogue index|V1,V3
-T2|.|`puzzle-suggest` cmd|V1,V2,V4
+T1|x|embedding of puzzle structure & catalogue index|V1,V3
+T2|x|`puzzle-suggest` cmd|V1,V2,V4
 
 ## §B BUGS
 
