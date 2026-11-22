@@ -27,18 +27,23 @@ sib|cli|the puzzle binary: args, files, printing
 
 ## §I INTERFACES
 
-- cmd: `puzzle-suggest <file.puz>` → names of catalogue puzzles, 1 per line
+- cmd: `puzzle-suggest <file.puz> <catalogue-dir>` → ≤3 names of catalogue puzzles, closest first, 1 per line. exit 0 ok; 2 bad args | unreadable | unparsable file.
+- embedding: count vector over structure, ⊥ names: sorts; given rels by arity 1,2,≥3; given fns into number | sort | other; finds into sort | number | other; rules, defs, measures, objective, target parts; ∀ binders, ∃ binders, and/or/not, =>/<=>, =/!=, order cmps, arith ops; extends. `extends` base found in catalogue by name → its counts added (chain ≤ 64).
+- rank: cosine, compared exactly as dot²·|b|² cross products in u128 ⊥ float; tie → name order. puzzle of same name as input ⊥ listed. catalogue = every `*.puz` in dir, ⊥ recurse.
+- first embedding hand-built, ⊥ learned model; a local model ? replace it behind same rank & output.
 
 ## §V INVARIANTS
 
 V1: output = names only; ⊥ writes mapping | lens file (D33).
 V2: ⊥ core crate reads its output (`.:V1`).
+V3: renaming every sort, element, relation, find, rule & variable ⊥ changes embedding.
+V4: same input & catalogue → same output, byte for byte.
 
 ## §T TASKS
 
 id|status|task|cites
-T1|.|embedding of puzzle structure & catalogue index|V1
-T2|.|`puzzle-suggest` cmd|V1,V2
+T1|.|embedding of puzzle structure & catalogue index|V1,V3
+T2|.|`puzzle-suggest` cmd|V1,V2,V4
 
 ## §B BUGS
 
