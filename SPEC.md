@@ -10,6 +10,17 @@ SCOPE OF ROOT §V: cross-crate rules. rules one crate keeps live in its node.
 
 LINEAGE: `SPEC-PROMPT.md` (HISTORICAL after this run). where prompt & spec differ, spec wins. prompt decisions cited `D<n>`.
 
+## §F FEDERATION
+
+dir|owns|⊥owns|tokens
+exact|rationals, outward-rounded intervals, reproducible sums, integer dot products|parsing, rules, measures themselves|-
+
+## §N NAV
+
+rel|path|lens
+up|-|-
+self|.|-
+
 ## §C CONSTRAINTS
 
 - lang: Rust edition 2024, stable. MSRV = fleet pin, FOLLOWED from `nixpkgs-lock`, ⊥ spelled here.
