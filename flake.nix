@@ -16,12 +16,18 @@
   inputs = {
     nixpkgs-lock.url = "git+https://github.com/pr0d1r2/nixpkgs-lock?ref=main&shallow=1";
     nixpkgs.follows = "nixpkgs-lock/nixpkgs";
-    nix-hk.url = "git+https://github.com/pr0d1r2/nix-hk?ref=main&shallow=1";
-    nix-hk.inputs.nixpkgs-lock.follows = "nixpkgs-lock";
+    nix-hk = {
+      url = "git+https://github.com/pr0d1r2/nix-hk?ref=main&shallow=1";
+      inputs.nixpkgs-lock.follows = "nixpkgs-lock";
+    };
     # The spec tools (mth, sherd, itok) and catalog checks.
-    pklith.url = "git+https://github.com/pr0d1r2/pklith?ref=main&shallow=1";
-    pklith.inputs.nixpkgs-lock.follows = "nixpkgs-lock";
-    pklith.inputs.nix-hk.follows = "nix-hk";
+    pklith = {
+      url = "git+https://github.com/pr0d1r2/pklith?ref=main&shallow=1";
+      inputs = {
+        nixpkgs-lock.follows = "nixpkgs-lock";
+        nix-hk.follows = "nix-hk";
+      };
+    };
   };
 
   outputs =
