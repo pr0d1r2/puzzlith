@@ -46,10 +46,10 @@ V7: `def` evaluated by its body w/ arguments bound, ⊥ expanded text (D56); div
 ## §T TASKS
 
 id|status|task|cites
-T1|.|compiler from AST to evaluator|V1
-T2|.|quantifier loops over given sorts, indexed relations|V2,V5
-T3|.|deterministic failing binding|V3
-T4|.|unanswered finds|V4
+T1|x|compiler from AST to evaluator|V1
+T2|x|quantifier loops over given sorts, indexed relations|V2,V5
+T3|x|deterministic failing binding|V3
+T4|x|unanswered finds|V4
 
 ## §B BUGS
 

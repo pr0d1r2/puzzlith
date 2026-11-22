@@ -184,3 +184,144 @@ fn rules_run_no_measures() {
     );
     assert!(matches!(r, Err(EvalError(m)) if m.contains("rules run none")));
 }
+
+/// The party puzzle plus `extra`, parsed but not checked: eval must refuse
+/// what a check would have, never panic.
+fn unchecked(extra: &str) -> Puzzle {
+    let text = format!(
+        "{}  find partner: Kid -> Kid\n  find score: Kid -> Int\n  measure calm: (Kid -> Table) -> Real within 0.1 by c\n{extra}",
+        fixture("party-tables.puz")
+    );
+    puzzle_notation::syntax::parse_puzzle("u.puz", &text).unwrap_or_else(|r| panic!("{r:?}"))
+}
+
+fn run(p: &Puzzle, rule: &str, seats: &str, calm: Interval) -> Result<Outcome, EvalError> {
+    evaluator(p).rule(&n(rule), &fill(seats), &Party(calm))
+}
+
+const SEATS: &str = "ana red, ben blue, cai red, dan blue\n  score = ana 3, ben 0, cai 1, dan 2";
+
+fn point(x: f64) -> Interval {
+    Interval::new(x, x).unwrap_or_else(|e| panic!("{e:?}"))
+}
+
+#[test]
+fn unchecked_misuse_is_an_error_not_a_verdict() {
+    let cases = [
+        ("forall a: Kid. Quarrel(noise(a), a)", "takes elements"),
+        ("forall a: Kid. noise(a, a) = 1", "takes one argument"),
+        (
+            "forall a: Kid. noise(seat(a)) = 1",
+            "has no value for `red`",
+        ),
+        ("noise(noise) = 1", "takes an element"),
+        ("forall a: Kid. seat(a) < seat(a)", "no order"),
+        ("forall a: Kid. seat(a) = 1", "is not a number"),
+        ("calm(seat) / 2 >= 0", "division of reals"),
+        ("calm(seat) >= 6", "undecided"),
+        ("nothing", "no rule"),
+    ];
+    for (body, reason) in cases {
+        let p = unchecked(&format!("  rule r: {body}\n"));
+        let name = if body == "nothing" { "missing" } else { "r" };
+        let r = run(&p, name, SEATS, point(6.0));
+        assert!(
+            matches!(&r, Err(EvalError(m)) if m.contains(reason)),
+            "{body}: {r:?}"
+        );
+    }
+}
+
+#[test]
+fn gaps_inside_terms_and_relations_are_unanswered() {
+    for body in [
+        "forall a: Kid. Quarrel(a, partner(a))",
+        "forall a: Kid. noise(partner(a)) = 1",
+        "forall a: Kid. noise(partner(a)) + 1 > 0",
+    ] {
+        let p = unchecked(&format!("  rule r: {body}\n"));
+        assert_eq!(
+            run(&p, "r", SEATS, point(0.0)),
+            Ok(Outcome::Unanswered { find: n("partner") }),
+            "{body}"
+        );
+    }
+}
+
+#[test]
+fn numeric_fills_and_exact_comparisons() {
+    for body in [
+        "forall a: Kid. score(a) >= 0 and score(a) != 99",
+        "forall a: Kid. noise(a) + 1 > 1",
+        "forall a: Kid. seat(a) = seat(a)",
+        "exists a: Kid. score(a) = 3 or score(a) = 4",
+    ] {
+        let p = unchecked(&format!("  rule r: {body}\n"));
+        assert_eq!(
+            run(&p, "r", SEATS, point(0.0)),
+            Ok(Outcome::Holds),
+            "{body}"
+        );
+    }
+}
+
+#[test]
+fn reals_combine_and_unknowns_propagate() {
+    let p = unchecked(concat!(
+        "  target calm(seat) + 1 >= 0, calm(seat) * 2 >= 0, forall k: Kid. noise(k) > 0\n",
+        "  target calm(seat) >= 6 or loudness(seat) <= 6, calm(seat) >= 6 and loudness(seat) <= 6\n",
+        "  target calm(seat) >= 6 <=> loudness(seat) <= 6\n",
+        "  target forall k: Kid. noise(k) > 1, forall k: Kid. calm(seat) >= 6\n",
+        "  target exists a: Kid. score(a) = 9 or score(a) = 8, calm(seat) >= 6 or loudness(seat) >= 9\n",
+    ));
+    let parts: Vec<&Formula> = p
+        .decls
+        .iter()
+        .filter_map(|d| {
+            if let Decl::Target(t) = d {
+                Some(t)
+            } else {
+                None
+            }
+        })
+        .flatten()
+        .collect();
+    let ev = evaluator(&p);
+    let f = fill(SEATS);
+    let at = |k: usize| {
+        ev.formula(parts[k], &f, &Party(point(6.0)))
+            .unwrap_or_else(|e| panic!("{e:?}"))
+    };
+    let undecided = Truth::Unknown(Unknown::Undecided);
+    assert_eq!(
+        [at(1), at(2), at(3)],
+        [Truth::True, Truth::True, Truth::True]
+    );
+    assert_eq!(
+        [at(4), at(5), at(6)],
+        [Truth::True, undecided.clone(), undecided]
+    );
+}
+
+#[test]
+fn bad_numbers_are_errors() {
+    let p = unchecked("  rule r: forall a: Kid. score(a) >= 0\n  target calm(seat) <= 1e309\n");
+    let r = run(
+        &p,
+        "r",
+        "ana red, ben blue, cai red, dan blue\n  score = ana 1/0, ben 0, cai 1, dan 2",
+        point(0.0),
+    );
+    assert!(
+        matches!(&r, Err(EvalError(m)) if m.contains("not a number")),
+        "{r:?}"
+    );
+    let Some(Decl::Target(t)) = p.decls.last() else {
+        panic!("{:?}", p.decls.last());
+    };
+    let huge = evaluator(&p).formula(&t[0], &fill(SEATS), &Party(point(0.0)));
+    assert!(
+        matches!(&huge, Err(EvalError(m)) if m.contains("NotFinite")),
+        "{huge:?}"
+    );
+}
