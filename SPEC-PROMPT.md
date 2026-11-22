@@ -364,6 +364,11 @@ input (cannot parse).
     least one transformation says so in its own rules. Closes open
     question 12. Local.
 
+27. Names are local to their puzzle (open question 13). Two puzzles
+    share an element only by an explicit declaration, which waits for
+    v2; until then the tool never links elements across puzzles by
+    name. Closes open question 13. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -398,9 +403,7 @@ input (cannot parse).
 10. Closed by decision 24.
 11. Closed by decision 25.
 12. Closed by decision 26.
-13. Identity across puzzles. May one protein fill slots in several
-    puzzles, or hold two incompatible roles? Upstream does both today
-    (V5TNY2, A0A897MT85) and has no rule for it.
+13. Closed by decision 27.
 14. Two-stage gates: a cheap filter with a provable bound, then an exact
     check. Is the bound a declared part of the rule, so the tool can say
     whether a stage loses recall?
