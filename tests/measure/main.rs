@@ -2,6 +2,7 @@
 //! public API (root V12).
 
 mod process;
+mod witness;
 
 use puzzle_notation::eval::{Evaluator, Truth, Unknown, Value};
 use puzzle_notation::exact::{ExactError, Rational};

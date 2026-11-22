@@ -13,8 +13,10 @@ use std::collections::BTreeMap;
 pub const NODE: &str = "measure";
 
 pub mod process;
+pub mod witness;
 
 pub use process::{Priority, ProcessMeasure};
+pub use witness::{Witness, check_alignment, check_assignment, check_exhausted};
 
 /// One measured value, before its declared exactness applies.
 #[derive(Debug, Clone, PartialEq)]
