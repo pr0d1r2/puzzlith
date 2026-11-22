@@ -37,6 +37,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - grammar, map: `sort A => B` + `elements a => b, .. | same` · `given` · `find` · `rule` · `measure` lines · `drops <names> | none` · `adds <names> | none`
 - grammar, lenses: `lenses <puzzle>` · `lens <name> via <file>` · `share <p>.<S> = <q>.<T>`
 - grammar, fill: `fill <puzzle>` · `f = a x, b y`; a value is a name | number
+- grammar, none: `none <puzzle>` · 1 line `exhausted <n>`; `parse_none` → `NoSolution{puzzle, exhausted}`, `print_none`, `fmt`
 - lexis: ASCII only. line 1 = version line; line 2 = header; body lines indented 2 spaces, `elements` 4. name = letter then letters, digits, `_`, `-` (`party-tables`); binary minus ! spaced. number = `-`? digits, then `/digits` | `.digits` & ? `e-?digits` (`1e-9`). ⊥ comments: `#` refused, so `fmt` loses nothing
 - precedence, loosest first: `<=>` · `=>` (right) · `or` · `and` · `not` · comparison · `+ -` · `* /` (left); a quantifier body runs to the end of its group
 

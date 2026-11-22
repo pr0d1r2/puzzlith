@@ -56,6 +56,7 @@ self|.|-
 - file: `*.map` mapping: sort, given, find, rule, measure lines · `elements` per sort · `drops` · `adds` (D46)
 - file: `*.lenses` lens set: 1 problem, N `lens <name> via <file>.map`, ? `share` lines (D9, D56)
 - file: `*.fill` answer: `fill <puzzle>`, 1 line per `find` (D53)
+- file: `*.none` no-solution claim: `none <puzzle>`, `exhausted <n>` (D42)
 - file: `*.report` gather output, in notation (D58)
 - file: ∀ above, line 1 = `puzzle-notation 1` (D51)
 - file: `$XDG_CONFIG_HOME/puzzle-notation/measures` local measure allowlist: name → executable path + content hash + licence (D12, D44). ⊥ read from any puzzle
