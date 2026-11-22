@@ -35,7 +35,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - `show` prints 1 line per mapped item: source declaration `=>` target declaration, then the drops & adds
 - files by name: puzzle `p` is `p.puz` beside the file that names it (a map's header, an `extends`, a lens set); a lens `via` path is relative to its lens set; a session's fill for lens `l` is `<results-dir>/l.fill`, read via `syntax::check_fill` against the lens chain & brief (`--cross`: its puzzle & given)
 - `split` writes `<out-dir>/<lens>/` holding the lens puzzle files and `<lens puzzle>.given`, nothing of the original (`lens:V1`)
-- `fmt` rewrites the file in place; `--check` writes nothing, exit 1 when it would change
+- `fmt` rewrites the file in place; `--check` writes nothing, exit 1 when it would change; a `report` header → `lens::fmt_report`
 - measures: built-in catalogue: `group-max-<f>` = `GroupMax` over given fn `f` · `tanimoto-<R>` = `Tanimoto` over relation `R` · `interval-iou` = `IntervalIou` over given fns `start`, `end`
 - out: reports & printed files on stdout; refusals on stderr as `file:line:col: reason`; parse failures exit 2, check failures exit 1
 - args: `help` → usage on stdout, exit 0, 1 form per line + purpose. bad args → stderr, exit 2: unknown command named as unknown; known command → args it got + only its forms
