@@ -1,0 +1,3 @@
+# direnv cache and cargo build output.
+/.direnv/
+/target/
