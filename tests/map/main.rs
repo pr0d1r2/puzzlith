@@ -161,7 +161,7 @@ fn added_and_dropped_rules_set_the_direction() {
 fn data_goes_forth_in_target_names() {
     let p = puzzle("party-tables.puz");
     let (m, _) = lens(&fixture("party-to-colouring.map")).unwrap_or_else(|e| panic!("{e}"));
-    let g = forth(&m, &party_given(&p)).unwrap_or_else(|e| panic!("{e}"));
+    let g = forth(&m, &[&p], &party_given(&p)).unwrap_or_else(|e| panic!("{e}"));
     let expected = "puzzle-notation 1\ngiven graph-colouring\n  Node = n1, n2, n3, n4\n  Colour = one, two\n  Edge = (n1, n2), (n2, n3), (n3, n4)\n";
     assert_eq!(print_given(&g), expected);
     assert!(check_given(&[&puzzle("graph-colouring.puz")], "g", expected).is_ok());
@@ -239,4 +239,188 @@ fn an_extension_adds_and_changes_nothing() {
     assert!(extension(&a, &b).is_err_and(|e| e.contains("does not extend")));
     let g = parse_given("g", &fixture("party.given")).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(g.puzzle, n("party-tables"));
+}
+
+const SMALL: &str = "puzzle-notation 1\npuzzle small\n  sort Kid\n  given noise: Kid -> Int\n";
+
+fn small(extra: &str) -> Puzzle {
+    check_puzzle("small.puz", &format!("{SMALL}{extra}"), None).unwrap_or_else(|r| panic!("{r:?}"))
+}
+
+#[test]
+fn an_identity_lens_maps_everything_onto_itself() {
+    let p = puzzle("party-tables.puz");
+    let text = "puzzle-notation 1\nmap party-tables -> party-tables\n  sort Kid => Kid\n    elements same\n  sort Table => Table\n    elements same\n  given Quarrel => Quarrel\n  given noise => noise\n  find seat => seat\n  rule apart => apart\n  measure loudness => loudness\n  drops none\n  adds none\n";
+    let (m, r) = check(&[&p], &[&p], "id.map", text).unwrap_or_else(|r| panic!("{r:?}"));
+    assert_eq!((r.direction, r.drops.len()), (Direction::Exact, 0));
+    let g = party_given(&p);
+    assert_eq!(
+        forth(&m, &[&p], &g),
+        Ok(Given {
+            puzzle: n("party-tables"),
+            lines: g.lines.clone()
+        })
+    );
+}
+
+#[test]
+fn merging_elements_drops_their_distinctions() {
+    let p = puzzle("party-tables.puz");
+    let s = small("");
+    let head = "puzzle-notation 1\nmap party-tables -> small\n  sort Kid => Kid\n    elements ana => a, ben => a, cai => c, dan => d\n  given noise => noise\n";
+    let rest = "  drops Table, Quarrel, seat, apart, loudness\n  adds none\n";
+    let r = check(&[&p], &[&s], "m", &format!("{head}{rest}"));
+    assert!(r.is_err_and(|r| r.reason.contains("`Kid` maps elements many-to-one")));
+    let (m, _) = check(
+        &[&p],
+        &[&s],
+        "m",
+        &format!("{head}  drops Kid, Table, Quarrel, seat, apart, loudness\n  adds none\n"),
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    let g = party_given(&p);
+    assert!(forth(&m, &[&p], &g).is_err_and(|e| e.contains("`a` gets two values of `noise`")));
+    let partial = m.clone();
+    let mut partial = partial;
+    if let Some(puzzle_notation::syntax::ast::MapLine::Sort { elements, .. }) =
+        partial.lines.first_mut()
+    {
+        *elements = puzzle_notation::syntax::ast::Elements::List(vec![(n("ana"), n("a"))]);
+    }
+    assert!(
+        forth(&partial, &[&p], &g).is_err_and(|e| e.contains("`ben` of `Kid` has no element map"))
+    );
+}
+
+#[test]
+fn dropped_sorts_and_relations_stay_behind() {
+    let p = puzzle("party-tables.puz");
+    let s = small("");
+    let text = "puzzle-notation 1\nmap party-tables -> small\n  sort Kid => Kid\n    elements same\n  given noise => noise\n  drops Table, Quarrel, seat, apart, loudness\n  adds none\n";
+    let (m, r) = check(&[&p], &[&s], "m", text).unwrap_or_else(|r| panic!("{r:?}"));
+    assert_eq!(r.direction, Direction::Relaxation);
+    let g = forth(&m, &[&p], &party_given(&p)).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        print_given(&g),
+        "puzzle-notation 1\ngiven small\n  Kid = ana, ben, cai, dan\n  noise = ana 3, ben 1, cai 2, dan 4\n"
+    );
+}
+
+#[test]
+fn malformed_lenses_are_refused() {
+    let p = puzzle("party-tables.puz");
+    let s = small("  find f: Kid -> Kid\n");
+    let base = "puzzle-notation 1\nmap party-tables -> small\n  sort Kid => Kid\n    elements same\n  given noise => noise\n";
+    let cases = [
+        (
+            "  sort Pet => Kid\n    elements same\n  drops Table, Quarrel, seat, apart, loudness\n  adds f\n",
+            "`Pet` is not in `party-tables`",
+        ),
+        (
+            "  drops Table, Quarrel, seat, apart, loudness\n  adds ghost\n",
+            "`ghost` is not in `small`",
+        ),
+        (
+            "  drops Table, Quarrel, seat, apart, loudness, noise\n  adds f\n",
+            "`noise` is both mapped and dropped",
+        ),
+        (
+            "  drops Table, Quarrel, seat, apart, loudness\n  adds none\n",
+            "`f` is neither mapped to nor added",
+        ),
+    ];
+    for (rest, reason) in cases {
+        let r = check(&[&p], &[&s], "m", &format!("{base}{rest}"));
+        assert!(
+            r.as_ref().is_err_and(|r| r.reason.contains(reason)),
+            "{rest:?}: {r:?}"
+        );
+    }
+    let wrong = check(&[&p], &[&s], "m", "puzzle-notation 1\nmap a -> b\n");
+    assert!(wrong.is_err_and(|r| r.reason.contains("this maps `a` to `b`")));
+    assert!(check(&[], &[&s], "m", base).is_err_and(|r| r.reason.contains("both puzzles")));
+}
+
+#[test]
+fn defs_map_and_hints_see_inside_connectives() {
+    let p = check_puzzle(
+        "d.puz",
+        "puzzle-notation 1\npuzzle d\n  sort K\n  def D(x: K) := x = x\n",
+        None,
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    let text = "puzzle-notation 1\nmap d -> d\n  sort K => K\n    elements same\n  def D => D\n  drops none\n  adds none\n";
+    let (m, _) = check(&[&p], &[&p], "m", text).unwrap_or_else(|r| panic!("{r:?}"));
+    let rule = puzzle_notation::syntax::parse_puzzle(
+        "r",
+        "puzzle-notation 1\npuzzle r\n  rule r: A and (B or K)\n",
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    let Some(Decl::Rule { body, .. }) = rule.decls.first() else {
+        panic!()
+    };
+    assert_eq!(hint(&m, body, None), Vec::<Name>::new());
+}
+
+#[test]
+fn numeric_answers_pass_back_and_unmapped_finds_stay() {
+    let src = check_puzzle(
+        "s.puz",
+        "puzzle-notation 1\npuzzle s\n  sort Kid\n  given w: Kid -> Int\n  find score: Kid -> Int\n  find spare: Kid -> Kid\n  goal score\n",
+        None,
+    );
+    let src = src.unwrap_or_else(|r| panic!("{r:?}"));
+    let dst = check_puzzle("d.puz", "puzzle-notation 1\npuzzle d\n  sort K\n  given w: K -> Int\n  find score: K -> Int\n  goal score\n", None)
+        .unwrap_or_else(|r| panic!("{r:?}"));
+    let text = "puzzle-notation 1\nmap s -> d\n  sort Kid => K\n    elements ana => a, ben => a, cai => c\n  given w => w\n  find score => score\n  drops Kid, spare\n  adds none\n";
+    let (m, _) = check(&[&src], &[&dst], "m", text).unwrap_or_else(|r| panic!("{r:?}"));
+    let g = check_given(
+        &[&src],
+        "g",
+        "puzzle-notation 1\ngiven s\n  Kid = ana, ben, cai, dan\n  w = ana 1, ben 1, cai 2, dan 3\n",
+    );
+    let g = g.unwrap_or_else(|r| panic!("{r:?}"));
+    let mut covered = g.clone();
+    if let Some(puzzle_notation::syntax::ast::GivenLine::Elements { elements, .. }) =
+        covered.lines.first_mut()
+    {
+        elements.pop();
+    }
+    if let Some(puzzle_notation::syntax::ast::GivenLine::Values { pairs, .. }) =
+        covered.lines.get_mut(1)
+    {
+        pairs.pop();
+    }
+    let there = forth(&m, &[&src], &covered).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        print_given(&there),
+        "puzzle-notation 1\ngiven d\n  K = a, c\n  w = a 1, c 2\n"
+    );
+    let answer = parse_fill("f", "puzzle-notation 1\nfill d\n  score = a 7, c -1/2\n")
+        .unwrap_or_else(|r| panic!("{r:?}"));
+    let f = back(&m, &[&src], &g, &answer).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        print_fill(&f),
+        "puzzle-notation 1\nfill s\n  score = ana 7, ben 7, cai -1/2\n"
+    );
+    let arith = puzzle_notation::syntax::parse_puzzle(
+        "r",
+        "puzzle-notation 1\npuzzle r\n  rule r: w(x) + spare(x) > 0\n",
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    let Some(Decl::Rule { body, .. }) = arith.decls.first() else {
+        panic!()
+    };
+    assert_eq!(hint(&m, body, None), names(&["spare"]));
+}
+
+#[test]
+fn an_extension_may_not_redeclare_its_base() {
+    let a = puzzle("party-tables.puz");
+    let b = puzzle_notation::syntax::parse_puzzle(
+        "b",
+        "puzzle-notation 1\npuzzle b extends party-tables\n  sort Kid\n",
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    assert!(extension(&b, &a).is_err_and(|e| e.contains("changes `Kid`")));
 }

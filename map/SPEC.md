@@ -28,7 +28,7 @@ sib|suggest|optional lens-suggestion companion, local model
 
 - lib: `check(src: &[&Puzzle], dst: &[&Puzzle], file, text) -> Result<(Map, MapReport), Refusal>`; each slice top first, for extensions; `MapReport{keeps, drops, adds, direction}`
 - lib: `Direction` = `Exact` | `Relaxation` | `Restriction` | `Mixed`
-- lib: `forth(&Map, &Given) -> Result<Given, String>`: source data in target names · `back(&Map, src, &Given, &Fill) -> Result<Fill, String>`: a target fill in source names, for the source's goal finds
+- lib: `forth(&Map, src, &Given) -> Result<Given, String>`: source data in target names · `back(&Map, src, &Given, &Fill) -> Result<Fill, String>`: a target fill in source names, for the source's goal finds
 - lib: `hint(&Map, &Formula, rule: Option<&Name>) -> Vec<Name>`: what the failing part mentions that the map drops (V10)
 - lib: `extension(b: &Puzzle, a: &Puzzle) -> Result<Vec<Name>, String>`: the names an extension adds, refusing one that changes its base (V8)
 - lib: `compose(m1, m2) -> Map` (V9)
@@ -50,14 +50,14 @@ V10: hint = names failing component mentions ∩ lens drops; empty → failure b
 ## §T TASKS
 
 id|status|task|cites
-T1|.|completeness of drops & adds|V1
-T2|.|element correspondence, `forth`, `back`|V2,V3,V4
-T3|.|rule check via `canon`|V5
-T4|.|goal & target travel|V6
-T5|.|direction|V7
-T6|.|extensions|V8
+T1|x|completeness of drops & adds|V1
+T2|x|element correspondence, `forth`, `back`|V2,V3,V4
+T3|x|rule check via `canon`|V5
+T4|x|goal & target travel|V6
+T5|x|direction|V7
+T6|x|extensions|V8
 T7|.|composition|V9
-T8|.|hints|V10
+T8|x|hints|V10
 
 ## §B BUGS
 
