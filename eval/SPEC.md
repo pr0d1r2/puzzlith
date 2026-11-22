@@ -27,9 +27,11 @@ sib|suggest|optional lens-suggestion companion, local model
 
 ## §I INTERFACES
 
-- lib: `compile(&Puzzle) -> Evaluator`
-- lib: `Evaluator::rule(name, &Given, &Fill) -> Holds | Fails{binding} | Unanswered{find}`
-- lib: `Evaluator::expr(&Expr, &Given, &Fill) -> Value` for target expressions over measure results
+- lib: `Evaluator::new(&[&Puzzle], &Given) -> Result<Evaluator, EvalError>`: puzzles top first (an extension, then its base); data indexed once
+- lib: `Evaluator::rule(name, &Fill, &dyn Measures) -> Result<Outcome, EvalError>`: `Holds` | `Fails{binding}` | `Unanswered{find}`
+- lib: `Evaluator::formula(&Formula, &Fill, &dyn Measures) -> Result<Truth, EvalError>` for target components: `True` | `False` | `Unknown(Undecided | Unanswered(find))`
+- lib: trait `Measures { value(name, &Value) -> Result<Value, String> }`: measures run outside `eval` (D12); `NoMeasures` refuses every call
+- lib: `Value`: `Elem(name)` | `Num(Rational)` | `Real(Interval)` | `Func(name)` (a find or given function passed to a measure)
 
 ## §V INVARIANTS
 
@@ -38,6 +40,8 @@ V2: quantifier over sort S ranges exactly over S's elements in given; given rela
 V3: `Fails` reports the FIRST failing binding in canonical element order ∴ deterministic (`.:V2`).
 V4: rule touching a `find` the fill leaves empty → `Unanswered`, ⊥ `Fails` (D14).
 V5: cost ≤ product of quantified sort sizes; given relations indexed for lookup.
+V6: three-valued, Kleene: `and` is `False` if any part is, else `Unknown` if any is, else `True`; `or` dually; `not` keeps `Unknown`. a comparison involving a `Real` decides only when its interval lies wholly on 1 side (`exact:V3`), else `Unknown(Undecided)`.
+V7: `def` evaluated by its body w/ arguments bound, ⊥ expanded text (D56); division by zero → `EvalError`, ⊥ a verdict.
 
 ## §T TASKS
 
