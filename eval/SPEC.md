@@ -14,6 +14,7 @@ sib|syntax|parser & canonical printer ∀ file kinds, fmt, version line, input l
 sib|canon|canonical form of formulas, same-formula check
 sib|oracle|bounded solver: equivalence & fills over small domains
 sib|measure|measure trait & process wire, allowlist, exactness, ladder, cross checks, witnesses, worker priority
+sib|synth|synthetic givens w/ planted answers, SplitMix64
 
 ## §C CONSTRAINTS
 

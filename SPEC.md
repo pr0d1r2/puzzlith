@@ -19,6 +19,7 @@ canon|canonical form of formulas, same-formula check|evaluating formulas on data
 eval|rule evaluation on given data & fill|measures, mapping, parsing|-
 oracle|bounded solver: equivalence & fills over small domains|canonical form, which it must stay independent of|-
 measure|measure trait & process wire, allowlist, exactness, ladder, cross checks, witnesses, worker priority|rules, what a measure computes|-
+synth|synthetic givens w/ planted answers, SplitMix64|solving in general, beyond its bounded search|-
 
 ## §N NAV
 
