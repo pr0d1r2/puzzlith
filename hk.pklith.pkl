@@ -116,6 +116,9 @@ steps: Mapping<String, Config.Step> = new {
     glob = List("**/*", ".context-limits")
     check = "command -v itok >/dev/null 2>&1 || { echo 'itok: itok is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; itok check || { echo 'itok: a file registered in .context-limits is over its token ceiling' >&2; exit 1; }"
   }
+  ["gen-check"] {
+    check = "command -v pklith >/dev/null 2>&1 || { echo 'gen-check: pklith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; pklith gen --check || { echo 'gen-check: a step in hk.pklith.pkl no longer matches .pklith; run `pklith gen`' >&2; exit 1; }"
+  }
 }
 
 push: Mapping<String, Config.Step> = new {

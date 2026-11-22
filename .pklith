@@ -4,6 +4,10 @@ format 1
 # files switch on (`pklith detect`). It is yours now: pklith never rewrites it.
 #
 
+## checks
+id|category|nix|glob|check|fix|env|msg
+gen-check|gate|-|-|pklith gen --check|-|-|a step in hk.pklith.pkl no longer matches .pklith; run `pklith gen`
+
 ## types
 type|checks|min|exempt
 *|trailing-whitespace, final-newline, line-endings, no-bom, no-merge-conflict, no-case-conflict, no-broken-symlinks, no-private-key, ripsecrets, typos, editorconfig-checker, no-local-paths, itok|-|-
@@ -22,7 +26,7 @@ path:.cargo/config.toml|taplo, cargo-deployment-target|-|-
 path:.context-limits|sherd-budget|-|-
 path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal|-|-
 path:flake.lock|-|-|written by `nix flake lock`; hygiene steps only
-pklith|-|-|written by pklith (seed or gen)
+pklith|gen-check|-|-
 pkl|-|-|written by pklith (seed or gen)
 pre-commit|-|-|written by pklith (seed or gen)
 pre-push|-|-|written by pklith (seed or gen)
