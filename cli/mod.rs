@@ -307,6 +307,7 @@ fn gather(lenses: &str, given: &str, results: &str) -> Done {
             puzzles: refs(&l.dst),
             brief: &l.brief,
             fill: f.as_ref(),
+            refuted: None,
         })
         .collect();
     let report = lens::gather(&original, &inputs).map_err(refusal)?;

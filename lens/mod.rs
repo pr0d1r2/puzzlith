@@ -1,6 +1,7 @@
 //! `split` and `gather` (D9, D13, D14, D47, D49, D53, D58): briefs out,
 //! fills back, verdicts on the original, the report and its exit code.
 
+pub mod impossible;
 pub mod share;
 pub use share::check_shares;
 
@@ -43,6 +44,8 @@ pub struct LensInput<'a> {
     pub brief: &'a Given,
     /// The session's fill, if it returned one.
     pub fill: Option<&'a Fill>,
+    /// The exhausted count of the session's `.none` claim, if it made one.
+    pub refuted: Option<u64>,
 }
 
 /// What `gather` found, ready to print (D58).

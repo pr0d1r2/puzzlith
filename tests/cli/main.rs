@@ -214,6 +214,34 @@ fn check_deep_confirms_each_mapped_rule_on_the_oracle() {
 }
 
 #[test]
+fn gather_reads_a_none_claim_and_ends_impossible() {
+    let d = party("none");
+    let given = d.join("party.given");
+    let text = read(&given).replace("(cai, dan)", "(ana, cai)");
+    std::fs::write(&given, text).unwrap_or_else(|e| panic!("{e}"));
+    let results = d.join("results");
+    std::fs::create_dir_all(&results).unwrap_or_else(|e| panic!("{e}"));
+    let none = results.join("colouring.none");
+    let (lenses, given) = (path(&d, "party.lenses"), given.display().to_string());
+    let gather = |claim: &str| {
+        std::fs::write(&none, claim).unwrap_or_else(|e| panic!("{e}"));
+        run(&["gather", &lenses, &given, &results.display().to_string()])
+    };
+    let (code, out, err) = gather("puzzle-notation 1\nnone graph-colouring\n  exhausted 16\n");
+    assert_eq!(code, 4, "{err}");
+    assert!(out.contains("    impossible\n"), "{out}");
+    let (code, _, err) = gather("puzzle-notation 1\nnone party-tables\n  exhausted 16\n");
+    assert_eq!(code, 2, "a claim about another puzzle: {err}");
+    std::fs::write(
+        results.join("colouring.fill"),
+        "puzzle-notation 1\nfill graph-colouring\n  paint = n1 one, n2 two, n3 one, n4 two\n",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let (code, _, err) = gather("puzzle-notation 1\nnone graph-colouring\n  exhausted 16\n");
+    assert_eq!(code, 2, "an answer and a claim of none at once: {err}");
+}
+
+#[test]
 fn usage_errors_exit_2() {
     for args in [
         vec![],

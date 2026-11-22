@@ -1,6 +1,7 @@
 //! Mirror test for `lens/mod.rs`: the party example end to end (lens
 //! V1-V8, V10, V11), through the public API (root V12).
 
+mod impossible;
 mod share;
 
 use puzzle_notation::eval::Value;
@@ -103,6 +104,7 @@ fn input<'a>(w: &'a World, brief: &'a Given, fill: Option<&'a Fill>, name: &str)
         puzzles: vec![&w.colouring],
         brief,
         fill,
+        refuted: None,
     }
 }
 
