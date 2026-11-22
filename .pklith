@@ -34,4 +34,5 @@ pklith|gen-check, pklith-check, confirm|-|-
 pkl|no-stash|-|-
 pre-commit|-|-|written by pklith (seed or gen)
 pre-push|-|-|written by pklith (seed or gen)
+toml|taplo|-|-
 rs|rustfmt, clippy, cargo-universal, sherd-check, cargo-test|-|-

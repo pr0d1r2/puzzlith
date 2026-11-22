@@ -1,0 +1,4 @@
+# Words typos would "correct" that are real terms here.
+[default.extend-identifiers]
+# Structure-Mapping Engine (Falkenhainer, Forbus and Gentner, 1989), root R2.
+SME = "SME"
