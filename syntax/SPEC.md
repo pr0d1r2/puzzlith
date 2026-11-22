@@ -30,6 +30,7 @@ sib|suggest|optional lens-suggestion companion, local model
 
 - lib: `parse_puzzle` · `parse_given` · `parse_map` · `parse_lenses` · `parse_fill`, each `(file, text)` → AST | `Refusal{file, pos, reason}`. report parser ∈ `lens`, which owns the report format (D58)
 - lib: `check_puzzle(file, text, base)` → `Puzzle` | `Refusal`, base = the puzzle an extension extends · `check_given(&[&Puzzle], file, text)` → `Given` | `Refusal`: names declared before use, arities, sorts, duplicates, reals kept out of rules, data total & in its sorts (V4, V8, V9)
+- lib: `check_fill(&[&Puzzle], &Given, file, text)` → `Fill` | `Refusal` w/ line: names the top puzzle; ∀ line a declared find, once; each element ∈ its sort, listed once; sort-valued → element of target sort, number-valued → number. partial fill ok: gaps = unanswered (`.:V14`)
 - lib: `print_*` per kind → canonical text; `fmt(file, text) -> Result<String, Refusal>`, kind from the header line
 - grammar, puzzle: `puzzle <name> [extends <name>]` · `sort S` · `given R(S, ..)` · `given f: S -> T` · `find f: S -> T` · `rule <name>: <formula>` · `def N(x: S, ..) := <formula>` · `measure m: <type> -> <type> (exact | within <q> | ladder (<step>, ..)) by <name> [also <name>, ..]` · `goal f, .. [minimise m | maximise m]` · `target <cmp>, ..`
 - grammar, formula: `forall x: S, y: T. φ` · `exists` · `and` · `or` · `not` · `=>` · `<=>` · `=` · `!=` · `< <= > >=` · `+ - * /` · integer & `n/d` literals · application `f(x)`
@@ -61,8 +62,9 @@ T2|x|puzzle parser incl. formulas, `def`, `extends`|V4
 T3|x|given, map, lenses, fill parsers; report parser ∈ `lens`|V4,V7
 T4|x|canonical printer ∀ kinds|V1,V2
 T5|x|round-trip property tests ∀ kinds|V1
-T6|x|`cargo-fuzz` target over every parser & `fmt`, seeded from the party fixtures|V5
+T6|x|`cargo-fuzz` target over every parser & `fmt`, seeded from the party fixtures & `catalogue/`|V5
 T7|x|`check_puzzle` & `check_given`: scope, arity, sorts, totality|V4,V8,V9
+T8|.|`check_fill`: a fill refused at its line & column|V3
 
 ## §B BUGS
 
