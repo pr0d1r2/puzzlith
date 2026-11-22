@@ -125,7 +125,7 @@ V14: fill, given & map from others = untrusted input: refused w/ reason, file & 
 
 id|status|task|cites
 T1|.|scaffold workspace: virtual `Cargo.toml`, 11 crate dirs per §C, MIT `LICENSE`|V12,V13
-T2|.|dev shell: nix flake pins toolchain, `mth`, `sherd`, `itok`, `cargo-deny`, `cargo-fuzz`, `hk`|-
+T2|x|dev shell: nix flake pins toolchain, `mth`, `sherd`, `itok`, `cargo-deny`, `cargo-fuzz`, `hk`|-
 T3|.|guardrail: `rustfmt` check|-
 T4|.|guardrail: `clippy -D warnings`|-
 T5|.|guardrail: `cargo test`|-
