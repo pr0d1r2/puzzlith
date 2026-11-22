@@ -80,7 +80,18 @@ fn decimal_and_scientific_literals_are_exact() {
     assert_eq!(q("1e-9"), q("1/1000000000"));
     assert_eq!(q("2.5e3"), q("2500"));
     assert_eq!(q("0.1").to_string(), "1/10");
-    for bad in ["1.", ".5", "1e", "1e-", "1.2.3", "1e5e5", "1.5/2"] {
+    assert_eq!(q("1e4096").to_string().len(), 4097);
+    for bad in [
+        "1.",
+        ".5",
+        "1e",
+        "1e-",
+        "1.2.3",
+        "1e5e5",
+        "1.5/2",
+        "1e4097",
+        "1e-999999999",
+    ] {
         assert_eq!(Rational::parse(bad), Err(ExactError::Malformed), "{bad:?}");
     }
 }

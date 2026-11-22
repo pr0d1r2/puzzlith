@@ -54,7 +54,7 @@ T2|x|`Interval` outward rounding, `side_of`|V2,V3
 T3|x|patent search for binned reproducible summation, dated, in §R: inconclusive (R1) ∴ T4 uses exact accumulation|-
 T4|x|`repro_sum` by exact accumulation & 1 round to nearest|V4
 T5|x|`exact_dot`|V5
-T6|.|`Rational::parse` reads decimal & scientific literals, exactly (`1e-9` = 1/10^9)|V1,V5
+T6|x|`Rational::parse` reads decimal & scientific literals, exactly (`1e-9` = 1/10^9)|V1,V5
 
 ## §B BUGS
 

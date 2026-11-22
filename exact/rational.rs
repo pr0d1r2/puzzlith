@@ -40,13 +40,13 @@ impl Rational {
         }
     }
 
-    /// Reads `n` or `n/d`, with an optional leading `-` on either part.
+    /// Reads `n`, `n/d`, a decimal `1.25` or scientific `1e-9`, exactly,
+    /// with an optional leading `-`.
     pub fn parse(text: &str) -> Result<Self, ExactError> {
-        let (num, den) = match text.split_once('/') {
-            Some((n, d)) => (integer(n)?, integer(d)?),
-            None => (integer(text)?, BigInt::one()),
-        };
-        Self::new(num, den)
+        match text.split_once('/') {
+            Some((n, d)) => Self::new(integer(n)?, integer(d)?),
+            None => decimal(text),
+        }
     }
 
     /// The exact value of a finite float: every finite `f64` is a
@@ -105,6 +105,39 @@ impl Rational {
             num: num / &g,
             den: den / &g,
         }
+    }
+}
+
+/// The largest power of ten a decimal literal may scale by.
+const MAX_SCALE: u32 = 4096;
+
+/// `int[.digits][e[-]digits]`, exactly: the digits over a power of ten.
+fn decimal(text: &str) -> Result<Rational, ExactError> {
+    let (mantissa, exponent) = match text.split_once('e') {
+        Some((m, e)) => (m, integer(e)?),
+        None => (text, BigInt::zero()),
+    };
+    let (whole, fraction) = match mantissa.split_once('.') {
+        Some((w, f)) if !f.is_empty() && f.bytes().all(|b| b.is_ascii_digit()) => (w, f),
+        Some(_) => return Err(ExactError::Malformed),
+        None => (mantissa, ""),
+    };
+    // `.5` and `-.5` lack the whole part the literal form requires.
+    integer(whole)?;
+    let digits = integer(&format!("{whole}{fraction}"))?;
+    let scale = exponent - BigInt::from(fraction.len());
+    // Untrusted input (root V14): a scale past 10^4096 is refused rather
+    // than allocated.
+    let power = |k: &BigInt| -> Result<BigInt, ExactError> {
+        match u32::try_from(k) {
+            Ok(k) if k <= MAX_SCALE => Ok(BigInt::from(10).pow(k)),
+            _ => Err(ExactError::Malformed),
+        }
+    };
+    if scale.sign() == Sign::Minus {
+        Rational::new(digits, power(&-scale)?)
+    } else {
+        Rational::new(digits * power(&scale)?, BigInt::one())
     }
 }
 
