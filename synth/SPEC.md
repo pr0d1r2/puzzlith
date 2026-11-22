@@ -30,14 +30,14 @@ sib|suggest|optional lens-suggestion companion, local model
 - lib: `SplitMix64::new(seed)`, `next_u64()`: `x += 0x9E3779B97F4A7C15; z = x; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9; z = (z ^ (z >> 27)) * 0x94D049BB133111EB; z ^ (z >> 31)`, wrapping u64; `below(n)` = `next_u64() % n`
 - lib: `verify(&Puzzle, &Given, &Fill)`: every rule holds & every target passes
 - lib: `synth(&Puzzle, size, seed) -> Result<(Given, Fill), String>`: catalogue puzzles by name: `party-tables` (size kids, 2 tables, quarrels only across tables, noise capped so no table passes 6), `graph-colouring` (size nodes, 3 colours, edges only across colours). The planted fill is checked by every rule & target before it is returned
-- any other puzzle: refused until oracle T3 (`find_fill`)
+- lib: `generic(&Puzzle, size, seed, &oracle::Search)`, any puzzle: sort S → `size` elements `<s>1..`; each given tuple kept on `below(2) = 0`; given fn values lo + `below(hi - lo + 1)`; decl order. then `find_fill`, `verify`; ⊥ fill → refuse w/ candidates tried
 - cmd (cli): `puzzle synth <x.puz> <size> <seed> <out-dir>` → `<out-dir>/<puzzle>.given` & `.fill`
 
 ## §V INVARIANTS
 
 V1: same (puzzle, size, seed, tries) → byte-identical files on every platform (`.:V2`).
 V2: planted fill satisfies every rule & target, checked by `eval` before write; else refuse.
-V3: `tries` explicit, ⊥ default; report seeds tried (D2).
+V3: `tries` explicit, ⊥ default; refusal names candidates tried; ⊥ reseeding (D2).
 
 ## §T TASKS
 
