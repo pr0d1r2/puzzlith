@@ -325,6 +325,11 @@ input (cannot parse).
     formula waits for v2, because it breaks the same-formula check of
     decision 10. Closes open question 4. Local.
 
+19. Puzzles, mappings and lens sets use the notation's own text
+    format, not a subset of JSON, YAML or KDL (open question 5): their
+    defaults, implicit typing and optional keys work against decision 2.
+    Closes open question 5. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -343,7 +348,7 @@ input (cannot parse).
   should be readable and writable by someone who does not know Rust.
 - Use an existing format (JSON, YAML, KDL) for puzzles: rejected for now;
   their defaults, implicit typing and optional keys work against
-  decision 2. Open question 5 keeps this open.
+  decision 2. Decision 19 confirms the rejection.
 
 # Open questions
 
@@ -351,7 +356,7 @@ input (cannot parse).
 2. Closed by decision 4.
 3. Closed by decision 10.
 4. Closed by decision 18.
-5. Own text format (proposed) versus a strict subset of an existing one.
+5. Closed by decision 19.
 6. Do mappings compose (`A -> B` and `B -> C` gives `A -> C`), and should
    the tool check a chain?
 7. A starter catalogue of known disguises (Sudoku as exact cover, Hanoi
