@@ -1,9 +1,157 @@
-//! Mirror test for `suggest/main.rs`.
+//! Mirror test for `suggest/main.rs`: the `puzzle-suggest` command
+//! (suggest T1, T2; V1, V3, V4).
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn party() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures/party")
+}
+
+/// A fresh directory holding `files`, as (name, text).
+fn dir(test: &str, files: &[(&str, &str)]) -> PathBuf {
+    let d = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("suggest-{test}"));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap_or_else(|e| panic!("{e}"));
+    for (name, text) in files {
+        std::fs::write(d.join(name), text).unwrap_or_else(|e| panic!("{e}"));
+    }
+    d
+}
+
+fn run(args: &[&Path]) -> (i32, String, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_puzzle-suggest"))
+        .args(args)
+        .output()
+        .expect("`puzzle-suggest` binary starts");
+    (
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
+}
+
+fn suggest(input: &Path, catalogue: &Path) -> String {
+    let (code, out, err) = run(&[input, catalogue]);
+    assert_eq!(code, 0, "{err}");
+    out
+}
+
+const COLOURING: &str = "puzzle-notation 1\npuzzle graph-colouring\n  sort Node\n  sort Colour\n  given Edge(Node, Node)\n  find paint: Node -> Colour\n  rule differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)\n  goal paint\n";
+
+const RENAMED: &str = "puzzle-notation 1\npuzzle maps\n  sort Land\n  sort Ink\n  given Border(Land, Land)\n  find ink: Land -> Ink\n  rule unlike: forall p: Land, q: Land. Border(p, q) => ink(p) != ink(q)\n  goal ink\n";
+
+fn named(name: &str) -> String {
+    COLOURING.replace("graph-colouring", name)
+}
 
 #[test]
-fn binary_runs() {
-    let status = std::process::Command::new(env!("CARGO_BIN_EXE_puzzle-suggest"))
-        .status()
-        .expect("`puzzle-suggest` binary starts");
-    assert!(status.success());
+fn the_closest_catalogue_puzzles_come_first_by_name_only() {
+    let input = party().join("graph-colouring.puz");
+    assert_eq!(suggest(&input, &party()), "party-tables\nparty-sunny\n");
+}
+
+#[test]
+fn an_extension_counts_its_base_from_the_catalogue() {
+    let input = party().join("party-sunny.puz");
+    assert_eq!(suggest(&input, &party()), "party-tables\ngraph-colouring\n");
+}
+
+#[test]
+fn renaming_everything_changes_no_suggestion() {
+    let d = dir("renamed", &[("maps.puz", RENAMED)]);
+    assert_eq!(
+        suggest(&d.join("maps.puz"), &party()),
+        "graph-colouring\nparty-tables\nparty-sunny\n"
+    );
+}
+
+#[test]
+fn at_most_three_names_and_ties_go_by_name() {
+    let files: Vec<(String, String)> = ["e", "b", "d", "a", "c"]
+        .iter()
+        .map(|n| (format!("{n}.puz"), named(n)))
+        .collect();
+    let refs: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(f, t)| (f.as_str(), t.as_str()))
+        .collect();
+    let d = dir("ties", &refs);
+    assert_eq!(
+        suggest(&party().join("graph-colouring.puz"), &d),
+        "a\nb\nc\n"
+    );
+}
+
+#[test]
+fn the_same_input_gives_the_same_bytes() {
+    let input = party().join("party-tables.puz");
+    let first = suggest(&input, &party());
+    assert_eq!(first, "graph-colouring\nparty-sunny\n");
+    assert_eq!(suggest(&input, &party()), first);
+}
+
+#[test]
+fn only_puz_files_at_the_top_of_the_catalogue_count() {
+    let d = dir("only-puz", &[("a.puz", &named("a")), ("notes.txt", "hi")]);
+    std::fs::create_dir_all(d.join("deeper")).unwrap_or_else(|e| panic!("{e}"));
+    std::fs::write(d.join("deeper/b.puz"), named("b")).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(suggest(&party().join("graph-colouring.puz"), &d), "a\n");
+}
+
+#[test]
+fn an_empty_catalogue_suggests_nothing() {
+    let d = dir("empty", &[]);
+    assert_eq!(suggest(&party().join("graph-colouring.puz"), &d), "");
+}
+
+#[test]
+fn an_empty_puzzle_is_as_far_from_everything() {
+    let d = dir("bare", &[("bare.puz", "puzzle-notation 1\npuzzle bare\n")]);
+    assert_eq!(
+        suggest(&d.join("bare.puz"), &party()),
+        "graph-colouring\nparty-sunny\nparty-tables\n"
+    );
+}
+
+#[test]
+fn an_extension_cycle_or_a_missing_base_ends() {
+    let d = dir(
+        "cycle",
+        &[
+            ("a.puz", "puzzle-notation 1\npuzzle a extends b\n  sort S\n"),
+            ("b.puz", "puzzle-notation 1\npuzzle b extends a\n  sort T\n"),
+            (
+                "c.puz",
+                "puzzle-notation 1\npuzzle c extends nowhere\n  sort U\n",
+            ),
+        ],
+    );
+    assert_eq!(suggest(&d.join("a.puz"), &d), "b\nc\n");
+}
+
+#[test]
+fn bad_input_exits_2_with_a_reason() {
+    let d = dir(
+        "bad",
+        &[
+            ("broken.puz", "puzzle-notation 1\nnonsense\n"),
+            ("ok.puz", &named("ok")),
+        ],
+    );
+    let ok = d.join("ok.puz");
+    let cases: [(&[&Path], &str); 5] = [
+        (&[], "usage"),
+        (&[&ok], "usage"),
+        (&[&d.join("missing.puz"), &party()], "missing.puz"),
+        (&[&d.join("broken.puz"), &party()], "broken.puz"),
+        (&[&ok, &d], "broken.puz"),
+    ];
+    for (args, says) in cases {
+        let (code, out, err) = run(args);
+        assert_eq!((code, out.as_str()), (2, ""), "{args:?}: {err}");
+        assert!(err.contains(says), "{args:?}: {err}");
+    }
+    let (code, _, err) = run(&[&ok, &ok]);
+    assert_eq!(code, 2, "{err}");
 }
