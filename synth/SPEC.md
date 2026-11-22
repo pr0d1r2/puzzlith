@@ -44,7 +44,7 @@ V3: `tries` explicit, ⊥ default; refusal names candidates tried; ⊥ reseeding
 id|status|task|cites
 T1|x|SplitMix64 w/ published test vectors|V1
 T2|x|planting rules ∀ catalogue puzzles|V2
-T3|.|generic synth via `oracle`|V2,V3
+T3|x|generic synth via `oracle`|V2,V3
 
 ## §B BUGS
 

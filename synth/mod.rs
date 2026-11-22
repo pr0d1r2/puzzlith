@@ -3,7 +3,8 @@
 
 use crate::eval::{Evaluator, NoMeasures, Outcome, Truth};
 use crate::measure::{Bound, Context, GroupMax, Registry};
-use crate::syntax::ast::{Atom, Decl, Fill, Given, GivenLine, Name, Number, Puzzle};
+use crate::oracle::{Filled, find_fill};
+use crate::syntax::ast::{Atom, Decl, Fill, Given, GivenLine, Name, Number, Puzzle, Type};
 
 /// The spec node this module implements: its directory name.
 pub const NODE: &str = "synth";
@@ -54,7 +55,7 @@ pub fn synth(p: &Puzzle, size: u64, seed: u64) -> Result<(Given, Fill), String> 
         "graph-colouring" => colouring(&mut r, size),
         other => {
             return Err(format!(
-                "`{other}` is not a catalogue puzzle; others wait for the oracle's find_fill"
+                "`{other}` is not a catalogue puzzle; use `generic` with an explicit search"
             ));
         }
     };
@@ -70,8 +71,95 @@ pub fn generic(
     seed: u64,
     search: &crate::oracle::Search,
 ) -> Result<(Given, Fill), String> {
-    let _ = (p, size, seed, search);
-    todo!("synth T3")
+    if size == 0 {
+        return Err("size must be at least 1".to_owned());
+    }
+    let mut r = SplitMix64::new(seed);
+    let mut elements: Vec<(Name, Vec<Name>)> = Vec::new();
+    let mut lines = Vec::new();
+    for d in &p.decls {
+        match d {
+            Decl::Sort(s) => {
+                let these = names(&s.0.to_lowercase(), size);
+                lines.push(GivenLine::Elements {
+                    sort: s.clone(),
+                    elements: these.clone(),
+                });
+                elements.push((s.clone(), these));
+            }
+            Decl::GivenRel { name, args } => {
+                let mut kept = Vec::new();
+                for tuple in tuples(args, &elements)? {
+                    if r.below(2) == 0 {
+                        kept.push(tuple);
+                    }
+                }
+                lines.extend(facts(&name.0, kept));
+            }
+            Decl::GivenFn { name, from, to } => {
+                if !matches!(to, Type::Int | Type::Rational | Type::Real) {
+                    return Err(format!(
+                        "given `{}` maps into a sort; only numbers are drawn",
+                        name.0
+                    ));
+                }
+                let (lo, hi) = search.ints;
+                let width = u64::try_from(i128::from(hi) - i128::from(lo) + 1).unwrap_or(1);
+                let mut pairs = Vec::new();
+                for e in sort_elements(from, &elements)? {
+                    let v = i128::from(lo) + i128::from(r.below(width));
+                    pairs.push((e.clone(), Number(v.to_string())));
+                }
+                lines.push(GivenLine::Values {
+                    func: name.clone(),
+                    pairs,
+                });
+            }
+            _ => {}
+        }
+    }
+    let given = Given {
+        puzzle: p.name.clone(),
+        lines,
+    };
+    let fill = match find_fill(&[p], &given, search)? {
+        Filled::Found { fill, .. } => fill,
+        Filled::Exhausted { tried } => {
+            return Err(format!("seed {seed}: all {tried} candidates fail a rule"));
+        }
+        Filled::Stopped { tried } => {
+            return Err(format!("seed {seed}: stopped after {tried} candidates"));
+        }
+    };
+    verify(p, &given, &fill)?;
+    Ok((given, fill))
+}
+
+fn sort_elements<'e>(sort: &Name, elements: &'e [(Name, Vec<Name>)]) -> Result<&'e [Name], String> {
+    elements
+        .iter()
+        .find(|(s, _)| s == sort)
+        .map(|(_, e)| e.as_slice())
+        .ok_or_else(|| format!("sort `{}` is used before it is declared", sort.0))
+}
+
+/// Every tuple over `args`' sorts, the last place turning fastest.
+fn tuples(args: &[Name], elements: &[(Name, Vec<Name>)]) -> Result<Vec<Vec<Name>>, String> {
+    let mut out: Vec<Vec<Name>> = vec![Vec::new()];
+    for a in args {
+        let these = sort_elements(a, elements)?;
+        out = out
+            .into_iter()
+            .flat_map(|t| {
+                these.iter().map(move |e| {
+                    let mut t = t.clone();
+                    t.push(e.clone());
+                    t
+                })
+            })
+            .collect();
+    }
+    Ok(out)
 }
 
 /// Draws a colour per element, then edges only between different colours.

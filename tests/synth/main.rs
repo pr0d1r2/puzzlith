@@ -136,8 +136,13 @@ fn generic_data_and_fill_hold_and_repeat() {
         assert_eq!(synth::verify(&p, &g, &f), Ok(()));
         format!("{}{}", print_given(&g), print_fill(&f))
     };
-    assert_eq!(run(7), run(7), "one seed, the same bytes (V1)");
-    assert!(run(7).contains("  Node = node1, node2, node3, node4\n"));
+    assert_eq!(run(63), run(63), "one seed, the same bytes (V1)");
+    assert!(run(63).contains("  Node = node1, node2, node3, node4\n"));
+    // Drawn data plants nothing: seed 7 gives a node an edge to itself.
+    assert!(
+        generic(&p, 4, 7, &search(0, 0, 100_000))
+            .is_err_and(|e| e == "seed 7: all 256 candidates fail a rule")
+    );
 }
 
 #[test]
@@ -161,7 +166,16 @@ fn no_fill_is_refused_with_the_candidates_tried() {
 }
 
 #[test]
-fn given_functions_into_a_sort_are_refused() {
+fn sort_valued_givens_and_early_sorts_are_refused() {
     let p = puzzle("  sort K\n  given f: K -> K\n");
     assert!(generic(&p, 1, 1, &search(0, 0, 1)).is_err_and(|e| e.contains("`f`")));
+    let early = puzzle_notation::syntax::parse_puzzle(
+        "e.puz",
+        "puzzle-notation 1\npuzzle e\n  given R(K)\n  sort K\n",
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    assert!(
+        generic(&early, 1, 1, &search(0, 0, 1)).is_err_and(|e| e.contains("before")),
+        "an unchecked puzzle using a sort before its line is refused"
+    );
 }
