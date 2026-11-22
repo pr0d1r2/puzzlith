@@ -36,6 +36,8 @@ sib|suggest|optional lens-suggestion companion, local model
 - proc: stdin `{"v":1,"measure":<name>,"given":<given text>,"fill":<fill text>,"inputs":[..]}`, input `{"elem":..}` | `{"num":"n/d"}` | `{"func":..}` → stdout `{"values":[{"exact":"n/d"} | {"float":x}, ..]}`, 1 per input
 - file: allowlist: `puzzle-notation 1`, `measures`, then `allow <name> = <path> sha256-<hex> licence <spdx> timeout <seconds>`; `ProcessMeasure` per line; `Registry::from_allowlist(file, text, Priority)`
 - lib: `Priority` = `Background` | `Foreground`, explicit. `Background`: nice 19 & macOS `PRIO_DARWIN_BG`, set after spawn before request written (V8)
+- lib: `Witness` = `Assignment(Fill)` | `Exhausted(n)` | `Alignment(pairs)`; wire: value ? `"witness":{"assignment":<fill text>}` | `{"exhausted":n}` | `{"alignment":[[i,j],..]}`
+- checkers: `check_assignment(chain, given, fill)`: every rule holds by `eval` · `check_exhausted(chain, given, n)`: every find sort-valued (finite) & `oracle::find_fill` w/ tries n → `Exhausted{n}` (owner 2026-11-27) · `check_alignment(a, b, pairs, claimed)`: pairs injective, in range, labels equal, `k / (|a| + |b| - k)` = claimed. certifies attained, ⊥ optimal
 - exactness: `exact` | `within <q>` | `ladder (<step> within <q>, .., exact)`; ? `reference <name>`; ? `also <name>` (more impls)
 
 ## §V INVARIANTS
