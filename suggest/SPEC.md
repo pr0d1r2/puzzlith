@@ -27,7 +27,7 @@ sib|cli|the puzzle binary: args, files, printing
 
 ## §I INTERFACES
 
-- cmd: `puzzle-suggest <file.puz> <catalogue-dir>` → ≤3 names of catalogue puzzles, closest first, 1 per line. exit 0 ok; 2 bad args | unreadable | unparsable file.
+- cmd: `puzzle-suggest <file.puz> <catalogue-dir>` → ≤3 names of catalogue puzzles, closest first, 1 per line. exit 0 ok; 2 bad args | unreadable | unparsable file. unreadable → `<path>: cannot read it: <reason>`, ⊥ `os error` codes (`.:V14`).
 - embedding: count vector over structure, ⊥ names: sorts; given rels by arity 1,2,≥3; given fns into number | sort | other; finds into sort | number | other; rules, defs, measures, objective, target parts; ∀ binders, ∃ binders, and/or/not, =>/<=>, =/!=, order cmps, arith ops; extends. `extends` base found in catalogue by name → its counts added (chain ≤ 64).
 - rank: cosine, compared exactly as dot²·|b|² cross products in u128 ⊥ float; tie → name order. puzzle of same name as input ⊥ listed. catalogue = every `*.puz` in dir, ⊥ recurse.
 - first embedding hand-built, ⊥ learned model; a local model ? replace it behind same rank & output.
