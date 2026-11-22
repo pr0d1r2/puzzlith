@@ -21,6 +21,8 @@ envrc|-|-|two-line direnv entry (`use flake`); hygiene steps only
 format-upstream|-|-|revision pin copied with the vendored FORMAT.md; hygiene steps only
 gitattributes|-|-|written by pklith (seed or gen)
 gitignore|-|-|git configuration; hygiene steps only
+markdownlintignore|-|-|ignore patterns, no linter reads them
+yaml|yamllint|-|-
 md|markdownlint|-|-
 nix|nixfmt, statix, deadnix|-|-
 path:**/Cargo.lock|cargo-universal|-|-
