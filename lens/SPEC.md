@@ -56,7 +56,7 @@ T3|x|map back & check on original|V3,V4,V5
 T4|x|report writer|V6
 T5|x|conflicts & dominance|V7,V8
 T6|.|impossible & contradiction: waits for certified relaxations (D41, D42)|V9,V10
-T7|.|`share` checks|V11
+T7|x|`share` checks|V11
 T8|x|exit code selection per `.:V8`|-
 
 ## §B BUGS

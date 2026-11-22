@@ -202,6 +202,10 @@ fn load(lenses: &str, given: &str) -> Result<(Vec<Puzzle>, Given, Vec<Loaded>), 
             brief,
         });
     }
+    let mut sides: Vec<(Vec<&Puzzle>, &Given)> = vec![(refs(&src), &data)];
+    sides.extend(out.iter().map(|l| (refs(&l.dst), &l.brief)));
+    let sides: Vec<(&[&Puzzle], &Given)> = sides.iter().map(|(c, g)| (c.as_slice(), *g)).collect();
+    lens::check_shares(&set.shares, &sides).map_err(|e| Stop(1, format!("{lenses}: {e}\n")))?;
     Ok((src, data, out))
 }
 
