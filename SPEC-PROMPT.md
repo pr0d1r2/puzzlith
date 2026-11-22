@@ -161,6 +161,27 @@ input (cannot parse).
    implementation, not inference, so decision 4 does not rule one out.
    Closes open question 2. Candidate for the paradigm.
 
+# Decisions, round 3 (2026-11-26): first consumer
+
+5. First consumer: the bio-pipelines puzzle board
+   (`base/hypothesis_agent.py`, `evaluate_and_advance_open_puzzles`, read
+   at upstream `2e442de`). There, a puzzle is a fixed four-role template
+   (M1 Anchor, M2 Scissor, M3 Sink, M4 Beacon) placed in one regime
+   (temperature, pH, salt), with one condition and one SQL gate per
+   role. The notation must be able to state that template, its 5
+   instances, and the mapping between instances in different regimes.
+   Local.
+6. A slot's verdict must come from running its gate, never from a value
+   written by hand. Today 3 of the 4 gate verdicts per puzzle are literals
+   in the Python spec, the gate strings are stored but never run, and some
+   are not valid SQL. The notation compiles each rule to an executable
+   gate. Following decision 4, this is code, not an LLM. Local.
+7. Second gap round, on index topology: layered centroids, register
+   bounds, Morton octree and interval envelopes. Each recasting there
+   (dense ANN search into atom spheres, Tanimoto, interval IoU) becomes a
+   catalogue mapping with explicit `drops`. For example, approximate
+   nprobe modes drop exact recall. Pending owner go-ahead. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -201,3 +222,20 @@ input (cannot parse).
    as Gray code, scheduling as colouring) shipped as examples and tests?
 8. Library crate plus CLI, or CLI only?
 9. Public on GitHub from the start, or private until the spec run?
+10. Hard versus soft gates. Should every rule declare `hard` (fails to
+    zero) or `graded` (a factor), with the tool refusing a graded rule
+    named as a gate? In the upstream fold gate, TM 0.333 gives factor
+    0.544, not zero.
+11. Conservation and flow invariants (mass sums to S0; the sink outruns
+    upstream, kcat2 > kcat1) as a first-class rule kind?
+12. "No transform, no pass": does a mapping that keeps the source
+    unchanged count, or must at least one role transform?
+13. Identity across puzzles. May one protein fill slots in several
+    puzzles, or hold two incompatible roles? Upstream does both today
+    (V5TNY2, A0A897MT85) and has no rule for it.
+14. Two-stage gates: a cheap filter with a provable bound, then an exact
+    check. Is the bound a declared part of the rule, so the tool can say
+    whether a stage loses recall?
+15. Source attribution. The ideas come from one upstream author's public
+    posts. Name the posts and author in this file, or state the ideas
+    anonymously (the paradigm's habit)?
