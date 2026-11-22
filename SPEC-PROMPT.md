@@ -187,6 +187,8 @@ puzzle fmt    exam-schedule.puz             # canonical layout, one form only
 puzzle split  sink.lenses                   # one brief per lens: target puzzle, nothing else
 puzzle gather sink.lenses results/          # map each result back, check, print vectors
                                             # (background priority; --foreground opts out)
+puzzle gather --confirm sink.lenses results/ # also run every measure implementation, mark confirmed
+puzzle check  --cross measures/             # every measure implementation must agree
 puzzle extend sink-to-centroids.map         # skeleton of an extension from the mapping's adds
 ```
 
@@ -452,6 +454,19 @@ input (cannot parse).
     class on macOS, which schedules them on efficiency cores, and
     `nice` on Linux. `--foreground` opts out. Priority changes only
     speed, never results. Local.
+
+36. A measure may declare more than one implementation: the same
+    algorithm on other hardware, or an independent algorithm for the
+    same quantity. They exist to confirm a value, never to vote on it.
+    `puzzle check --cross` runs every implementation of every measure
+    and refuses when two differ beyond the declared exactness (decision
+    31); it runs in CI and whenever a measure is added. `puzzle gather
+    --confirm` does the same for a gather, and each vector component
+    then reads `confirmed` (all implementations agree), `single` (only
+    one exists) or refuses with every implementation's value. The tool
+    never averages, votes or picks one. Agreement is evidence, not
+    proof: independent implementations tend to fail on the same inputs.
+    Local.
 
 # Non-goals
 
