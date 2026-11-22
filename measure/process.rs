@@ -4,6 +4,15 @@
 
 use super::{Context, Measure, Output, Registry};
 use crate::eval::Value;
+use crate::exact::Rational;
+use crate::syntax::ast::Name;
+use crate::syntax::{print_fill, print_given};
+use serde_json::{Value as Json, json};
+use sha2::{Digest, Sha256};
+use std::io::Write;
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
 
 /// One allowlisted executable.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,23 +25,178 @@ pub struct ProcessMeasure {
     pub timeout: u64,
 }
 
+/// An I/O result with its error as text.
+fn sys<T>(r: std::io::Result<T>) -> Result<T, String> {
+    r.map_err(|e| e.to_string())
+}
+
 /// SHA-256 of a file, lowercase hex.
 pub fn sha256_hex(path: &str) -> Result<String, String> {
-    let _ = path;
-    todo!()
+    let bytes = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
+    Ok(Sha256::digest(&bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect())
+}
+
+fn input(v: &Value) -> Json {
+    match v {
+        Value::Elem(n) => json!({ "elem": n.0 }),
+        Value::Func(n) => json!({ "func": n.0 }),
+        Value::Num(q) => json!({ "num": q.to_string() }),
+        Value::Real(i) => json!({ "real": [i.lo(), i.hi()] }),
+    }
+}
+
+fn output(v: &Json) -> Result<Output, String> {
+    if let Some(text) = v.get("exact").and_then(Json::as_str) {
+        return Rational::parse(text)
+            .map(Output::Exact)
+            .map_err(|e| format!("`{text}`: {e:?}"));
+    }
+    v.get("float")
+        .and_then(Json::as_f64)
+        .map(Output::Float)
+        .ok_or_else(|| format!("{v} is neither `exact` nor `float`"))
+}
+
+/// A fresh, empty working directory for one run.
+fn workdir() -> Result<std::path::PathBuf, String> {
+    static RUNS: AtomicU64 = AtomicU64::new(0);
+    let k = RUNS.fetch_add(1, Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("puzzle-measure-{}-{k}", std::process::id()));
+    sys(std::fs::create_dir_all(&dir))?;
+    Ok(dir)
+}
+
+impl ProcessMeasure {
+    /// Runs the executable once on `request`, returning its stdout.
+    fn call(&self, request: &str) -> Result<Vec<u8>, String> {
+        if sha256_hex(&self.path)? != self.sha256 {
+            return Err(format!(
+                "`{}` does not match its allowlisted sha256",
+                self.path
+            ));
+        }
+        let dir = workdir()?;
+        let child = Command::new(&self.path)
+            .env_clear()
+            .current_dir(&dir)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn();
+        let mut child = sys(child).map_err(|e| format!("`{}`: {e}", self.path))?;
+        // Stdout drains on its own thread, so a measure that answers before
+        // reading all its input cannot stall on a full pipe.
+        let mut stdout = child.stdout.take().ok_or("no stdout pipe")?;
+        let reader = std::thread::spawn(move || {
+            let mut buf = Vec::new();
+            std::io::Read::read_to_end(&mut stdout, &mut buf).map(|_| buf)
+        });
+        // A measure that exits before reading its request closes the pipe;
+        // its exit status decides, not the write.
+        let _ = child
+            .stdin
+            .take()
+            .map(|mut s| s.write_all(request.as_bytes()));
+        let start = Instant::now();
+        let status = loop {
+            if let Some(status) = sys(child.try_wait())? {
+                break status;
+            }
+            if start.elapsed() > Duration::from_secs(self.timeout) {
+                let _ = child.kill();
+                let _ = child.wait();
+                let _ = std::fs::remove_dir_all(&dir);
+                return Err(format!(
+                    "`{}` timed out after {} s",
+                    self.path, self.timeout
+                ));
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        };
+        // A read that failed leaves no output, which then fails as non-JSON.
+        let out = reader.join().ok().and_then(Result::ok).unwrap_or_default();
+        let _ = std::fs::remove_dir_all(&dir);
+        if !status.success() {
+            return Err(format!("`{}` exited with {status}", self.path));
+        }
+        Ok(out)
+    }
 }
 
 impl Measure for ProcessMeasure {
     fn eval_batch(&self, ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
-        let _ = (ctx, args);
-        todo!()
+        let request = json!({
+            "v": 1,
+            "given": print_given(ctx.given),
+            "fill": print_fill(ctx.fill),
+            "inputs": args.iter().map(input).collect::<Vec<_>>(),
+        });
+        let stdout = self.call(&request.to_string())?;
+        let response: Json = serde_json::from_slice(&stdout)
+            .map_err(|e| format!("`{}` did not answer JSON: {e}", self.path))?;
+        let values = response
+            .get("values")
+            .and_then(Json::as_array)
+            .ok_or_else(|| format!("`{}` answered no `values`", self.path))?;
+        if values.len() != args.len() {
+            return Err(format!(
+                "`{}` answered {} values for {} inputs",
+                self.path,
+                values.len(),
+                args.len()
+            ));
+        }
+        values.iter().map(output).collect()
     }
 }
 
 impl Registry {
     /// Every `allow` line of an allowlist file, as a `ProcessMeasure`.
     pub fn from_allowlist(file: &str, text: &str) -> Result<Self, String> {
-        let _ = (file, text);
-        todo!()
+        let mut lines = text.lines();
+        if lines.next() != Some(crate::syntax::lex::VERSION_LINE)
+            || lines.next() != Some("measures")
+        {
+            return Err(format!(
+                "{file}: expected `puzzle-notation 1` then `measures`"
+            ));
+        }
+        let mut r = Self::default();
+        for (k, line) in lines.enumerate() {
+            let words: Vec<&str> = line.split_whitespace().collect();
+            let [
+                "allow",
+                name,
+                "=",
+                path,
+                hash,
+                "licence",
+                _,
+                "timeout",
+                secs,
+            ] = words.as_slice()
+            else {
+                return Err(format!(
+                    "{file}:{}: expected `allow <name> = <path> sha256-<hex> licence <spdx> timeout <seconds>`",
+                    k + 3
+                ));
+            };
+            let sha256 = hash.strip_prefix("sha256-").unwrap_or(hash).to_owned();
+            let timeout = secs
+                .parse()
+                .map_err(|_| format!("{file}:{}: `{secs}` is not whole seconds", k + 3))?;
+            r.register(
+                Name((*name).to_owned()),
+                Box::new(ProcessMeasure {
+                    path: (*path).to_owned(),
+                    sha256,
+                    timeout,
+                }),
+            );
+        }
+        Ok(r)
     }
 }

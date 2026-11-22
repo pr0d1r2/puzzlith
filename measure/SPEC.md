@@ -54,7 +54,7 @@ V10: timeout | crash → refusal (exit 1), ⊥ a verdict.
 
 id|status|task|cites
 T1|x|trait & in-process registry|V3
-T2|.|process wire, env clearing, allowlist & hash check|V1,V10
+T2|x|process wire, env clearing, allowlist & hash check|V1,V10
 T3|x|exactness check: two-run hash / tolerance|V2,V4
 T4|x|ladder escalation|V5
 T5|x|cross & reference checks|V6

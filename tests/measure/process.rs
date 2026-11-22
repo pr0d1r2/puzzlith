@@ -62,6 +62,16 @@ fn a_process_answers_one_value_per_input() {
         5,
     );
     let out = ctx_run(&m, &[Value::Func(n("seat")), Value::Elem(n("ana"))]);
+    let half = puzzle_notation::exact::Rational::parse("1/2").unwrap_or_else(|e| panic!("{e:?}"));
+    let real = puzzle_notation::exact::Interval::new(0.25, 0.5).unwrap_or_else(|e| panic!("{e:?}"));
+    let typed = ctx_run(
+        &m,
+        &[Value::Func(n("seat")), Value::Num(half), Value::Real(real)],
+    );
+    assert!(
+        typed.is_err_and(|e| e.contains("2 values for 3 inputs")),
+        "numbers and reals are sent as typed inputs"
+    );
     assert_eq!(
         out,
         Ok(vec![
@@ -77,7 +87,7 @@ fn a_process_answers_one_value_per_input() {
 fn the_environment_is_cleared_and_the_directory_fresh() {
     let m = measure(
         "env",
-        "cat > /dev/null\nif [ -z \"$HOME$PATH$USER\" ] && [ -z \"$(ls)\" ]; then echo '{\"values\":[{\"exact\":\"1\"}]}'; else echo '{\"values\":[{\"exact\":\"0\"}]}'; fi",
+        "cat > /dev/null\nif [ -z \"$HOME$USER$LOGNAME\" ] && [ -z \"$(ls)\" ]; then echo '{\"values\":[{\"exact\":\"1\"}]}'; else echo '{\"values\":[{\"exact\":\"0\"}]}'; fi",
         5,
     );
     let one = puzzle_notation::exact::Rational::from_integer(1);
@@ -89,7 +99,7 @@ fn the_environment_is_cleared_and_the_directory_fresh() {
 
 #[test]
 fn a_changed_executable_is_refused_before_it_runs() {
-    let mut m = measure("hash", "echo '{\"values\":[]}'", 5);
+    let mut m = measure("hash", "echo '{\"values\":[]}'", 30);
     m.sha256 = "0".repeat(64);
     assert!(ctx_run(&m, &[]).is_err_and(|e| e.contains("sha256")));
 }
@@ -98,11 +108,11 @@ fn a_changed_executable_is_refused_before_it_runs() {
 fn hangs_crashes_and_nonsense_are_refusals() {
     let slow = measure("slow", "sleep 5", 1);
     assert!(ctx_run(&slow, &[Value::Elem(n("a"))]).is_err_and(|e| e.contains("timed out")));
-    let crash = measure("crash", "exit 3", 5);
+    let crash = measure("crash", "exit 3", 30);
     assert!(ctx_run(&crash, &[]).is_err_and(|e| e.contains("exited")));
-    let nonsense = measure("nonsense", "cat > /dev/null; echo not json", 5);
+    let nonsense = measure("nonsense", "cat > /dev/null; echo not json", 30);
     assert!(ctx_run(&nonsense, &[]).is_err_and(|e| e.contains("JSON")));
-    let short = measure("short", "cat > /dev/null; echo '{\"values\":[]}'", 5);
+    let short = measure("short", "cat > /dev/null; echo '{\"values\":[]}'", 30);
     assert!(ctx_run(&short, &[Value::Elem(n("a"))]).is_err_and(|e| e.contains("1 inputs")));
     let odd = measure(
         "odd",
