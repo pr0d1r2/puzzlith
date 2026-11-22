@@ -1,0 +1,17 @@
+# Per-path token CHAIN ceilings, gated by `sherd budget` (itok format).
+# Measured 2026-11-27 right after the spec run; each ceiling is the
+# measured chain plus about 15%, rounded up to 100. A raise is a reviewed
+# decision, never a drift.
+
+SPEC.md    3000
+canon      3500
+cli        3300
+eval       3400
+exact      3600
+lens       3700
+map        3600
+measure    3800
+oracle     3400
+suggest    3200
+syntax     3900
+synth      3400
