@@ -260,7 +260,7 @@ fn undecided_reals_exit_5_and_a_ladder_decides() {
         "{text}"
     );
     assert!(
-        text.contains("  values\n    colouring doubt(seat) 0.75\n"),
+        text.contains("  values\n") && text.contains("    colouring doubt(seat) 0.75\n"),
         "{text}"
     );
     assert_eq!(exit_code(&r), 5);
@@ -294,4 +294,110 @@ fn two_lenses_conflict_and_one_dominates() {
     );
     assert!(text.contains("  dominates first over second"), "{text}");
     assert_eq!(exit_code(&r), 0);
+}
+
+#[test]
+fn failing_targets_ladders_gaps_and_connectives() {
+    let extra = concat!(
+        "  find spare: Kid -> Kid\n",
+        "  measure slow: (Kid -> Table) -> Real ladder (f32 within 0.5, exact) by table-calm\n",
+        "  target slow(seat) >= 1/2, forall k: Kid. spare(k) = k\n",
+        "  target loudness(seat) <= 6 and (calm(seat) >= 0 or loudness(seat) + 1 > 0) => loudness(seat) >= 0\n",
+        "  measure scaled: Rational -> Real within 0.1 by table-calm\n",
+        "  target scaled(3) >= 0\n",
+    );
+    let w = world(extra);
+    let b = brief(&w.map, &[&w.party], &w.given).unwrap_or_else(|e| panic!("{e}"));
+    let crowded = answer("n1 one, n2 one, n3 one, n4 one");
+    let original = Original {
+        puzzles: vec![&w.sunny, &w.party],
+        given: &w.sunny_given,
+        registry: &w.registry,
+    };
+    let r = gather(&original, &[input(&w, &b, Some(&crowded), "colouring")])
+        .unwrap_or_else(|e| panic!("{e}"));
+    let text = print_report(&r);
+    for line in [
+        "    target loudness(seat) <= 6 fail exact single step 1",
+        "    target slow(seat) >= 1/2 pass exact single step 2",
+        "    target forall k: Kid. spare(k) = k unanswered exact single step 1",
+        "pass exact single step 1",
+        "    hint LikesSun, Sunny, sun, loudness, spare",
+    ] {
+        assert!(text.contains(line), "missing {line:?} in:\n{text}");
+    }
+}
+
+#[test]
+fn a_lens_from_outside_the_original_is_refused() {
+    let w = world("");
+    let b = brief(&w.map, &[&w.party], &w.given).unwrap_or_else(|e| panic!("{e}"));
+    let original = Original {
+        puzzles: vec![&w.colouring],
+        given: &b,
+        registry: &w.registry,
+    };
+    let r = gather(&original, &[input(&w, &b, None, "colouring")]);
+    assert!(r.is_err_and(|e| e.contains("which the original does not include")));
+    assert!(
+        gather(
+            &Original {
+                puzzles: vec![],
+                given: &b,
+                registry: &w.registry
+            },
+            &[]
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn numeric_answers_are_checked_against_their_sorts_only() {
+    let w = world("");
+    let numeric = check_puzzle("n.puz", "puzzle-notation 1\npuzzle graph-colouring\n  sort Node\n  find score: Node -> Int\n  goal score\n", None)
+        .unwrap_or_else(|r| panic!("{r:?}"));
+    let b = brief(&w.map, &[&w.party], &w.given).unwrap_or_else(|e| panic!("{e}"));
+    let fill = parse_fill(
+        "f",
+        "puzzle-notation 1\nfill graph-colouring\n  score = n1 3\n",
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    let mut lens_input = input(&w, &b, Some(&fill), "numeric");
+    lens_input.puzzles = vec![&numeric];
+    let original = Original {
+        puzzles: vec![&w.party],
+        given: &w.given,
+        registry: &w.registry,
+    };
+    assert!(gather(&original, &[lens_input]).is_ok());
+}
+
+#[test]
+fn every_direction_prints() {
+    let w = world("");
+    let b = brief(&w.map, &[&w.party], &w.given).unwrap_or_else(|e| panic!("{e}"));
+    let fill = answer("n1 one, n2 two, n3 one, n4 two");
+    let original = Original {
+        puzzles: vec![&w.party],
+        given: &w.given,
+        registry: &w.registry,
+    };
+    for (d, word) in [
+        (maps::Direction::Relaxation, "relaxation"),
+        (maps::Direction::Restriction, "restriction"),
+        (maps::Direction::Mixed, "mixed"),
+    ] {
+        let report = MapReport {
+            direction: d,
+            ..w.report.clone()
+        };
+        let mut i = input(&w, &b, Some(&fill), "colouring");
+        i.report = &report;
+        let r = gather(&original, &[i]).unwrap_or_else(|e| panic!("{e}"));
+        assert!(
+            print_report(&r).contains(&format!("    direction {word}\n")),
+            "{word}"
+        );
+    }
 }

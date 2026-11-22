@@ -6,6 +6,7 @@ use crate::eval::{self, Value};
 use crate::exact::{ExactError, Interval, Rational, exact_dot};
 use crate::syntax::ast::{Atom, Decl, Exactness, Fill, Given, GivenLine, Name, Number, Puzzle};
 use num_bigint::BigInt;
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 /// The spec node this module implements: its directory name.
@@ -60,6 +61,21 @@ pub struct Bound<'a> {
     decls: BTreeMap<Name, (Name, Exactness)>,
     ctx: Context<'a>,
     step: usize,
+    log: RefCell<Vec<Call>>,
+}
+
+/// One measure call `Bound` served: the measure, its argument, its raw
+/// output and the tolerance applied, kept for the report's raw values.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Call {
+    /// The measure.
+    pub measure: Name,
+    /// Its argument.
+    pub arg: Value,
+    /// Its output before exactness applied.
+    pub output: Output,
+    /// The tolerance applied, `None` when exact.
+    pub within: Option<Number>,
 }
 
 impl<'a> Bound<'a> {
@@ -83,7 +99,13 @@ impl<'a> Bound<'a> {
             decls,
             ctx,
             step,
+            log: RefCell::new(Vec::new()),
         }
+    }
+
+    /// Every call served so far, in order.
+    pub fn calls(&self) -> Vec<Call> {
+        self.log.borrow().clone()
     }
 
     /// How many steps measure `name` has: its ladder's length, else 1.
@@ -121,6 +143,12 @@ impl eval::Measures for Bound<'_> {
             .into_iter()
             .next()
             .ok_or("a measure returned no value")?;
+        self.log.borrow_mut().push(Call {
+            measure: name.clone(),
+            arg: arg.clone(),
+            output: first.clone(),
+            within: tolerance.cloned(),
+        });
         value(first, tolerance)
     }
 }

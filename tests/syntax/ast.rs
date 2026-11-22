@@ -69,3 +69,10 @@ fn atoms_are_ordered() {
     v.sort();
     assert_eq!(v[0], Atom::Name(n("blue")));
 }
+
+#[test]
+fn atoms_read_as_written() {
+    use puzzle_notation::syntax::ast::{Atom, Number};
+    assert_eq!(Atom::Name(n("red")).text(), "red");
+    assert_eq!(Atom::Number(Number("-1/2".to_owned())).text(), "-1/2");
+}

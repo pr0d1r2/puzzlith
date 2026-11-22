@@ -166,6 +166,15 @@ fn a_ladder_climbs_to_its_exact_step() {
         (bound.steps(&n("calm")), bound.steps(&n("loudness"))),
         (2, 1)
     );
+    let v = puzzle_notation::eval::Measures::value(&bound, &n("calm"), &Value::Func(n("seat")));
+    assert!(v.is_ok());
+    let calls = bound.calls();
+    assert_eq!(calls.len(), 1);
+    assert_eq!(
+        (calls[0].measure.clone(), calls[0].output.clone()),
+        (n("calm"), Output::Float(5.95))
+    );
+    assert_eq!(calls[0].within, Some(Number("0.1".to_owned())));
 }
 
 #[test]

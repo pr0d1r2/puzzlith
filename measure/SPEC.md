@@ -30,6 +30,7 @@ sib|suggest|optional lens-suggestion companion, local model
 
 - lib: trait `Measure { eval_batch(&Context, &[Value]) -> Result<Vec<Output>, String> }`; `Context` = the given data & the fill; `Output` = `Exact(Rational)` | `Float(f64)`
 - lib: `Registry` = implementations by name; `Bound::new(&Registry, &[&Puzzle], ctx)` implements `eval::Measures` for one ladder step, turning each output into a `Value` by the declared exactness: exact → `Num`, `within q` → `Real([v - q, v + q])`, so `eval` decides undecided (V4)
+- lib: `Bound::calls()`: every call served, w/ its raw output & tolerance, for the report's raw values
 - lib: `check_twice(..)` (V2) · `cross(..) -> Confirmation` = `Single` | `Confirmed` (V6) · `worst_difference(..)` against a reference (V6)
 - lib: catalogue: `GroupMax` (largest per-group sum of a given function under a find: `table-noise`) · `tanimoto(&[i64], &[i64])` · `interval_iou((i64, i64), (i64, i64))`, exact (V9)
 - proc: request `{"v":1,"measure":<name>,"givens":{..},"inputs":[..]}` → response `{"values":[..],"witnesses"?:[..]}`

@@ -297,6 +297,16 @@ pub enum Atom {
     Number(Number),
 }
 
+impl Atom {
+    /// As written: the element's name or the number's text.
+    pub fn text(&self) -> &str {
+        match self {
+            Self::Name(n) => &n.0,
+            Self::Number(q) => &q.0,
+        }
+    }
+}
+
 /// A `.fill` file: one line per find (D53).
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Fill {

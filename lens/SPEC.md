@@ -49,14 +49,14 @@ V11: `share` lines checked: sorts declared & both givens list same element names
 ## §T TASKS
 
 id|status|task|cites
-T1|.|`split` & brief layout|V1
-T2|.|fill parse & checks|V2
-T3|.|map back & check on original|V3,V4,V5
-T4|.|report writer|V6
-T5|.|conflicts & dominance|V7,V8
-T6|.|impossible & contradiction|V9,V10
-T7|.|`share` checks|V11
-T8|.|exit code selection per `.:V8`|-
+T1|x|`split` & brief layout|V1
+T2|x|fill parse & checks|V2
+T3|x|map back & check on original|V3,V4,V5
+T4|x|report writer|V6
+T5|x|conflicts & dominance|V7,V8
+T6|x|impossible & contradiction|V9,V10
+T7|x|`share` checks|V11
+T8|x|exit code selection per `.:V8`|-
 
 ## §B BUGS
 
