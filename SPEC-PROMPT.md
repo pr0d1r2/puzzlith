@@ -490,6 +490,23 @@ input (cannot parse).
     than the margin. An undecided component keeps `resolved` false.
     Local.
 
+39. Precision is escalated only where it is needed. A measure may
+    declare a precision ladder, cheapest step first, each step with its
+    own tolerance checked by decision 38, for example
+    `measure tm: Protein -> Real ladder (f32 within 0.001, f64 within
+    1e-9, exact)`. `gather` runs the first step on the whole batch,
+    then re-runs only the components that read `undecided` (decision
+    38), or whose implementations disagree (decision 36), on the next
+    step, until each is decided or the ladder ends; then it stays
+    `undecided`. An interval result decides a component only when the
+    whole interval lies on one side of the bound. The report names the
+    step that decided each component. Since every step's tolerance is
+    honest, a step can say "unsure" but never the wrong verdict, so the
+    verdict does not depend on the step that reached it. This is the
+    filter-then-exact pattern of robust geometric predicates (Shewchuk,
+    1997), and the precision counterpart of the two-stage gates of
+    decision 28; unlike those, it loses no recall and is in v1. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
