@@ -9,7 +9,7 @@ pub mod lex;
 pub mod parse;
 pub mod print;
 
-pub use check::{check_given, check_puzzle};
+pub use check::{check_fill, check_given, check_puzzle};
 pub use parse::{parse_fill, parse_given, parse_lenses, parse_map, parse_none, parse_puzzle};
 pub use print::{
     fmt, print_fill, print_formula, print_given, print_lenses, print_map, print_none, print_puzzle,

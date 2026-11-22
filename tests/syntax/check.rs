@@ -1,7 +1,7 @@
 //! Mirror test for `syntax/check.rs` (syntax V4, V8, V9).
 
 use puzzle_notation::syntax::ast::{Puzzle, Refusal};
-use puzzle_notation::syntax::{check_given, check_puzzle};
+use puzzle_notation::syntax::{check_fill, check_given, check_puzzle};
 
 fn fixture(name: &str) -> String {
     let path = format!("{}/tests/fixtures/party/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -193,4 +193,103 @@ fn base_and_data_mismatches() {
             "{extra:?}: {r:?}"
         );
     }
+}
+
+/// `body` as a fill of `puzzle`, checked against the party chain and data.
+fn fill_of(puzzle: &str, body: &str) -> Result<(), String> {
+    let p = party();
+    let g = check_given(&[&p], "party.given", &fixture("party.given"))
+        .unwrap_or_else(|r| panic!("{r:?}"));
+    let text = format!("puzzle-notation 1\nfill {puzzle}\n{body}");
+    check_fill(&[&p], &g, "a.fill", &text)
+        .map(|_| ())
+        .map_err(|r| format!("{}:{}:{}: {}", r.file, r.pos.line, r.pos.col, r.reason))
+}
+
+#[test]
+fn a_fill_is_refused_at_the_line_that_breaks_it() {
+    let planted = fixture("party.fill");
+    let body = planted.splitn(3, '\n').nth(2).unwrap_or_default();
+    assert_eq!(fill_of("party-tables", body), Ok(()));
+    assert_eq!(
+        fill_of("party-tables", "  seat = ana red\n"),
+        Ok(()),
+        "a partial fill"
+    );
+    let cases = [
+        (
+            "graph-colouring",
+            "  seat = ana red\n",
+            "a.fill:2:1: this fill is for `graph-colouring`, not `party-tables`",
+        ),
+        (
+            "party-tables",
+            "  seat = ana red\n  hue = ana red\n",
+            "a.fill:4:3: `hue` is not a find of `party-tables`",
+        ),
+        (
+            "party-tables",
+            "  seat = ana red\n  seat = ben blue\n",
+            "a.fill:4:3: `seat` listed twice",
+        ),
+        (
+            "party-tables",
+            "  seat = eve red\n",
+            "a.fill:3:3: `eve` is not an element of `Kid`",
+        ),
+        (
+            "party-tables",
+            "  seat = ana purple\n",
+            "a.fill:3:3: `purple` is not an element of `Table`",
+        ),
+        (
+            "party-tables",
+            "  seat = ana red, ana blue\n",
+            "a.fill:3:3: `ana` has two values in `seat`",
+        ),
+        (
+            "party-tables",
+            "  seat = ana 3\n",
+            "a.fill:3:3: `seat` maps into `Table`: `ana` needs an element, not 3",
+        ),
+    ];
+    for (puzzle, body, says) in cases {
+        assert_eq!(fill_of(puzzle, body), Err(says.to_owned()), "{body}");
+    }
+}
+
+#[test]
+fn a_number_find_needs_numbers_of_its_type() {
+    let p = check_puzzle(
+        "n.puz",
+        "puzzle-notation 1\npuzzle n\n  sort S\n  find size: S -> Int\n  find share: S -> Rational\n",
+        None,
+    )
+    .unwrap_or_else(|r| panic!("{r:?}"));
+    let g = check_given(&[&p], "n.given", "puzzle-notation 1\ngiven n\n  S = a\n")
+        .unwrap_or_else(|r| panic!("{r:?}"));
+    let fill = |body: &str| {
+        check_fill(
+            &[&p],
+            &g,
+            "n.fill",
+            &format!("puzzle-notation 1\nfill n\n{body}"),
+        )
+        .map(|_| ())
+        .map_err(|r| r.reason)
+    };
+    assert_eq!(fill("  size = a 3\n  share = a 1/2\n"), Ok(()));
+    assert_eq!(
+        fill("  size = a big\n"),
+        Err("`size` maps into `Int`: `a` needs a number, not `big`".to_owned())
+    );
+    assert_eq!(
+        fill("  size = a 1/2\n"),
+        Err("`size` maps into `Int`: `a` needs an integer, not 1/2".to_owned())
+    );
+    assert!(
+        check_fill(&[], &g, "n.fill", "puzzle-notation 1\nfill n\n")
+            .is_err_and(|r| r.reason == "no puzzle to check this fill against")
+    );
+    assert!(check_fill(&[&p], &g, "n.fill", "puzzle-notation 1\nnonsense\n").is_err());
 }

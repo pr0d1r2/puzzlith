@@ -334,6 +334,16 @@ pub fn check_given(puzzles: &[&Puzzle], file: &str, text: &str) -> Result<Given,
     Ok(g)
 }
 
+/// Parses a fill and checks it fits `puzzles` and the data it answers.
+pub fn check_fill(
+    _puzzles: &[&Puzzle],
+    _given: &Given,
+    _file: &str,
+    _text: &str,
+) -> Result<Fill, Refusal> {
+    todo!("syntax T8")
+}
+
 /// The declarations given data must fit, and what has been listed so far.
 struct Data {
     sorts: Vec<Name>,
