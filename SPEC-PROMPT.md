@@ -585,6 +585,19 @@ input (cannot parse).
     (decision 21) ships its own planting rule; synthesis for arbitrary
     puzzles waits for v2. Local.
 
+46. A mapping says how the elements of each mapped sort correspond:
+    either a list, `elements ana => n1, ben => n2`, or `elements same`,
+    stated explicitly, when the names match. `split` translates the given
+    data through it, so each lens brief carries its own data. `gather`
+    maps a fill back through it: for a gap `f: A -> B` mapped to
+    `g: A' -> B'`, the original answer is `f(a) = back(g(forth(a)))`.
+    So the element map of a gap's domain sort may be many-to-one (with
+    the lost distinctions in `drops`, decision 18), but the map of its
+    codomain sort must be one-to-one, or `back` does not exist; the tool
+    refuses a lens that breaks this. A fill that uses an element with no
+    way back (a colour the original has no table for) is refused, naming
+    the element. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
