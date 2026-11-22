@@ -297,6 +297,11 @@ input (cannot parse).
     reports both fills and their vectors and chooses neither. Closes
     open question 19. Local.
 
+15. Ideas from other people's public work are stated anonymously, in
+    the paradigm's habit (open question 15). This file names no author
+    and links no post; it may name public repositories that serve as
+    examples. Closes open question 15. Local.
+
 # Non-goals
 
 - Solving puzzles. The tool checks statements and mappings; a solver can
@@ -347,9 +352,7 @@ input (cannot parse).
 14. Two-stage gates: a cheap filter with a provable bound, then an exact
     check. Is the bound a declared part of the rule, so the tool can say
     whether a stage loses recall?
-15. Source attribution. The ideas come from one upstream author's public
-    posts. Name the posts and author in this file, or state the ideas
-    anonymously (the paradigm's habit)?
+15. Closed by decision 15.
 16. Closed by decision 11.
 17. Closed by decision 12.
 18. Closed by decision 13.
