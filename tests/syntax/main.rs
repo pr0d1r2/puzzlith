@@ -4,6 +4,7 @@
 mod ast;
 mod lex;
 mod parse;
+mod print;
 
 use puzzle_notation::syntax;
 
