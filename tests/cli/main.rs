@@ -349,18 +349,84 @@ fn check_cross_reruns_every_call_by_every_implementation() {
 }
 
 #[test]
-fn usage_errors_exit_2() {
-    for args in [
-        vec![],
-        vec!["nonsense"],
-        vec!["check"],
-        vec!["fmt", "--check"],
-        vec!["split", "a"],
-        vec!["gather", "a", "b"],
+fn help_lists_every_form_with_its_purpose() {
+    let (code, out, err) = run(&["help"]);
+    assert_eq!((code, err.as_str()), (0, ""));
+    let mut lines = out.lines();
+    assert_eq!(lines.next(), Some("usage: puzzle <command> <arguments>"));
+    let forms: Vec<&str> = lines.collect();
+    for cmd in [
+        "check", "fmt", "split", "gather", "synth", "extend", "show", "help",
     ] {
-        let (code, _, err) = run(&args);
-        assert_eq!(code, 2, "{args:?}");
-        assert!(err.contains("usage"), "{args:?}: {err}");
+        assert!(
+            forms
+                .iter()
+                .any(|l| l.starts_with(&format!("  puzzle {cmd} "))
+                    || *l == format!("  puzzle {cmd}")
+                    || l.starts_with(&format!("  puzzle {cmd}  "))),
+            "{cmd} missing from:\n{out}"
+        );
+    }
+    for l in &forms {
+        assert!(l.starts_with("  puzzle "), "{l}");
+        assert!(l.contains("   "), "a form and its purpose: {l}");
+    }
+    assert_eq!(
+        run(&[]),
+        (2, String::new(), out),
+        "no command prints the usage"
+    );
+}
+
+#[test]
+fn argument_errors_say_what_was_wrong_and_show_that_command() {
+    let (_, usage, _) = run(&["help"]);
+    let (code, out, err) = run(&["frob", "x"]);
+    assert_eq!((code, out.as_str()), (2, ""));
+    assert_eq!(err, format!("puzzle: unknown command `frob`\n{usage}"));
+    for (args, first, cmd) in [
+        (
+            vec!["check"],
+            "puzzle: `check` cannot run with no arguments",
+            "check",
+        ),
+        (
+            vec!["fmt", "--check"],
+            "puzzle: `fmt` cannot run with: --check",
+            "fmt",
+        ),
+        (
+            vec!["split", "a"],
+            "puzzle: `split` cannot run with: a",
+            "split",
+        ),
+        (
+            vec!["gather", "a", "b"],
+            "puzzle: `gather` cannot run with: a b",
+            "gather",
+        ),
+        (
+            vec!["synth", "x.puz", "3"],
+            "puzzle: `synth` cannot run with: x.puz 3",
+            "synth",
+        ),
+        (
+            vec!["check", "--deep", "3", "4", "x.puz"],
+            "puzzle: `check` cannot run with: --deep 3 4 x.puz",
+            "check",
+        ),
+    ] {
+        let (code, out, err) = run(&args);
+        assert_eq!((code, out.as_str()), (2, ""), "{args:?}");
+        let mut lines = err.lines();
+        assert_eq!(lines.next(), Some(first), "{args:?}");
+        assert_eq!(lines.next(), Some("usage:"), "{args:?}");
+        let forms: Vec<&str> = lines.collect();
+        assert!(!forms.is_empty(), "{args:?}");
+        for l in forms {
+            assert!(l.starts_with(&format!("  puzzle {cmd} ")), "{args:?}: {l}");
+            assert!(usage.contains(l), "{args:?}: {l} is a line of the usage");
+        }
     }
 }
 
