@@ -13,6 +13,7 @@ catalog: [
   catalog.nixfmt
   catalog.ripsecrets
   catalog.rustfmt
+  catalog.sherd
   catalog.statix
   catalog.taplo
   catalog.typos
