@@ -13,7 +13,7 @@ canon      3500
 cli        3800
 eval       3400
 exact      3600
-lens       3700
+lens       4200
 map        4000
 measure    4300
 oracle     3400
@@ -34,3 +34,6 @@ synth      3400
 
 # 2026-11-27: map raised 3600 -> 4000. Composition (T7) filled it to
 # 3,542 and `check --deep` (cli T4) adds the map's oracle pass.
+
+# 2026-11-27: lens raised 3700 -> 4200. Shares (T7) filled it to 3,661;
+# certified `impossible` (T6) states the claim file and its verdict.
