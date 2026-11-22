@@ -71,7 +71,7 @@ fn a_process_answers_one_value_per_input() {
         &[Value::Func(n("seat")), Value::Num(half), Value::Real(real)],
     );
     assert!(
-        typed.is_err_and(|e| e.contains("2 values for 3 inputs")),
+        typed.is_err_and(|e| e.contains("answered 2 values for 3 inputs")),
         "numbers and reals are sent as typed inputs"
     );
     assert_eq!(
@@ -99,40 +99,92 @@ fn the_environment_is_cleared_and_the_directory_fresh() {
     );
 }
 
+/// What a refusal of `m` starts with (measure V11).
+fn says(m: &ProcessMeasure) -> String {
+    format!("measure `{}` ({}): ", m.name.0, m.path)
+}
+
+/// `m`'s refusal on `args`, which it must refuse.
+fn refusal(m: &ProcessMeasure, args: &[Value]) -> String {
+    match ctx_run(m, args) {
+        Err(e) => e,
+        Ok(v) => panic!("{} answered {v:?}", m.name.0),
+    }
+}
+
 #[test]
 fn a_changed_executable_is_refused_before_it_runs() {
     let mut m = measure("hash", "echo '{\"values\":[]}'", 30);
     m.sha256 = "0".repeat(64);
-    assert!(ctx_run(&m, &[]).is_err_and(|e| e.contains("sha256")));
+    assert_eq!(
+        refusal(&m, &[]),
+        format!(
+            "{}the executable changed: its sha256 no longer matches the allowlist",
+            says(&m)
+        )
+    );
 }
 
 #[test]
-fn hangs_crashes_and_nonsense_are_refusals() {
-    let slow = measure("slow", "sleep 5", 1);
-    assert!(ctx_run(&slow, &[Value::Elem(n("a"))]).is_err_and(|e| e.contains("timed out")));
-    let crash = measure("crash", "exit 3", 30);
-    assert!(ctx_run(&crash, &[]).is_err_and(|e| e.contains("exited")));
+fn hangs_crashes_and_nonsense_are_refusals_that_say_which_and_why() {
+    let a = [Value::Elem(n("a"))];
+    let ab = [Value::Elem(n("a")), Value::Elem(n("b"))];
+    let cases: [(&str, &str, u64, &[Value], &str); 8] = [
+        ("slow", "sleep 5", 1, &a, "timed out after 1 s"),
+        (
+            "crash",
+            "cat > /dev/null; echo 'no table named red' >&2; exit 3",
+            30,
+            &[],
+            "exited with status 3: no table named red",
+        ),
+        ("silent-crash", "exit 4", 30, &[], "exited with status 4"),
+        (
+            "short",
+            "cat > /dev/null; echo '{\"values\":[]}'",
+            30,
+            &a,
+            "answered 0 values for 1 input",
+        ),
+        (
+            "long",
+            "cat > /dev/null; echo '{\"values\":[{\"exact\":\"1\"}]}'",
+            30,
+            &ab,
+            "answered 1 value for 2 inputs",
+        ),
+        (
+            "odd",
+            "cat > /dev/null; echo '{\"values\":[{\"exact\":\"1\"},{\"exact\":\"x\"}]}'",
+            5,
+            &ab,
+            "value 2: `x` is not a number: write an integer, n/d, a decimal or 1e-9",
+        ),
+        (
+            "other",
+            "cat > /dev/null; echo '{\"values\":[{\"other\":1}]}'",
+            5,
+            &a,
+            "value 1: {\"other\":1} has neither `exact` nor `float`",
+        ),
+        (
+            "empty",
+            "cat > /dev/null; echo '{}'",
+            5,
+            &[],
+            "answered no `values` list",
+        ),
+    ];
+    for (name, body, timeout, args, why) in cases {
+        let m = measure(name, body, timeout);
+        assert_eq!(refusal(&m, args), format!("{}{why}", says(&m)));
+    }
     let nonsense = measure("nonsense", "cat > /dev/null; echo not json", 30);
-    assert!(ctx_run(&nonsense, &[]).is_err_and(|e| e.contains("JSON")));
-    let short = measure("short", "cat > /dev/null; echo '{\"values\":[]}'", 30);
-    assert!(ctx_run(&short, &[Value::Elem(n("a"))]).is_err_and(|e| e.contains("1 inputs")));
-    let odd = measure(
-        "odd",
-        "cat > /dev/null; echo '{\"values\":[{\"exact\":\"x\"},{\"other\":1}]}'",
-        5,
-    );
-    assert!(ctx_run(&odd, &[Value::Elem(n("a")), Value::Elem(n("b"))]).is_err());
-    let other = measure(
-        "other",
-        "cat > /dev/null; echo '{\"values\":[{\"other\":1}]}'",
-        5,
-    );
+    let got = refusal(&nonsense, &[]);
     assert!(
-        ctx_run(&other, &[Value::Elem(n("a"))])
-            .is_err_and(|e| e.contains("neither `exact` nor `float`"))
+        got.starts_with(&format!("{}did not answer JSON: ", says(&nonsense))),
+        "{got}"
     );
-    let empty = measure("empty", "cat > /dev/null; echo '{}'", 5);
-    assert!(ctx_run(&empty, &[]).is_err_and(|e| e.contains("no `values`")));
     assert!(sha256_hex("/nonexistent/measure").is_err());
 }
 
@@ -145,8 +197,11 @@ fn an_executable_that_cannot_start_is_a_refusal() {
     std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o644);
     std::fs::set_permissions(&m.path, perms).unwrap_or_else(|e| panic!("{e}"));
     m.sha256 = sha256_hex(&m.path).unwrap_or_else(|e| panic!("{e}"));
-    let path = m.path.clone();
-    assert!(ctx_run(&m, &[]).is_err_and(|e| e.starts_with(&format!("`{path}`: "))));
+    let got = refusal(&m, &[]);
+    assert!(
+        got.starts_with(&format!("{}cannot start: ", says(&m))),
+        "{got}"
+    );
 }
 
 #[test]

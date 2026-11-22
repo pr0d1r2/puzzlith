@@ -336,13 +336,16 @@ fn every_failure_says_what_failed() {
     let value =
         |m: &str| puzzle_notation::eval::Measures::value(&bound, &n(m), &Value::Func(n("seat")));
     assert!(value("nowhere").is_err_and(|e| e.contains("not a declared measure")));
-    assert!(value("nan").is_err_and(|e| e.contains("NotFinite")));
+    assert!(value("nan").is_err_and(|e| e.contains("output NaN: not finite")));
     let args = [Value::Func(n("seat"))];
     let bad = Exactness::Within(Number("1/0".to_owned()));
-    assert!(check_twice(&Fixed(1.0), &ctx, &args, &bad).is_err_and(|e| e.contains("DivideByZero")));
+    assert!(
+        check_twice(&Fixed(1.0), &ctx, &args, &bad)
+            .is_err_and(|e| e.contains("tolerance `1/0`: division by zero"))
+    );
     assert!(
         check_twice(&Fixed(f64::NAN), &ctx, &args, &Exactness::Exact)
-            .is_err_and(|e| e.contains("NotFinite"))
+            .is_err_and(|e| e.contains("output NaN: not finite"))
     );
     let loud = |weight: &str, f: &Fill| {
         GroupMax { weight: n(weight) }.eval_batch(&Context { given: &g, fill: f }, &args)
@@ -374,7 +377,7 @@ fn every_failure_says_what_failed() {
         },
         &args,
     );
-    assert!(r.is_err_and(|e| e.contains("Malformed")));
+    assert!(r.is_err_and(|e| e.contains("`noise` of `ana` is `x`: not a number")));
 }
 
 /// Runs `m` on find `near` of `fill` (one `near = ..` line) over `given`.
