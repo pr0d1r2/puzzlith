@@ -2,7 +2,7 @@
 
 use puzzle_notation::eval::{Measures, Value};
 use puzzle_notation::measure::process::sha256_hex;
-use puzzle_notation::measure::{Context, Measure, Output, ProcessMeasure, Registry};
+use puzzle_notation::measure::{Context, Measure, Output, Priority, ProcessMeasure, Registry};
 use puzzle_notation::syntax::ast::{Fill, Given, Name};
 use std::path::{Path, PathBuf};
 
@@ -33,6 +33,7 @@ fn measure(test: &str, body: &str, timeout: u64) -> ProcessMeasure {
         path,
         sha256,
         timeout,
+        priority: Priority::Background,
     }
 }
 
@@ -158,7 +159,8 @@ fn an_allowlist_registers_its_processes() {
         "puzzle-notation 1\nmeasures\n  allow seven = {} sha256-{} licence MIT timeout 5\n",
         m.path, m.sha256
     );
-    let reg = Registry::from_allowlist("measures", &text).unwrap_or_else(|e| panic!("{e}"));
+    let reg = Registry::from_allowlist("measures", &text, Priority::Background)
+        .unwrap_or_else(|e| panic!("{e}"));
     let given = Given {
         puzzle: n("p"),
         lines: vec![],
@@ -187,7 +189,51 @@ fn an_allowlist_registers_its_processes() {
         "measures\n",
         "puzzle-notation 1\nmeasures\n  allow x = /p sha256-ab licence MIT timeout soon\n",
     ] {
-        assert!(Registry::from_allowlist("m", bad).is_err(), "{bad:?}");
+        assert!(
+            Registry::from_allowlist("m", bad, Priority::Background).is_err(),
+            "{bad:?}"
+        );
     }
     let _: Option<&dyn Measures> = None;
+}
+
+/// The niceness of process `pid`, as `ps` reports it.
+fn nice_of(pid: u32) -> String {
+    let out = std::process::Command::new("ps")
+        .args(["-o", "nice=", "-p", &pid.to_string()])
+        .output()
+        .unwrap_or_else(|e| panic!("{e}"));
+    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+}
+
+#[test]
+fn workers_start_in_the_background_unless_foreground() {
+    let mut m = measure(
+        "nice",
+        "cat > /dev/null; n=$(ps -o nice= -p $$ | tr -d ' '); echo \"{\\\"values\\\":[{\\\"exact\\\":\\\"$n\\\"}]}\"",
+        5,
+    );
+    let nice = |m: &ProcessMeasure| match ctx_run(m, &[Value::Elem(n("a"))]).as_deref() {
+        Ok([Output::Exact(q)]) => q.to_string(),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(nice(&m), "19", "background is nice 19 (V8)");
+    m.priority = Priority::Foreground;
+    assert_eq!(
+        nice(&m),
+        nice_of(std::process::id()),
+        "foreground keeps ours"
+    );
+}
+
+#[test]
+fn priority_never_changes_a_result() {
+    let mut m = measure(
+        "same",
+        "cat > /dev/null; echo '{\"values\":[{\"exact\":\"3/4\"}]}'",
+        5,
+    );
+    let background = ctx_run(&m, &[Value::Elem(n("a"))]);
+    m.priority = Priority::Foreground;
+    assert_eq!(ctx_run(&m, &[Value::Elem(n("a"))]), background);
 }

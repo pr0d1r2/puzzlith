@@ -14,6 +14,15 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+/// The scheduling priority a measure process starts at (V8).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Priority {
+    /// Nice 19, and on macOS `PRIO_DARWIN_BG`, set before exec.
+    Background,
+    /// The caller's own priority (`--foreground`).
+    Foreground,
+}
+
 /// One allowlisted executable.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProcessMeasure {
@@ -23,6 +32,8 @@ pub struct ProcessMeasure {
     pub sha256: String,
     /// Seconds before it is killed and refused.
     pub timeout: u64,
+    /// The priority it starts at.
+    pub priority: Priority,
 }
 
 /// An I/O result with its error as text.
@@ -155,7 +166,7 @@ impl Measure for ProcessMeasure {
 
 impl Registry {
     /// Every `allow` line of an allowlist file, as a `ProcessMeasure`.
-    pub fn from_allowlist(file: &str, text: &str) -> Result<Self, String> {
+    pub fn from_allowlist(file: &str, text: &str, priority: Priority) -> Result<Self, String> {
         let mut lines = text.lines();
         if lines.next() != Some(crate::syntax::lex::VERSION_LINE)
             || lines.next() != Some("measures")
@@ -194,6 +205,7 @@ impl Registry {
                     path: (*path).to_owned(),
                     sha256,
                     timeout,
+                    priority,
                 }),
             );
         }

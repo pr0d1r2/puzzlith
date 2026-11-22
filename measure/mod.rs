@@ -14,7 +14,7 @@ pub const NODE: &str = "measure";
 
 pub mod process;
 
-pub use process::ProcessMeasure;
+pub use process::{Priority, ProcessMeasure};
 
 /// One measured value, before its declared exactness applies.
 #[derive(Debug, Clone, PartialEq)]
