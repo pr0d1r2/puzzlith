@@ -3,7 +3,7 @@
 
 use super::ast::*;
 use super::lex::{self, Tok, VERSION_LINE};
-use super::parse::{parse_fill, parse_given, parse_lenses, parse_map, parse_puzzle};
+use super::parse::{parse_fill, parse_given, parse_lenses, parse_map, parse_none, parse_puzzle};
 
 /// A puzzle in canonical layout.
 pub fn print_puzzle(p: &Puzzle) -> String {
@@ -76,8 +76,10 @@ pub fn print_lenses(l: &Lenses) -> String {
 
 /// A no-solution claim in canonical layout.
 pub fn print_none(n: &NoSolution) -> String {
-    let _ = n;
-    todo!("lens T6: none")
+    file(
+        &format!("none {}", n.puzzle.0),
+        std::iter::once(format!("  exhausted {}", n.exhausted)),
+    )
 }
 
 /// A fill in canonical layout.
@@ -113,11 +115,12 @@ pub fn fmt(file: &str, text: &str) -> Result<String, Refusal> {
         "map" => parse_map(file, text).map(|m| print_map(&m)),
         "lenses" => parse_lenses(file, text).map(|l| print_lenses(&l)),
         "fill" => parse_fill(file, text).map(|f| print_fill(&f)),
+        "none" => parse_none(file, text).map(|n| print_none(&n)),
         _ => Err(lex::refuse(
             file,
             2,
             1,
-            "expected a header: `puzzle`, `given`, `map`, `lenses` or `fill`",
+            "expected a header: `puzzle`, `given`, `map`, `lenses`, `fill` or `none`",
         )),
     }
 }

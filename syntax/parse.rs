@@ -132,8 +132,30 @@ pub fn parse_fill(file: &str, text: &str) -> Result<Fill, Refusal> {
 
 /// A `.none` file: `none <puzzle>`, then `exhausted <n>`.
 pub fn parse_none(file: &str, text: &str) -> Result<NoSolution, Refusal> {
-    let _ = (file, text);
-    todo!("lens T6: none")
+    let (header, body) = split(file, text)?;
+    let at = header.number;
+    let puzzle = header_name(file, header, "none")?;
+    let mut lines = body.into_iter();
+    let Some(line) = lines.next() else {
+        return Err(lex::refuse(file, at, 1, "expected `exhausted <n>`"));
+    };
+    if let Some(extra) = lines.next() {
+        return Err(lex::refuse(
+            file,
+            extra.number,
+            3,
+            "a claim has exactly one `exhausted` line",
+        ));
+    }
+    let number = line.number;
+    let mut c = Cursor::body(file, &line, 2)?;
+    c.keyword("exhausted")?;
+    let n = c.number()?;
+    c.end()?;
+    let exhausted =
+        n.0.parse()
+            .map_err(|_| lex::refuse(file, number, 13, &format!("`{}` is not a count", n.0)))?;
+    Ok(NoSolution { puzzle, exhausted })
 }
 
 /// The header line and the body lines of a file.

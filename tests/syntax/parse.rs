@@ -457,6 +457,7 @@ fn a_no_solution_claim_parses_or_says_why_not() {
             4,
         ),
         ("puzzle-notation 1\nnone p\n  exhausted many\n", 3),
+        ("puzzle-notation 1\nnone p\n  exhausted 1.5\n", 3),
         ("puzzle-notation 1\nnone p\n  refuted 8\n", 3),
         ("puzzle-notation 1\nfill p\n  exhausted 8\n", 2),
     ] {
