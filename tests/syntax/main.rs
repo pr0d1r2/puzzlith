@@ -3,6 +3,9 @@
 
 mod ast;
 mod check;
+mod cursor;
+mod data;
+mod formula;
 mod lex;
 mod parse;
 mod print;
