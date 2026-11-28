@@ -74,7 +74,7 @@ fn other_puzzles_are_sent_to_generic() {
         .unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(
         synth(&p, 3, 1),
-        Err("`other` has no built-in generator: `synth` plants answers for `party-tables` and `graph-colouring` only (in the library, `synth::generic` searches for any puzzle)".to_owned())
+        Err("`other` has no built-in generator: `synth` plants answers for `party-tables` and `graph-colouring` only; for any other puzzle, add `--tries <n> --ints <lo>..<hi>` to search for a fill".to_owned())
     );
     assert!(synth(&fixture("party-tables.puz"), 0, 1).is_err_and(|e| e.contains("size")));
 }
