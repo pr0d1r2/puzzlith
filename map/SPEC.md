@@ -43,7 +43,7 @@ V3: domain sort ? many-to-one, lost distinctions ∈ `drops`; codomain sort of a
 V4: `back` refuses a fill element w/ no way back, naming it (D46).
 V5: each mapped rule `canon::same` after renaming & `def` expansion (D10, D56).
 V6: goal travels: every goal `find` mapped | dropped (then unanswered); target ⊥ travels (D47, D14).
-V7: direction derived, ⊥ declared: only drops rules → relaxation · only adds → restriction · both → mixed · neither → exact (D41).
+V7: direction derived, ⊥ declared: drop = rule | measure a source `target` mentions (lens never sees that target); only drops → relaxation · only adds → restriction · both → mixed · neither → exact (D41).
 V8: extension B of A declares only new items, changes nothing of A; map B → A drops exactly B's additions (D30).
 V9: composition accumulates drops & adds, ⊥ cancels (D20).
 V10: hint = names failing component mentions ∩ lens drops; empty → failure blamed on fill (D40).
@@ -59,6 +59,7 @@ T5|x|direction|V7
 T6|x|extensions|V8
 T7|x|composition|V9
 T8|x|hints|V10
+T9|.|dropped target measure relaxes|V7
 
 ## §B BUGS
 
