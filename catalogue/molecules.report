@@ -3,7 +3,7 @@ report similar-molecules
   lens spheres
     via molecules-to-spheres.map
     checked similar-molecules
-    direction exact
+    direction relaxation
     keeps Mol, Feature, Has, near, other
     drops likeness
     adds none

@@ -3,7 +3,7 @@ report party-tables
   lens colouring
     via party-to-colouring.map
     checked party-tables
-    direction exact
+    direction relaxation
     keeps Kid, Table, Quarrel, seat, apart
     drops noise, loudness
     adds none

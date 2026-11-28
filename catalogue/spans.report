@@ -3,7 +3,7 @@ report interval-match
   lens pairing
     via spans-to-pairing.map
     checked interval-match
-    direction exact
+    direction relaxation
     keeps Span, twin, other
     drops start, end, overlap
     adds none

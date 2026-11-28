@@ -99,7 +99,7 @@ fn check_reports_what_a_map_keeps() {
     assert_eq!(code, 0);
     assert_eq!(
         out,
-        "keeps Kid, Table, Quarrel, seat, apart\ndrops noise, loudness\nadds none\ndirection exact\n"
+        "keeps Kid, Table, Quarrel, seat, apart\ndrops noise, loudness\nadds none\ndirection relaxation\n"
     );
 }
 
@@ -201,7 +201,7 @@ fn check_deep_confirms_each_mapped_rule_on_the_oracle() {
         run(&["check", "--deep", "3", "400", &m]),
         (
             0,
-            "keeps Kid, Table, Quarrel, seat, apart\ndrops noise, loudness\nadds none\ndirection exact\ndeep apart => differ equal 400 models size 3\n".to_owned(),
+            "keeps Kid, Table, Quarrel, seat, apart\ndrops noise, loudness\nadds none\ndirection relaxation\ndeep apart => differ equal 400 models size 3\n".to_owned(),
             String::new()
         )
     );

@@ -113,6 +113,8 @@ struct Checker<'a> {
     src_defs: canon::Defs,
     dst_defs: canon::Defs,
     goals: Vec<Name>,
+    /// What the source's targets mention; a target never travels (V7).
+    targeted: BTreeSet<Name>,
     mapped: BTreeMap<Name, Name>,
     mapped_to: BTreeSet<Name>,
     elements: BTreeMap<Name, Elements>,
@@ -134,6 +136,12 @@ impl<'a> Checker<'a> {
             })
             .flatten()
             .collect();
+        let mut targeted = BTreeSet::new();
+        for d in src.iter().flat_map(|p| &p.decls) {
+            if let Decl::Target(parts) = d {
+                parts.iter().for_each(|f| mentions(f, &mut targeted));
+            }
+        }
         Self {
             src: items(src),
             dst: items(dst),
@@ -142,6 +150,7 @@ impl<'a> Checker<'a> {
             src_defs: defs_of(src),
             dst_defs: defs_of(dst),
             goals,
+            targeted,
             mapped: BTreeMap::new(),
             mapped_to: BTreeSet::new(),
             elements: BTreeMap::new(),
@@ -311,7 +320,12 @@ impl<'a> Checker<'a> {
     fn report(&self) -> MapReport {
         let is_rule =
             |list: &[(&Name, &'static str, &Decl)], n: &Name| Self::kind(list, n) == Some("rule");
-        let dropped = self.drops.iter().any(|n| is_rule(&self.src, n));
+        // A dropped rule, or a dropped measure a target needs, lets more
+        // fills through (V7).
+        let dropped = self.drops.iter().any(|n| {
+            is_rule(&self.src, n)
+                || (Self::kind(&self.src, n) == Some("measure") && self.targeted.contains(n))
+        });
         let added = self.adds.iter().any(|n| is_rule(&self.dst, n));
         let direction = match (dropped, added) {
             (false, false) => Direction::Exact,

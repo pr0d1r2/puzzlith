@@ -147,7 +147,9 @@ fn a_rule_must_be_the_same_after_renaming() {
 fn added_and_dropped_rules_set_the_direction() {
     let target = fixture("graph-colouring.puz") + "  rule loop: forall u: Node. not Edge(u, u)\n";
     let c = check_puzzle("c.puz", &target, None).unwrap_or_else(|r| panic!("{r:?}"));
-    let p = puzzle("party-tables.puz");
+    // Without its target, dropping `loudness` relaxes nothing (V7).
+    let untargeted = fixture("party-tables.puz").replace("  target loudness(seat) <= 6\n", "");
+    let p = check_puzzle("p.puz", &untargeted, None).unwrap_or_else(|r| panic!("{r:?}"));
     let added = edited("  adds none\n", "  adds loop\n");
     let (_, r) = check(&[&p], &[&c], "m", &added).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(r.direction, Direction::Restriction);

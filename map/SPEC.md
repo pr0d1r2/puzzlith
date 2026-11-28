@@ -59,7 +59,7 @@ T5|x|direction|V7
 T6|x|extensions|V8
 T7|x|composition|V9
 T8|x|hints|V10
-T9|.|dropped target measure relaxes|V7
+T9|x|dropped target measure relaxes|V7
 
 ## §B BUGS
 
