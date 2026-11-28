@@ -55,7 +55,7 @@ T2|x|`check`, `fmt`|V2,V3
 T3|x|`split`, `gather`|V2,V3
 T4|x|`check --deep`, `check --cross`|V2,V3
 T5|x|`synth`, `show`, `extend`|V2,V3
-T6|.|`synth --tries --ints` reaches `synth::generic`|V1
+T6|x|`synth --tries --ints` reaches `synth::generic`|V1
 
 ## §B BUGS
 

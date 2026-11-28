@@ -128,7 +128,14 @@ pub fn generic(
             return Err(format!("seed {seed}: all {tried} candidates fail a rule"));
         }
         Filled::Stopped { tried } => {
-            return Err(format!("seed {seed}: stopped after {tried} candidates"));
+            let seen = if tried == 1 {
+                "candidate".to_owned()
+            } else {
+                format!("{tried} candidates")
+            };
+            return Err(format!(
+                "seed {seed}: no fill in the first {seen}; allow more tries"
+            ));
         }
     };
     verify(p, &given, &fill)?;

@@ -7,7 +7,7 @@ use crate::map::{self, MapReport};
 use crate::measure::{
     self, Confirmation, Context, GroupMax, IntervalIou, Priority, Registry, Tanimoto,
 };
-use crate::oracle::Bound;
+use crate::oracle::{self, Bound};
 use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, MapLine, Name, Puzzle, Refusal};
 use crate::syntax::{
     self, check_fill, check_given, check_puzzle, parse_fill, parse_lenses, parse_map, parse_none,
@@ -22,7 +22,7 @@ pub const NODE: &str = "cli";
 
 /// Every form of every command, with what it does: `help` prints them
 /// and an argument error shows its command's.
-const FORMS: [(&str, &str, &str); 11] = [
+const FORMS: [(&str, &str, &str); 12] = [
     (
         "check",
         "<x.puz> [<x.given>]",
@@ -58,6 +58,11 @@ const FORMS: [(&str, &str, &str); 11] = [
         "synth",
         "<x.puz> <size> <seed> <out-dir>",
         "write a given and a planted fill",
+    ),
+    (
+        "synth",
+        "--tries <n> --ints <lo>..<hi> <x.puz> <size> <seed> <out-dir>",
+        "search any puzzle for a fill; write it and its given",
     ),
     (
         "extend",
@@ -133,7 +138,18 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         ["fmt", file] if *file != "--check" => fmt(file, false),
         ["split", lenses, given, dir] => split(lenses, given, dir),
         ["gather", lenses, given, dir] => gather(lenses, given, dir),
-        ["synth", file, size, seed, dir] => synth(file, size, seed, dir),
+        ["synth", file, size, seed, dir] => synth(file, size, seed, None, dir),
+        [
+            "synth",
+            "--tries",
+            tries,
+            "--ints",
+            ints,
+            file,
+            size,
+            seed,
+            dir,
+        ] => search(tries, ints).and_then(|s| synth(file, size, seed, Some(&s), dir)),
         ["extend", file] => extend(file),
         ["show", file] => show(file),
         ["help"] => Ok((0, usage())),
@@ -619,7 +635,35 @@ fn number(cmd: &str, what: &str, text: &str) -> Result<u64, Stop> {
     })
 }
 
-fn synth(file: &str, size: &str, seed: &str, out_dir: &str) -> Done {
+/// The search `--tries <n> --ints <lo>..<hi>` asks for.
+fn search(tries: &str, ints: &str) -> Result<oracle::Search, Stop> {
+    let tries = at_least_one("synth", "n", tries)?;
+    let refuse = |why: &str| {
+        Stop(
+            2,
+            format!(
+                "puzzle: `synth` needs {why} for --ints, got `{ints}`\nusage:\n{}",
+                forms(Some("synth"))
+            ),
+        )
+    };
+    let ends = ints
+        .split_once("..")
+        .and_then(|(lo, hi)| lo.parse::<i64>().ok().zip(hi.parse::<i64>().ok()));
+    match ends {
+        None => Err(refuse("<lo>..<hi>")),
+        Some((lo, hi)) if lo > hi => Err(refuse("<lo> no more than <hi>")),
+        Some(ints) => Ok(oracle::Search { ints, tries }),
+    }
+}
+
+fn synth(
+    file: &str,
+    size: &str,
+    seed: &str,
+    search: Option<&oracle::Search>,
+    out_dir: &str,
+) -> Done {
     let (size, seed) = (
         number("synth", "size", size)?,
         number("synth", "seed", seed)?,
@@ -627,8 +671,11 @@ fn synth(file: &str, size: &str, seed: &str, out_dir: &str) -> Done {
     let (puzzles, _) = chain(Path::new(file))?;
     // `chain` returns the file's own puzzle first, always.
     let top = &puzzles[0];
-    let (given, fill) =
-        synthetic::synth(top, size, seed).map_err(|e| Stop(1, format!("{file}: {e}\n")))?;
+    let made = match search {
+        None => synthetic::synth(top, size, seed),
+        Some(s) => synthetic::generic(top, size, seed, s),
+    };
+    let (given, fill) = made.map_err(|e| Stop(1, format!("{file}: {e}\n")))?;
     let out = Path::new(out_dir);
     std::fs::create_dir_all(out).map_err(|e| Stop(2, format!("{out_dir}: {e}\n")))?;
     write(

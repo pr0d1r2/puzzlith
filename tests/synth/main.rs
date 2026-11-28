@@ -156,7 +156,8 @@ fn no_fill_is_refused_with_the_candidates_tried() {
         "exhausted"
     );
     assert!(
-        generic(&p, 1, 1, &search(0, 1, 1)).is_err_and(|e| e.contains("after 1 candidate")),
+        generic(&p, 1, 1, &search(0, 1, 1))
+            .is_err_and(|e| e.contains("no fill in the first candidate; allow more tries")),
         "stopped"
     );
     let target = puzzle("  sort K\n  find x: K -> Int\n  target forall k: K. x(k) > 0\n");
