@@ -573,6 +573,86 @@ fn synth_writes_data_and_answer_that_check() {
 }
 
 #[test]
+fn synth_with_tries_searches_any_puzzle() {
+    let d = party("synth-generic");
+    let puz = d.join("g.puz");
+    let body = "puzzle-notation 1\npuzzle g\n  sort K\n  given R(K)\n  given w: K -> Int\n  find x: K -> Int\n";
+    std::fs::write(
+        &puz,
+        format!("{body}  rule same: forall k: K. x(k) = w(k)\n"),
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let (puz, out) = (puz.display().to_string(), path(&d, "out"));
+    let synth = |tries: &str, ints: &str| {
+        run(&[
+            "synth", "--tries", tries, "--ints", ints, &puz, "2", "0", &out,
+        ])
+    };
+    assert_eq!(synth("100", "0..1"), (0, String::new(), String::new()));
+    // Same draw as synth's own test: seed 0 keeps R(k2), w is k1 1, k2 0.
+    assert_eq!(
+        read(&d.join("out/g.given")),
+        "puzzle-notation 1\ngiven g\n  K = k1, k2\n  R = (k2)\n  w = k1 1, k2 0\n"
+    );
+    assert_eq!(
+        read(&d.join("out/g.fill")),
+        "puzzle-notation 1\nfill g\n  x = k1 1, k2 0\n"
+    );
+    std::fs::write(
+        d.join("g.puz"),
+        format!("{body}  rule never: forall k: K. x(k) != x(k)\n"),
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    for (tries, why) in [
+        ("100", "seed 0: all 4 candidates fail a rule"),
+        (
+            "1",
+            "seed 0: no fill in the first candidate; allow more tries",
+        ),
+        (
+            "3",
+            "seed 0: no fill in the first 3 candidates; allow more tries",
+        ),
+    ] {
+        assert_eq!(
+            synth(tries, "0..1"),
+            (1, String::new(), format!("{puz}: {why}\n"))
+        );
+    }
+    for (tries, ints, first) in [
+        (
+            "0",
+            "0..1",
+            "puzzle: `synth` needs at least 1 for <n>, got `0`",
+        ),
+        (
+            "many",
+            "0..1",
+            "puzzle: `synth` needs a whole number for <n>, got `many`",
+        ),
+        (
+            "9",
+            "0-1",
+            "puzzle: `synth` needs <lo>..<hi> for --ints, got `0-1`",
+        ),
+        (
+            "9",
+            "a..1",
+            "puzzle: `synth` needs <lo>..<hi> for --ints, got `a..1`",
+        ),
+        (
+            "9",
+            "2..1",
+            "puzzle: `synth` needs <lo> no more than <hi> for --ints, got `2..1`",
+        ),
+    ] {
+        let (code, _, err) = synth(tries, ints);
+        assert_eq!((code, err.lines().next()), (2, Some(first)), "{err}");
+    }
+    assert_eq!(synth("9", "-1..1").0, 1, "negative ends are integers too");
+}
+
+#[test]
 fn extend_prints_a_skeleton_from_the_adds() {
     let d = party("extend");
     let target = read(&d.join("graph-colouring.puz")) + "  given Window(Colour)\n";
