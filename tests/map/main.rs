@@ -49,7 +49,7 @@ fn edited(from: &str, to: &str) -> String {
 }
 
 #[test]
-fn the_party_lens_keeps_drops_and_is_exact() {
+fn the_party_lens_keeps_drops_and_relaxes_its_target() {
     let (_, report) = lens(&fixture("party-to-colouring.map")).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(
         report,
@@ -57,8 +57,22 @@ fn the_party_lens_keeps_drops_and_is_exact() {
             keeps: names(&["Kid", "Table", "Quarrel", "seat", "apart"]),
             drops: names(&["noise", "loudness"]),
             adds: vec![],
-            direction: Direction::Exact,
+            direction: Direction::Relaxation,
         }
+    );
+}
+
+#[test]
+fn a_dropped_measure_relaxes_only_when_a_target_mentions_it() {
+    let untargeted = fixture("party-tables.puz").replace("  target loudness(seat) <= 6\n", "");
+    let p = check_puzzle("p.puz", &untargeted, None).unwrap_or_else(|r| panic!("{r:?}"));
+    let c = puzzle("graph-colouring.puz");
+    let (_, r) = check(&[&p], &[&c], "m", &fixture("party-to-colouring.map"))
+        .unwrap_or_else(|r| panic!("{r:?}"));
+    assert_eq!(
+        r.direction,
+        Direction::Exact,
+        "no target: the measure is unused"
     );
 }
 
