@@ -1,10 +1,29 @@
 [package]
 name = "puzzlith"
 description = "Puzzles, lenses and answers mapped back, checked deterministically"
+version = "0.1.0"
 edition = "2024"
+# The fleet pin: nixpkgs-lock (nixos-26.05) carries rustc 1.95 (root §C).
+rust-version = "1.95"
 license = "MIT"
-version = "0.0.0"
-publish = false
+authors = ["Marcin Nowicki"]
+repository = "https://github.com/pr0d1r2/puzzlith"
+homepage = "https://github.com/pr0d1r2/puzzlith"
+documentation = "https://docs.rs/puzzlith"
+readme = "README.md"
+keywords = ["puzzle", "constraints", "reformulation", "notation", "checker"]
+categories = ["command-line-utilities", "mathematics", "science"]
+# The crate is the library, the binary and what their tests read; the
+# gate, the dev shell and the fuzz crate stay in the repository.
+exclude = [
+  ".github/",
+  ".githooks/",
+  "fuzz/",
+  "nix/",
+  "pkl/",
+  "hk*.pkl",
+  ".pklith",
+]
 
 [lib]
 path = "lib.rs"
