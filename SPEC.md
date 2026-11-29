@@ -59,6 +59,7 @@ self|.|-
 - file: `*.none` no-solution claim: `none <puzzle>`, `exhausted <n>` (D42)
 - file: `*.report` gather output, in notation (D58)
 - dir: `catalogue/` flat: `<x>.lenses` · `.given` · planted `.fill` · `.results/` · expected `.report` (T13)
+- file: `catalogue/SCENARIOS.md` per lens set: files, `gather` run, report, exit; test-written (T17)
 - file: ∀ above, line 1 = `puzzle-notation 1` (D51)
 - file: `$XDG_CONFIG_HOME/puzzle-notation/measures` local measure allowlist: name → executable path + content hash + licence (D12, D44). ⊥ read from any puzzle
 - cmd: `puzzle check <file.puz> [<file.given>]` → puzzle well formed, data fits it
@@ -142,6 +143,7 @@ T13|x|starter catalogue (D21): party, exam-schedule → graph-colouring; Sudoku 
 T14|.|after ship: propose D4 (⊥ LLM, solvers allowed) to paradigm; evidence for a Rust language page|V1
 T15|x|catalogue D16 lenses: molecules (Tanimoto) → ANN atom spheres, spans (interval IoU) → pairing; each drops its measure, the guarantee given up; spans' answer fails its target|V6,V8
 T16|x|catalogue slot board: 4 slots, 1 gate per slot (`Passes(Slot, Part)`), `pick` = 1 passing part per slot → generic `choice`; drops `score` (no target mentions it) ∴ exact|V6,V8
+T17|x|scenarios page from catalogue runs, byte compared; `PUZZLE_SCENARIOS=write` rewrites|V2
 
 ## §B BUGS
 
