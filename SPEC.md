@@ -142,8 +142,9 @@ T12|x|`.context-limits`: chain ceilings, ~15% slack|-
 T13|x|starter catalogue (D21): party, exam → graph-colouring; Sudoku 4×4 → exact cover; planted fill holds; `gather` = `.report`|V2,V6,V8
 T14|.|after ship: propose D4 (⊥ LLM, solvers allowed) to paradigm; evidence for a Rust language page|V1
 T15|x|catalogue D16: molecules → atom spheres, spans → pairing; each drops its measure; spans fails its target|V6,V8
-T16|x|catalogue slot board → generic `choice`, exact|V6,V8
+T16|x|catalogue slot board → generic `choice`|V6,V8
 T17|x|scenarios page from catalogue runs, byte compared; `PUZZLE_SCENARIOS=write` rewrites|V2
+T18|x|slot board measures `passing-Passes` (share of slots whose gate passes), `target passing(pick) >= 1`; 2nd lens `free` drops the gates, its answer fails at `3/4`|V6,V8
 
 ## §B BUGS
 
