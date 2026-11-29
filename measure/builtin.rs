@@ -225,7 +225,36 @@ pub struct Passing {
 }
 
 impl Measure for Passing {
-    fn eval_batch(&self, _ctx: &Context<'_>, _args: &[Value]) -> Result<Vec<Output>, String> {
-        todo!("measure T11")
+    fn eval_batch(&self, ctx: &Context<'_>, args: &[Value]) -> Result<Vec<Output>, String> {
+        let tuples = ctx
+            .given
+            .lines
+            .iter()
+            .find_map(|l| match l {
+                GivenLine::Facts { rel, tuples } if *rel == self.rel => Some(tuples),
+                _ => None,
+            })
+            .ok_or_else(|| format!("no facts for `{}`", self.rel.0))?;
+        args.iter()
+            .map(|a| {
+                let (find, pairs) = filled(ctx, a, "Passing")?;
+                let mut pass = 0_u64;
+                for (x, y) in pairs {
+                    let Atom::Name(y) = y else {
+                        return Err(format!("`{}` maps `{}` to a number", find.0, x.0));
+                    };
+                    pass += u64::from(
+                        tuples
+                            .iter()
+                            .any(|t| t.as_slice() == [x.clone(), y.clone()]),
+                    );
+                }
+                let share = Rational::new(BigInt::from(pass), BigInt::from(pairs.len()));
+                // 0 / 0 only when the find is empty.
+                share
+                    .map(Output::Exact)
+                    .map_err(|_| format!("`{}` pairs nothing", find.0))
+            })
+            .collect()
     }
 }
