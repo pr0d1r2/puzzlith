@@ -36,18 +36,18 @@ self|.|-
 - lang: Rust edition 2024, stable. MSRV = fleet pin, FOLLOWED from `nixpkgs-lock`, ⊥ spelled here.
 - layout: ONE crate `puzzle-notation` (lib + bin `puzzle`, D17) & 1 separate crate `suggest/` (outside core). node = dir = Rust module, `<dir>/mod.rs`, depth 1 under root; `[lib] path = "lib.rs"`. ∵ `sherd wave`/`seam` read only `use crate::` edges between sibling module dirs (B1). supersedes D55's crate-per-node.
 - modules: `syntax` · `canon` · `eval` · `map` · `lens` · `measure` · `exact` · `synth` · `oracle` · `cli`; crate `suggest`. build order = code DAG of `use crate::` edges, in sherd waves (D56). ⊥ version cut.
-- split to own repo: module leaves when API went 1 release ⊥ breaking change & ∃ user outside repo & its `SPEC.md` ⊥ cites siblings (D55). leaving = extract dir into own crate (`crate::x` → `puzzle_x`), then graft.
+- split to own repo: module leaves when API 1 release ⊥ breaking & ∃ outside user & its `SPEC.md` ⊥ cites siblings (D55): extract dir into own crate (`crate::x` → `puzzle_x`), graft.
 - core = every crate except `suggest`. core ⊥ LLM, ⊥ model, ⊥ network (D4). `suggest` = only crate ? load a model; its output ⊥ read by any check (D33).
 - core runs on CPU (D31). measures ? any hardware (GPU, matrix units, SIMD), behind declared exactness.
 - notation = own text format (D19). ⊥ JSON/YAML/KDL subset. JSON only on measure process wire (D12).
 - licence: MIT (D44). deps ! permissive: MIT · Apache-2.0 · BSD · ISC · Zlib · Unicode · CC0 · public domain · NCSA · MPL-2.0 unmodified (D44, D54). GPL · LGPL · AGPL · proprietary ⊥: reimpl from paper. `cargo-deny` enforces.
 - patents: technique first published after 2006 → dated patent search in owning node §R BEFORE it ships (D44).
-- built here (D55): parser, canonical form, evaluator, mappings, lenses, measure protocol, exact & interval arithmetic, synthesis, test oracle. taken as deps: `proptest`, `cargo-fuzz`/`libfuzzer-sys`, `arbitrary`, big-int (`num-bigint`) if needed. `z3`, `pumpkin-solver` OPTIONAL, behind features, for measures & `--deep` only.
+- built here (D55): every §F node. deps: `proptest`, `cargo-fuzz`/`libfuzzer-sys`, `arbitrary`, big-int (`num-bigint`) if needed. `z3`, `pumpkin-solver` OPTIONAL, behind features, for measures & `--deep` only.
 - ideas from blogs stated anonymously; papers & public repos cited by name (D15, D44).
 - caveman encoding ∀ spec text.
 - platforms (`paradigm/V28`): `aarch64-darwin` · `x86_64-darwin` · `x86_64-linux` · `aarch64-linux`.
 - guardrails per paradigm via pklith, 1 proven check per commit: `rustfmt` · `clippy -D warnings` · `cargo test` · coverage floor · `cargo-deny` · fuzz targets (D50) · run-twice determinism (D52).
-- repo stays LOCAL, ⊥ published. module ready per split rule above → extracted & grafted into its own repo w/ its directory's history (`git subtree split` | `git filter-repo`), then published by owner. supersedes D23.
+- repo stays LOCAL, ⊥ published. split module → own repo w/ its dir's history (`git subtree split` | `git filter-repo`), published by owner. supersedes D23.
 
 ## §I INTERFACES
 
@@ -127,22 +127,22 @@ V14: fill, given & map from others = untrusted input: refused w/ reason, file & 
 ## §T TASKS
 
 id|status|task|cites
-T1|x|scaffold: root `Cargo.toml` (package `puzzle-notation`, `[lib] path = "lib.rs"`, bin `puzzle`, workspace member `suggest`), 10 module dirs w/ `mod.rs`, MIT `LICENSE`|V12,V13
-T2|x|dev shell: nix flake pins toolchain, `mth`, `sherd`, `itok`, `cargo-deny`, `cargo-fuzz`, `hk`|-
+T1|x|scaffold: root `Cargo.toml` (lib + bin `puzzle`, member `suggest`), 10 module dirs, MIT `LICENSE`|V12,V13
+T2|x|dev shell: nix flake pins toolchain & spec/gate tools|-
 T3|x|guardrail: `rustfmt` check|-
 T4|x|guardrail: `clippy -D warnings`|-
 T5|x|guardrail: `cargo test`|-
-T6|x|guardrail: coverage floor via `sherd coverage`, `.coverage` ratchet at 100.00%|-
+T6|x|guardrail: coverage floor, `.coverage` ratchet 100.00%|-
 T7|x|guardrail: `cargo deny --workspace` licence list & bans|V13
-T8|x|guardrail: fuzz target runs 20 s at push, `--sanitizer none` on stable|V5,V14
-T9|x|guardrail: run-twice harness ∀ command, byte compare, in `tests/cli/main.rs`|V2
-T10|x|guardrail: `fmt` idempotence property test, in `tests/syntax/print.rs`|V3
-T11|x|guardrail: commit-msg hook refuses a message w/o exactly 1 `Paradigm-Stage:` in sherdwright's vocabulary|-
-T12|x|`.context-limits`: measure each chain, ceiling w/ ~15% slack|-
-T13|x|starter catalogue (D21): party, exam-schedule → graph-colouring; Sudoku 4×4 → exact cover. test: planted fill holds; `gather` = `.report` byte for byte|V2,V6,V8
+T8|x|guardrail: fuzz 20 s at push|V5,V14
+T9|x|guardrail: run-twice byte compare ∀ command|V2
+T10|x|guardrail: `fmt` idempotence proptest|V3
+T11|x|guardrail: commit-msg hook: exactly 1 `Paradigm-Stage:`|-
+T12|x|`.context-limits`: chain ceilings, ~15% slack|-
+T13|x|starter catalogue (D21): party, exam → graph-colouring; Sudoku 4×4 → exact cover; planted fill holds; `gather` = `.report`|V2,V6,V8
 T14|.|after ship: propose D4 (⊥ LLM, solvers allowed) to paradigm; evidence for a Rust language page|V1
-T15|x|catalogue D16 lenses: molecules (Tanimoto) → ANN atom spheres, spans (interval IoU) → pairing; each drops its measure, the guarantee given up; spans' answer fails its target|V6,V8
-T16|x|catalogue slot board: 4 slots, 1 gate per slot (`Passes(Slot, Part)`), `pick` = 1 passing part per slot → generic `choice`; drops `score` (no target mentions it) ∴ exact|V6,V8
+T15|x|catalogue D16: molecules → atom spheres, spans → pairing; each drops its measure; spans fails its target|V6,V8
+T16|x|catalogue slot board → generic `choice`, exact|V6,V8
 T17|x|scenarios page from catalogue runs, byte compared; `PUZZLE_SCENARIOS=write` rewrites|V2
 
 ## §B BUGS
