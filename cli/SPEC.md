@@ -2,13 +2,13 @@
 
 ## §G GOAL
 
-`puzzle` binary: thin layer over the libs (D22).
+`puzzlith` binary: thin layer over the libs (D22).
 
 ## §N NAV
 
 rel|path|lens
 up|.|-
-self|cli|the puzzle binary: args, files, printing
+self|cli|the puzzlith binary: args, files, printing
 sib|exact|rationals, outward-rounded intervals, reproducible sums, integer dot products
 sib|syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits
 sib|canon|canonical form of formulas, same-formula check
@@ -23,14 +23,14 @@ sib|suggest|optional lens-suggestion companion, local model
 ## §C CONSTRAINTS
 
 - depends on every core crate. ⊥ logic beyond args, files & printing.
-- package `puzzle-notation`, bin `puzzle` (D17).
+- package `puzzlith`, bin `puzzlith` (D17).
 
 ## §I INTERFACES
 
 - lib: `run(args, stdout, stderr) -> u8`: the whole command in process, so tests reach it; `main` only passes `std::env::args` & exits with the code
-- cmd: `puzzle check <x.puz> [<x.given>]` · `puzzle check <m.map>` · `puzzle fmt [--check] <file>` · `puzzle split <l.lenses> <x.given> <out-dir>` · `puzzle gather <l.lenses> <x.given> <results-dir>` · `puzzle synth [--tries <n> --ints <lo>..<hi>] <x.puz> <size> <seed> <out-dir>` · `puzzle extend <m.map>` · `puzzle show <m.map>`
+- cmd: `puzzlith check <x.puz> [<x.given>]` · `puzzlith check <m.map>` · `puzzlith fmt [--check] <file>` · `puzzlith split <l.lenses> <x.given> <out-dir>` · `puzzlith gather <l.lenses> <x.given> <results-dir>` · `puzzlith synth [--tries <n> --ints <lo>..<hi>] <x.puz> <size> <seed> <out-dir>` · `puzzlith extend <m.map>` · `puzzlith show <m.map>`
 - `check --deep <size> <models> <m.map>`: `check`'s lines, then per mapped rule `deep <a> => <b> equal <models> models size <size>`; `Differ` → exit 1 naming model & both truths; size or models 0 → exit 2 naming it (0 models proves nothing)
-- `check --cross <dir>`: each `<p>.puz` in dir, name order, w/ `<p>.given` & `<p>.fill`; registry = catalogue + allowlist `$XDG_CONFIG_HOME/puzzle-notation/measures` if present, background; targets evaluated, every measure call rerun by `by` + `also` impls via `measure::cross`; 1 line per call `cross <p> <measure> confirmed | single`; disagree → exit 1 w/ every value
+- `check --cross <dir>`: each `<p>.puz` in dir, name order, w/ `<p>.given` & `<p>.fill`; registry = catalogue + allowlist `$XDG_CONFIG_HOME/puzzlith/measures` if present, background; targets evaluated, every measure call rerun by `by` + `also` impls via `measure::cross`; 1 line per call `cross <p> <measure> confirmed | single`; disagree → exit 1 w/ every value
 - `synth --tries`: any puzzle via `synth::generic`, `Search{ints, tries}` as given; tries 0 | lo > hi | ⊥ `..` → exit 2 naming it; ⊥ fill → exit 1 w/ the count
 - `extend` prints `puzzle <src>-extended extends <src>` w/ the target's declaration of every name the map adds: a skeleton, ⊥ checked (D30)
 - `show` prints 1 line per mapped item: source declaration `=>` target declaration, then the drops & adds

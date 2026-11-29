@@ -2,7 +2,7 @@
 
 ## §G GOAL
 
-`puzzle-notation` (cmd `puzzle`) — strict text notation: state any problem as a PUZZLE (sorts, `given` data, `find` gaps, rules, goal, target) & write LENSES, checked mappings to similar puzzles that name every drop & add. tool checks puzzles, lenses & answers mapped back. deterministic: same files in → byte-identical out. ⊥ LLM in tool (D4); sessions solving lenses ? use anything (D9).
+`puzzlith` (crate & cmd `puzzlith`) — strict text notation: state any problem as a PUZZLE (sorts, `given` data, `find` gaps, rules, goal, target) & write LENSES, checked mappings to similar puzzles that name every drop & add. tool checks puzzles, lenses & answers mapped back. deterministic: same files in → byte-identical out. ⊥ LLM in tool (D4); sessions solving lenses ? use anything (D9).
 
 USE: look at one problem from many angles. split problem into lens briefs → separate sessions answer → gather maps each answer back, checks it on original target, reports per-lens similarity vector. ⊥ combined score (D13).
 
@@ -22,7 +22,7 @@ measure|measure trait & process wire, allowlist, exactness, ladder, cross checks
 synth|synthetic givens w/ planted answers, SplitMix64|solving in general, beyond its bounded search|-
 map|mapping checks: drops & adds, elements, direction, extensions, composition, hints|running sessions, the report|-
 lens|split briefs, gather fills, verdicts on original, report & exit code|mapping rules, measure internals|-
-cli|the puzzle binary: args, files, printing|any check or verdict|-
+cli|the puzzlith binary: args, files, printing|any check or verdict|-
 suggest|optional lens-suggestion companion, local model|anything a core crate or check reads|-
 
 ## §N NAV
@@ -34,7 +34,7 @@ self|.|-
 ## §C CONSTRAINTS
 
 - lang: Rust edition 2024, stable. MSRV = fleet pin, FOLLOWED from `nixpkgs-lock`, ⊥ spelled here.
-- layout: ONE crate `puzzle-notation` (lib + bin `puzzle`, D17) & 1 separate crate `suggest/` (outside core). node = dir = Rust module, `<dir>/mod.rs`, depth 1 under root; `[lib] path = "lib.rs"`. ∵ `sherd wave`/`seam` read only `use crate::` edges between sibling module dirs (B1). supersedes D55's crate-per-node.
+- layout: ONE crate `puzzlith` (lib + bin `puzzlith`, D17) & 1 separate crate `suggest/` (outside core). node = dir = Rust module, `<dir>/mod.rs`, depth 1 under root; `[lib] path = "lib.rs"`. ∵ `sherd wave`/`seam` read only `use crate::` edges between sibling module dirs (B1). supersedes D55's crate-per-node.
 - modules: `syntax` · `canon` · `eval` · `map` · `lens` · `measure` · `exact` · `synth` · `oracle` · `cli`; crate `suggest`. build order = code DAG of `use crate::` edges, in sherd waves (D56). ⊥ version cut.
 - split to own repo: module leaves when API 1 release ⊥ breaking & ∃ outside user & its `SPEC.md` ⊥ cites siblings (D55): extract dir into own crate (`crate::x` → `puzzle_x`), graft.
 - core = every crate except `suggest`. core ⊥ LLM, ⊥ model, ⊥ network (D4). `suggest` = only crate ? load a model; its output ⊥ read by any check (D33).
@@ -60,18 +60,18 @@ self|.|-
 - file: `*.report` gather output, in notation (D58)
 - dir: `catalogue/` flat: `<x>.lenses` · `.given` · planted `.fill` · `.results/` · expected `.report` (T13)
 - file: `catalogue/SCENARIOS.md` per lens set: files, `gather` run, report, exit; test-written (T17)
-- file: ∀ above, line 1 = `puzzle-notation 1` (D51)
-- file: `$XDG_CONFIG_HOME/puzzle-notation/measures` local measure allowlist: name → executable path + content hash + licence (D12, D44). ⊥ read from any puzzle
-- cmd: `puzzle check <file.puz> [<file.given>]` → puzzle well formed, data fits it
-- cmd: `puzzle check <file.map>` → mapping holds; lists kept, dropped, added
-- cmd: `puzzle check --deep <size> <models> <file.map>` → also bounded solver over small domains, bound explicit (D56, D2)
-- cmd: `puzzle check --cross <measures-dir>` → every implementation of every measure agrees within declared exactness (D36, D38)
-- cmd: `puzzle show <file.map>` → source & target side by side
-- cmd: `puzzle fmt [--check] <file>` → canonical layout; idempotent (D52)
-- cmd: `puzzle synth [--tries <n> --ints <lo>..<hi>] <file.puz> <size> <seed> <out-dir>` → `.given` + planted `.fill`, byte-identical per seed (D45, D56)
-- cmd: `puzzle split <file.lenses> <file.given> <out-dir>` → 1 brief dir per lens: lens puzzle + its translated data, ⊥ original (D9)
-- cmd: `puzzle gather <file.lenses> <file.given> <results-dir>` → `.report` on stdout (D58)
-- cmd: `puzzle extend <file.map>` → extension skeleton from mapping's `adds`, mechanical (D30)
+- file: ∀ above, line 1 = `puzzlith 1` (D51)
+- file: `$XDG_CONFIG_HOME/puzzlith/measures` local measure allowlist: name → executable path + content hash + licence (D12, D44). ⊥ read from any puzzle
+- cmd: `puzzlith check <file.puz> [<file.given>]` → puzzle well formed, data fits it
+- cmd: `puzzlith check <file.map>` → mapping holds; lists kept, dropped, added
+- cmd: `puzzlith check --deep <size> <models> <file.map>` → also bounded solver over small domains, bound explicit (D56, D2)
+- cmd: `puzzlith check --cross <measures-dir>` → every implementation of every measure agrees within declared exactness (D36, D38)
+- cmd: `puzzlith show <file.map>` → source & target side by side
+- cmd: `puzzlith fmt [--check] <file>` → canonical layout; idempotent (D52)
+- cmd: `puzzlith synth [--tries <n> --ints <lo>..<hi>] <file.puz> <size> <seed> <out-dir>` → `.given` + planted `.fill`, byte-identical per seed (D45, D56)
+- cmd: `puzzlith split <file.lenses> <file.given> <out-dir>` → 1 brief dir per lens: lens puzzle + its translated data, ⊥ original (D9)
+- cmd: `puzzlith gather <file.lenses> <file.given> <results-dir>` → `.report` on stdout (D58)
+- cmd: `puzzlith extend <file.map>` → extension skeleton from mapping's `adds`, mechanical (D30)
 - exit: `check` · `fmt --check` · `split` · `extend` · `synth` → 0 ok · 1 refused · 2 bad input
 - exit: `check --cross` → 0 agree · 1 disagree | tolerance exceeded · 2 bad input
 - exit: `gather` → first that applies: 2 bad input · 1 refused · 4 impossible · 0 resolved · 5 undecided · 3 unresolved (D49)
@@ -81,7 +81,7 @@ self|.|-
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|name|`pr0d1r2/puzzle-notation` & crates.io `puzzle-notation` free 2026-11-26; `analogize` taken|`gh repo view`, crates.io API
+R1|name|`pr0d1r2/puzzle-notation` & crates.io `puzzle-notation` free 2026-11-26; `analogize` taken. renamed `puzzlith` (owner, 2026-11-29): `pr0d1r2/puzzlith` & crates.io `puzzlith` free 2026-11-29|`gh repo view`, crates.io API
 R2|SME|finds mappings by scoring; we only CHECK written ones. `svdm/SME-clj` 12★ last push 2011-02-23|Falkenhainer, Forbus, Gentner 1989
 R3|Copycat|stochastic analogy search, opposite of D2. 129★ last push 2025-04-23|`fargonauts/copycat`
 R4|egg|equality modulo rewrites, searches; canonical form only w/ deterministic extraction. 1,874★, crate `egg` 0.11.0 MIT|`egraphs-good/egg`
@@ -112,7 +112,7 @@ R25|N-version|independent versions fail on same inputs ∴ agreement = evidence 
 V1: core ⊥ guess: ⊥ search for mappings, ⊥ infer missing sorts, ⊥ fill defaults, ⊥ score similarity. every output follows mechanically from input files (D2, D4).
 V2: ∀ command deterministic: same input files → byte-identical stdout & files. ⊥ clock, ⊥ unseeded random, ⊥ hash-order iteration in output, ⊥ hidden state. test suite runs each command twice & compares (D52). sole clock: a measure's allowlisted timeout, which can only refuse (exit 1), ⊥ change a value (`measure:V10`).
 V3: `fmt` idempotent: `fmt(fmt(x)) = fmt(x)`, property-tested (D52).
-V4: ∀ file line 1 = `puzzle-notation <n>`; n ∉ known → exit 2. `fmt` keeps line (D51).
+V4: ∀ file line 1 = `puzzlith <n>`; n ∉ known → exit 2. `fmt` keeps line (D51).
 V5: ∀ parser refuses ⊥ panics on any input. limits: 16 MiB per file, nesting depth 64; over → exit 2. ∀ parser has a `cargo-fuzz` target seeded from catalogue, run fixed time in CI (D50).
 V6: verdict ! come from running its check on given data & fill. ⊥ verdict, value or PASS written by hand ever read as one (D6, D48).
 V7: ⊥ combined score anywhere: ⊥ weighted sum, ⊥ average, ⊥ vote, ⊥ pick between disagreeing implementations. vectors stay vectors (D13, D36).
@@ -143,7 +143,7 @@ T13|x|starter catalogue (D21): party, exam → graph-colouring; Sudoku 4×4 → 
 T14|.|after ship: propose D4 (⊥ LLM, solvers allowed) to paradigm; evidence for a Rust language page|V1
 T15|x|catalogue D16: molecules → atom spheres, spans → pairing; each drops its measure; spans fails its target|V6,V8
 T16|x|catalogue slot board → generic `choice`|V6,V8
-T17|x|scenarios page from catalogue runs, byte compared; `PUZZLE_SCENARIOS=write` rewrites|V2
+T17|x|scenarios page from catalogue runs, byte compared; `PUZZLITH_SCENARIOS=write` rewrites|V2
 T18|x|slot board measures `passing-Passes` (share of slots whose gate passes), `target passing(pick) >= 1`; 2nd lens `free` drops the gates, its answer fails at `3/4`|V6,V8
 
 ## §B BUGS

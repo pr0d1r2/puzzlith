@@ -18,11 +18,11 @@ sib|measure|measure trait & process wire, allowlist, exactness, ladder, cross ch
 sib|synth|synthetic givens w/ planted answers, SplitMix64
 sib|map|mapping checks: drops & adds, elements, direction, extensions, composition, hints
 sib|lens|split briefs, gather fills, verdicts on original, report & exit code
-sib|cli|the puzzle binary: args, files, printing
+sib|cli|the puzzlith binary: args, files, printing
 
 ## §C CONSTRAINTS
 
-- OUTSIDE core: own crate `puzzle-suggest` in `suggest/`, ⊥ imported by `puzzle-notation`; ? depends on `puzzle-notation` for `syntax`.
+- OUTSIDE core: own crate `puzzle-suggest` in `suggest/`, ⊥ imported by `puzzlith`; ? depends on `puzzlith` for `syntax`.
 - model local; ? Neural Engine via CoreML | any hardware. ⊥ network.
 
 ## §I INTERFACES

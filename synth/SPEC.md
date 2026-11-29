@@ -17,7 +17,7 @@ sib|oracle|bounded solver: equivalence & fills over small domains
 sib|measure|measure trait & process wire, allowlist, exactness, ladder, cross checks, witnesses, worker priority
 sib|map|mapping checks: drops & adds, elements, direction, extensions, composition, hints
 sib|lens|split briefs, gather fills, verdicts on original, report & exit code
-sib|cli|the puzzle binary: args, files, printing
+sib|cli|the puzzlith binary: args, files, printing
 sib|suggest|optional lens-suggestion companion, local model
 
 ## §C CONSTRAINTS
@@ -31,7 +31,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - lib: `verify(&Puzzle, &Given, &Fill)`: every rule holds & every target passes
 - lib: `synth(&Puzzle, size, seed) -> Result<(Given, Fill), String>`: catalogue puzzles by name: `party-tables` (size kids, 2 tables, quarrels only across tables, noise capped so no table passes 6), `graph-colouring` (size nodes, 3 colours, edges only across colours). The planted fill is checked by every rule & target before it is returned
 - lib: `generic(&Puzzle, size, seed, &oracle::Search)`, any puzzle: sort S → `size` elements `<s>1..`; each given tuple kept on `below(2) = 0`; given fn values lo + `below(hi - lo + 1)`; decl order. then `find_fill`, `verify`; ⊥ fill → refuse w/ candidates tried
-- cmd (cli): `puzzle synth [--tries <n> --ints <lo>..<hi>] <x.puz> <size> <seed> <out-dir>`; flags → `generic` → `<out-dir>/<puzzle>.given` & `.fill`
+- cmd (cli): `puzzlith synth [--tries <n> --ints <lo>..<hi>] <x.puz> <size> <seed> <out-dir>`; flags → `generic` → `<out-dir>/<puzzle>.given` & `.fill`
 
 ## §V INVARIANTS
 
