@@ -135,7 +135,7 @@ report party-tables
     adds none
     answered seat
     rule apart holds
-    target loudness(seat) <= 6 pass exact single step 1
+    target loudness(seat) <= 6 pass exact single step 1 at loudness(seat) = 5
     resolved
   conflicts none
   dominates none

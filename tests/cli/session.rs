@@ -324,7 +324,7 @@ fn a_long_unanswered_list_is_cut_after_ten() {
 }
 
 /// Root T18: the built-in `passing-<R>` measures the slot board, and the
-/// lens that drops the gates shows a partial board.
+/// lens that drops the gates shows a partial board, `3/4`, in words.
 #[test]
 fn the_free_lens_shows_three_of_four_gates_passing() {
     let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("catalogue");
@@ -339,7 +339,7 @@ fn the_free_lens_shows_three_of_four_gates_passing() {
     for line in [
         "  lens free\n",
         "    rule gated fails s=sink\n",
-        "    target passing(pick) >= 1 fail exact single step 1\n",
+        "    target passing(pick) >= 1 fail exact single step 1 at passing(pick) = 3/4\n",
     ] {
         assert!(out.contains(line), "{line}in:\n{out}");
     }

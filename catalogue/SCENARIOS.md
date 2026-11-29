@@ -114,7 +114,7 @@ report slot-board
     adds none
     answered pick
     rule gated holds
-    target passing(pick) >= 1 pass exact single step 1
+    target passing(pick) >= 1 pass exact single step 1 at passing(pick) = 1
     resolved
   lens free
     via board-to-assignment.map
@@ -125,7 +125,7 @@ report slot-board
     adds none
     answered pick
     rule gated fails s=sink
-    target passing(pick) >= 1 fail exact single step 1
+    target passing(pick) >= 1 fail exact single step 1 at passing(pick) = 3/4
     hint Passes, gated, passing
     unresolved
   conflicts pick(anchor): choice p1, free p2; pick(sink): choice p4, free p1
@@ -313,7 +313,7 @@ report similar-molecules
     adds none
     answered near
     rule other holds
-    target likeness(near) >= 1/2 pass exact single step 1
+    target likeness(near) >= 1/2 pass exact single step 1 at likeness(near) = 2/3
     resolved
   conflicts none
   dominates none
@@ -409,7 +409,7 @@ report party-tables
     adds none
     answered seat
     rule apart holds
-    target loudness(seat) <= 6 pass exact single step 1
+    target loudness(seat) <= 6 pass exact single step 1 at loudness(seat) = 5
     resolved
   conflicts none
   dominates none
@@ -500,7 +500,7 @@ report interval-match
     adds none
     answered twin
     rule other holds
-    target overlap(twin) >= 1/3 fail exact single step 1
+    target overlap(twin) >= 1/3 fail exact single step 1 at overlap(twin) = 0
     hint overlap
     unresolved
   conflicts none

@@ -9,7 +9,7 @@ report similar-molecules
     adds none
     answered near
     rule other holds
-    target likeness(near) >= 1/2 pass exact single step 1
+    target likeness(near) >= 1/2 pass exact single step 1 at likeness(near) = 2/3
     resolved
   conflicts none
   dominates none

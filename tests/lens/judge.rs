@@ -88,11 +88,13 @@ fn failing_targets_ladders_gaps_and_connectives() {
         .unwrap_or_else(|e| panic!("{e}"));
     let text = print_report(&r);
     for line in [
-        "    target loudness(seat) <= 6 fail exact single step 1",
+        "    target loudness(seat) <= 6 fail exact single step 1 at loudness(seat) = 10\n",
         "    target slow(seat) >= 1/2 pass exact single step 2",
         "    target forall k: Kid. spare(k) = k unanswered exact single step 1",
         "pass exact single step 1",
         "    hint LikesSun, Sunny, sun, loudness, spare",
+        "    target loudness(seat) <= 6 and (calm(seat) >= 0 or loudness(seat) + 1 > 0) => loudness(seat) >= 0 pass within 0.001 single step 1 at loudness(seat) = 10\n",
+        "    target calm(seat) >= 1/2 pass within 0.001 single step 1\n",
     ] {
         assert!(text.contains(line), "missing {line:?} in:\n{text}");
     }

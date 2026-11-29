@@ -9,7 +9,7 @@ report interval-match
     adds none
     answered twin
     rule other holds
-    target overlap(twin) >= 1/3 fail exact single step 1
+    target overlap(twin) >= 1/3 fail exact single step 1 at overlap(twin) = 0
     hint overlap
     unresolved
   conflicts none

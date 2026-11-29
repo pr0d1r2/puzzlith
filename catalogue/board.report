@@ -9,7 +9,7 @@ report slot-board
     adds none
     answered pick
     rule gated holds
-    target passing(pick) >= 1 pass exact single step 1
+    target passing(pick) >= 1 pass exact single step 1 at passing(pick) = 1
     resolved
   lens free
     via board-to-assignment.map
@@ -20,7 +20,7 @@ report slot-board
     adds none
     answered pick
     rule gated fails s=sink
-    target passing(pick) >= 1 fail exact single step 1
+    target passing(pick) >= 1 fail exact single step 1 at passing(pick) = 3/4
     hint Passes, gated, passing
     unresolved
   conflicts pick(anchor): choice p1, free p2; pick(sink): choice p4, free p1
