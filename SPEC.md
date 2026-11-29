@@ -36,7 +36,7 @@ self|.|-
 - lang: Rust edition 2024, stable. MSRV = fleet pin, FOLLOWED from `nixpkgs-lock`, ⊥ spelled here.
 - layout: ONE crate `puzzlith` (lib + bin `puzzlith`, D17). node = dir = Rust module, `<dir>/mod.rs`, depth 1 under root; `[lib] path = "lib.rs"`. ∵ `sherd wave`/`seam` read only `use crate::` edges between sibling module dirs (B1). supersedes D55's crate-per-node.
 - modules: `syntax` · `canon` · `eval` · `map` · `lens` · `measure` · `exact` · `synth` · `oracle` · `suggest` · `cli`. build order = code DAG of `use crate::` edges, in sherd waves (D56). ⊥ version cut.
-- split to own repo: module leaves when API 1 release ⊥ breaking & ∃ outside user & its `SPEC.md` ⊥ cites siblings (D55): extract dir into own crate (`crate::x` → `puzzle_x`), graft.
+- split to own repo: module leaves when API 1 release ⊥ breaking & ∃ outside user & its `SPEC.md` ⊥ cites siblings (D55): extract dir into own crate (`crate::x` → `puzzlith_x`), graft.
 - core = every module except `suggest`. core ⊥ LLM, ⊥ model, ⊥ network (D4). `suggest` = only module ? load a model, behind a cargo feature off by default; ⊥ module but `cli` imports it; its output ⊥ read by any check (D33).
 - core runs on CPU (D31). measures ? any hardware (GPU, matrix units, SIMD), behind declared exactness.
 - notation = own text format (D19). ⊥ JSON/YAML/KDL subset. JSON only on measure process wire (D12).
