@@ -20,6 +20,7 @@ no-core-worktree|gate|git|-|test -z "$(git config --local --get core.worktree)"|
 links|lint|lychee|**/*.md|git ls-files -z '*.md' \| xargs -0 lychee --offline --no-progress --include-fragments|-|-|a relative link or anchor is broken
 fuzz|test|cargo-fuzz|**/*.rs, fuzz/Cargo.toml|cargo fuzz run --fuzz-dir fuzz parse fuzz/corpus/parse tests/fixtures/party catalogue --sanitizer none -- -max_total_time=20|-|-|a parser panicked or fmt was not idempotent on fuzzed input (root V5, T8)
 notation-fmt|format|cargo|**/*.puz, **/*.given, **/*.map, **/*.lenses, **/*.fill, **/*.report|for f in {{files}}; do cargo run -q --bin puzzlith -- fmt --check "$f" \|\| exit 1; done|for f in {{files}}; do cargo run -q --bin puzzlith -- fmt "$f" \|\| exit 1; done|-|a notation file is not in canonical layout; run `puzzlith fmt`
+actlith-gen-check|gate|-|.actlith, .github/workflows/**|actlith gen --check && actlith check|actlith gen|-|a workflow no longer matches .actlith, or one in .github/workflows is not declared; run `actlith gen`
 
 ## rules
 id|kind|select|target|except
@@ -63,6 +64,8 @@ path:.cargo/config.toml|taplo, cargo-deployment-target|-|-
 path:.context-limits|sherd-budget|-|-
 path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal, cargo-deny|-|-
 path:flake.lock|flake-lock-graph|-|-
+path:.actlith|actlith-gen-check|-|-
+path:.github/workflows/*.yml|actlith-gen-check|-|-
 pklith|gen-check, pklith-check, confirm, tdd-order, no-core-worktree|-|-
 pkl|no-stash|-|-
 commit-msg|shellcheck|-|-

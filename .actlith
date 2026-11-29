@@ -1,0 +1,10 @@
+format 1
+
+# puzzlith's CI registry, rendered by `actlith gen` into
+# .github/workflows/. The gate row runs the hk gate the commit hooks run,
+# with the pr0d1r2 cache, on the systems whose dev shell has every gate
+# tool: pklith has no x86_64-darwin build, so that shell cannot run it.
+
+## workflows
+id|kind|systems|cache|args
+ci|gate|x86_64-linux, aarch64-linux, aarch64-darwin|pr0d1r2|-

@@ -156,6 +156,11 @@ steps: Mapping<String, Config.Step> = new {
   ["no-core-worktree"] {
     check = #"test -z "$(git config --local --get core.worktree)" || { echo 'no-core-worktree: core.worktree is set in the shared .git/config, so every wave worktree acts on one checkout (paradigm/V15)' >&2; exit 1; }"#
   }
+  ["actlith-gen-check"] {
+    glob = List(".actlith", ".github/workflows/**")
+    check = "command -v actlith >/dev/null 2>&1 || { echo 'actlith-gen-check: actlith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; actlith gen --check && actlith check || { echo 'actlith-gen-check: a workflow no longer matches .actlith, or one in .github/workflows is not declared; run `actlith gen`' >&2; exit 1; }"
+    fix = "actlith gen"
+  }
 }
 
 push: Mapping<String, Config.Step> = new {
