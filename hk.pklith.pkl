@@ -143,7 +143,7 @@ steps: Mapping<String, Config.Step> = new {
   }
   ["cargo-deny"] {
     glob = List("**/Cargo.toml", "**/Cargo.lock", "deny.toml")
-    check = "command -v cargo >/dev/null 2>&1 || { echo 'cargo-deny: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo-deny >/dev/null 2>&1 || { echo 'cargo-deny: cargo-deny is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo deny --offline --workspace check licenses bans && cargo deny --offline --manifest-path fuzz/Cargo.toml check --config deny.toml licenses bans || { echo 'cargo-deny: a dependency licence is off the permissive list, or a ban is broken (root V13)' >&2; exit 1; }"
+    check = "command -v cargo >/dev/null 2>&1 || { echo 'cargo-deny: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo-deny >/dev/null 2>&1 || { echo 'cargo-deny: cargo-deny is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo fetch --locked --quiet && cargo fetch --locked --quiet --manifest-path fuzz/Cargo.toml && cargo deny --offline --workspace check licenses bans && cargo deny --offline --manifest-path fuzz/Cargo.toml check --config deny.toml licenses bans || { echo 'cargo-deny: a dependency licence is off the permissive list, or a ban is broken (root V13)' >&2; exit 1; }"
   }
   ["flake-lock-graph"] {
     glob = List("flake.lock")
