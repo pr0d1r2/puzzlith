@@ -65,7 +65,7 @@ path:.context-limits|sherd-budget|-|-
 path:Cargo.toml|taplo, clippy, cargo-deployment-target, cargo-universal, cargo-deny|-|-
 path:flake.lock|flake-lock-graph|-|-
 path:.actlith|actlith-gen-check|-|-
-path:.github/workflows/*.yml|actlith-gen-check|-|-
+path:.github/workflows/*.yml|actlith-gen-check, actionlint, zizmor|-|-
 pklith|gen-check, pklith-check, confirm, tdd-order, no-core-worktree|-|-
 pkl|no-stash|-|-
 commit-msg|shellcheck|-|-
