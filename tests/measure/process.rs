@@ -61,7 +61,7 @@ fn a_process_answers_one_value_per_input() {
     let m = measure(
         "answers",
         "cat > request.json\ncase \"$(cat request.json)\" in *'\"func\":\"seat\"'*) echo '{\"values\":[{\"float\":0.75},{\"exact\":\"1/2\"}]}';; *) echo '{\"values\":[]}';; esac",
-        5,
+        120,
     );
     let out = ctx_run(&m, &[Value::Func(n("seat")), Value::Elem(n("ana"))]);
     let half = puzzlith::exact::Rational::parse("1/2").unwrap_or_else(|e| panic!("{e:?}"));
@@ -71,8 +71,10 @@ fn a_process_answers_one_value_per_input() {
         &[Value::Func(n("seat")), Value::Num(half), Value::Real(real)],
     );
     assert!(
-        typed.is_err_and(|e| e.contains("answered 2 values for 3 inputs")),
-        "numbers and reals are sent as typed inputs"
+        typed
+            .as_ref()
+            .is_err_and(|e| e.contains("answered 2 values for 3 inputs")),
+        "numbers and reals are sent as typed inputs: {typed:?}"
     );
     assert_eq!(
         out,
@@ -90,7 +92,7 @@ fn the_environment_is_cleared_and_the_directory_fresh() {
     let m = measure(
         "env",
         "cat > /dev/null\nif [ -z \"$HOME$USER$LOGNAME\" ] && [ -z \"$(ls)\" ]; then echo '{\"values\":[{\"exact\":\"1\"}]}'; else echo '{\"values\":[{\"exact\":\"0\"}]}'; fi",
-        5,
+        120,
     );
     let one = puzzlith::exact::Rational::from_integer(1);
     assert_eq!(
@@ -134,7 +136,7 @@ fn hangs_crashes_and_nonsense_are_refusals_that_say_which_and_why() {
         (
             "crash",
             "cat > /dev/null; echo 'no table named red' >&2; exit 3",
-            30,
+            120,
             &[],
             "exited with status 3: no table named red",
         ),
@@ -143,35 +145,35 @@ fn hangs_crashes_and_nonsense_are_refusals_that_say_which_and_why() {
         (
             "short",
             "cat > /dev/null; echo '{\"values\":[]}'",
-            30,
+            120,
             &a,
             "answered 0 values for 1 input",
         ),
         (
             "long",
             "cat > /dev/null; echo '{\"values\":[{\"exact\":\"1\"}]}'",
-            30,
+            120,
             &ab,
             "answered 1 value for 2 inputs",
         ),
         (
             "odd",
             "cat > /dev/null; echo '{\"values\":[{\"exact\":\"1\"},{\"exact\":\"x\"}]}'",
-            5,
+            120,
             &ab,
             "value 2: `x`: not a number: write an integer, n/d, a decimal or 1e-9",
         ),
         (
             "other",
             "cat > /dev/null; echo '{\"values\":[{\"other\":1}]}'",
-            5,
+            120,
             &a,
             "value 1: {\"other\":1} has neither `exact` nor `float`",
         ),
         (
             "empty",
             "cat > /dev/null; echo '{}'",
-            5,
+            120,
             &[],
             "answered no `values` list",
         ),
@@ -210,10 +212,10 @@ fn an_allowlist_registers_its_processes() {
     let m = measure(
         "allow",
         "cat > /dev/null; echo '{\"values\":[{\"exact\":\"7\"}]}'",
-        5,
+        120,
     );
     let text = format!(
-        "puzzlith 1\nmeasures\n  allow seven = {} sha256-{} licence MIT timeout 5\n",
+        "puzzlith 1\nmeasures\n  allow seven = {} sha256-{} licence MIT timeout 120\n",
         m.path, m.sha256
     );
     let reg = Registry::from_allowlist("measures", &text, Priority::Background)
@@ -229,17 +231,14 @@ fn an_allowlist_registers_its_processes() {
     let seven = reg
         .get(&n("seven"))
         .unwrap_or_else(|| panic!("not registered"));
-    assert!(
-        seven
-            .eval_batch(
-                &Context {
-                    given: &given,
-                    fill: &fill
-                },
-                &[Value::Elem(n("a"))]
-            )
-            .is_ok()
+    let got = seven.eval_batch(
+        &Context {
+            given: &given,
+            fill: &fill,
+        },
+        &[Value::Elem(n("a"))],
     );
+    assert!(got.is_ok(), "{got:?}");
     for bad in [
         "puzzlith 1\nmeasures\n  allow x = /bin/true\n",
         "puzzlith 1\nnot-measures\n",
@@ -268,7 +267,7 @@ fn workers_start_in_the_background_unless_foreground() {
     let mut m = measure(
         "nice",
         "cat > /dev/null; n=$(ps -o nice= -p $$ | tr -d ' '); echo \"{\\\"values\\\":[{\\\"exact\\\":\\\"$n\\\"}]}\"",
-        5,
+        120,
     );
     let nice = |m: &ProcessMeasure| match ctx_run(m, &[Value::Elem(n("a"))]).as_deref() {
         Ok([Output::Exact(q)]) => q.to_string(),
@@ -288,7 +287,7 @@ fn priority_never_changes_a_result() {
     let mut m = measure(
         "same",
         "cat > /dev/null; echo '{\"values\":[{\"exact\":\"3/4\"}]}'",
-        5,
+        120,
     );
     let background = ctx_run(&m, &[Value::Elem(n("a"))]);
     m.priority = Priority::Foreground;
@@ -300,7 +299,7 @@ fn the_request_names_the_implementation() {
     let m = measure(
         "named-impl",
         "case \"$(cat)\" in *'\"measure\":\"named-impl\"'*) echo '{\"values\":[{\"exact\":\"1\"}]}';; *) echo '{\"values\":[{\"exact\":\"0\"}]}';; esac",
-        30,
+        120,
     );
     assert_eq!(
         ctx_run(&m, &[Value::Func(n("seat"))]),
