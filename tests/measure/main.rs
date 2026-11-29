@@ -8,8 +8,8 @@ mod witness;
 use puzzle_notation::eval::{Evaluator, Truth, Unknown, Value};
 use puzzle_notation::exact::{ExactError, Rational};
 use puzzle_notation::measure::{
-    self, Bound, Confirmation, Context, GroupMax, IntervalIou, Measure, Output, Registry, Tanimoto,
-    check_twice, cross, interval_iou, tanimoto, worst_difference,
+    self, Bound, Confirmation, Context, GroupMax, IntervalIou, Measure, Output, Passing, Registry,
+    Tanimoto, check_twice, cross, interval_iou, tanimoto, worst_difference,
 };
 use puzzle_notation::syntax::ast::{Decl, Exactness, Fill, Formula, Given, Name, Number, Puzzle};
 use puzzle_notation::syntax::{check_given, check_puzzle, parse_fill, parse_given};

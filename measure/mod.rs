@@ -16,7 +16,7 @@ pub mod builtin;
 pub mod process;
 pub mod witness;
 
-pub use builtin::{GroupMax, IntervalIou, Tanimoto, interval_iou, tanimoto};
+pub use builtin::{GroupMax, IntervalIou, Passing, Tanimoto, interval_iou, tanimoto};
 pub use process::{Priority, ProcessMeasure};
 pub use witness::{Witness, check_alignment, check_assignment, check_exhausted};
 

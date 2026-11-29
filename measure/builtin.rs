@@ -216,3 +216,16 @@ pub fn interval_iou(a: (i64, i64), b: (i64, i64)) -> Result<Rational, ExactError
     let union = len(a) + len(b) - &overlap;
     Rational::new(overlap, union)
 }
+
+/// The share of the pairs `(x, y)` of a find whose fact `rel(x, y)` holds:
+/// how many slots pass their gate (T11). Exact.
+pub struct Passing {
+    /// The relation that says which `(x, y)` pass.
+    pub rel: Name,
+}
+
+impl Measure for Passing {
+    fn eval_batch(&self, _ctx: &Context<'_>, _args: &[Value]) -> Result<Vec<Output>, String> {
+        todo!("measure T11")
+    }
+}

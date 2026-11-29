@@ -149,3 +149,50 @@ fn interval_iou_refuses_what_it_cannot_score() {
         );
     }
 }
+
+const BOARD: &str =
+    "  Slot = s1, s2, s3, s4\n  Part = p1, p2\n  Passes = (s1, p1), (s2, p2), (s3, p1), (s4, p2)\n";
+
+#[test]
+fn passing_is_the_share_of_pairs_whose_fact_holds() {
+    let m = Passing { rel: n("Passes") };
+    assert_eq!(
+        least(&m, BOARD, "s1 p1, s2 p2, s3 p1, s4 p2"),
+        Ok(vec![Output::Exact(q("1"))])
+    );
+    assert_eq!(
+        least(&m, BOARD, "s1 p1, s2 p2, s3 p2, s4 p2"),
+        Ok(vec![Output::Exact(q("3/4"))])
+    );
+    assert_eq!(
+        least(&m, BOARD, "s1 p2, s2 p1"),
+        Ok(vec![Output::Exact(q("0"))])
+    );
+}
+
+#[test]
+fn passing_refuses_what_it_cannot_count() {
+    let m = Passing { rel: n("Passes") };
+    assert_eq!(
+        least(&m, "  Slot = s1\n  Part = p1\n", "s1 p1"),
+        Err("no facts for `Passes`".to_owned())
+    );
+    assert_eq!(
+        least(&m, BOARD, "s1 3"),
+        Err("`near` maps `s1` to a number".to_owned())
+    );
+    let g = parse_given("g", &format!("puzzle-notation 1\ngiven p\n{BOARD}"))
+        .unwrap_or_else(|r| panic!("{r:?}"));
+    let f = Fill {
+        puzzle: n("p"),
+        finds: vec![(n("near"), vec![])],
+    };
+    let ctx = Context {
+        given: &g,
+        fill: &f,
+    };
+    assert_eq!(
+        m.eval_batch(&ctx, &[Value::Func(n("near"))]),
+        Err("`near` pairs nothing".to_owned())
+    );
+}
