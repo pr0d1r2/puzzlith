@@ -1,0 +1,6 @@
+puzzle-notation 1
+puzzle assignment
+  sort Key
+  sort Value
+  find assign: Key -> Value
+  goal assign

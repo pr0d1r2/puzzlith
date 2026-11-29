@@ -5,7 +5,7 @@ use crate::eval::{EvalError, Evaluator};
 use crate::lens::{self, LensInput, Original};
 use crate::map::{self, MapReport};
 use crate::measure::{
-    self, Confirmation, Context, GroupMax, IntervalIou, Priority, Registry, Tanimoto,
+    self, Confirmation, Context, GroupMax, IntervalIou, Passing, Priority, Registry, Tanimoto,
 };
 use crate::oracle::{self, Bound};
 use crate::syntax::ast::{Decl, Exactness, Fill, Given, Map, MapLine, Name, Puzzle, Refusal};

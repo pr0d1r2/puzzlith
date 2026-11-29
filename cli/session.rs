@@ -60,8 +60,8 @@ pub(super) fn split(lenses: &str, given: &str, out_dir: &str) -> Done {
     Ok((0, String::new()))
 }
 
-/// The built-in catalogue: `group-max-<f>`, `tanimoto-<R>` and
-/// `interval-iou`, for every implementation the puzzles name that way.
+/// The built-in catalogue: `group-max-<f>`, `tanimoto-<R>`, `passing-<R>`
+/// and `interval-iou`, for every implementation the puzzles name that way.
 pub(super) fn registry(puzzles: &[Puzzle]) -> Registry {
     catalogue(Registry::default(), puzzles)
 }
@@ -90,6 +90,10 @@ pub(super) fn catalogue(mut r: Registry, puzzles: &[Puzzle]) -> Registry {
                 })
             } else if let Some(rel) = i.0.strip_prefix("tanimoto-") {
                 Box::new(Tanimoto {
+                    rel: Name(rel.to_owned()),
+                })
+            } else if let Some(rel) = i.0.strip_prefix("passing-") {
+                Box::new(Passing {
                     rel: Name(rel.to_owned()),
                 })
             } else if i.0 == "interval-iou" {

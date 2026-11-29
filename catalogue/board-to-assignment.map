@@ -1,0 +1,9 @@
+puzzle-notation 1
+map slot-board -> assignment
+  sort Slot => Key
+    elements anchor => k1, scissor => k2, sink => k3, beacon => k4
+  sort Part => Value
+    elements p1 => v1, p2 => v2, p3 => v3, p4 => v4, p5 => v5
+  find pick => assign
+  drops Passes, score, gated, passing
+  adds none

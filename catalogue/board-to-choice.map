@@ -7,5 +7,5 @@ map slot-board -> choice
   given Passes => Allowed
   find pick => choose
   rule gated => allowed
-  drops score
+  drops score, passing
   adds none

@@ -6,4 +6,6 @@ puzzle slot-board
   given score: Part -> Int
   find pick: Slot -> Part
   rule gated: forall s: Slot. Passes(s, pick(s))
+  measure passing: (Slot -> Part) -> Rational exact by passing-Passes
   goal pick
+  target passing(pick) >= 1

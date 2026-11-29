@@ -3,13 +3,26 @@ report slot-board
   lens choice
     via board-to-choice.map
     checked slot-board
-    direction exact
+    direction relaxation
     keeps Slot, Part, Passes, pick, gated
-    drops score
+    drops score, passing
     adds none
     answered pick
     rule gated holds
+    target passing(pick) >= 1 pass exact single step 1
     resolved
-  conflicts none
-  dominates none
+  lens free
+    via board-to-assignment.map
+    checked slot-board
+    direction relaxation
+    keeps Slot, Part, pick
+    drops Passes, score, gated, passing
+    adds none
+    answered pick
+    rule gated fails s=sink
+    target passing(pick) >= 1 fail exact single step 1
+    hint Passes, gated, passing
+    unresolved
+  conflicts pick(anchor): choice p1, free p2; pick(sink): choice p4, free p1
+  dominates choice over free
   exit 0

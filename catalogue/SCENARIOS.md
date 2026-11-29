@@ -15,7 +15,9 @@ puzzle slot-board
   given score: Part -> Int
   find pick: Slot -> Part
   rule gated: forall s: Slot. Passes(s, pick(s))
+  measure passing: (Slot -> Part) -> Rational exact by passing-Passes
   goal pick
+  target passing(pick) >= 1
 ```
 
 Its data, `catalogue/board.given`:
@@ -43,6 +45,7 @@ The lens set, `catalogue/board.lenses`:
 puzzle-notation 1
 lenses slot-board
   lens choice via board-to-choice.map
+  lens free via board-to-assignment.map
 ```
 
 Lens `choice` maps, `catalogue/board-to-choice.map`:
@@ -57,7 +60,7 @@ map slot-board -> choice
   given Passes => Allowed
   find pick => choose
   rule gated => allowed
-  drops score
+  drops score, passing
   adds none
 ```
 
@@ -67,6 +70,28 @@ Lens `choice` answers, `catalogue/board.results/choice.fill`:
 puzzle-notation 1
 fill choice
   choose = k1 v1, k2 v3, k3 v4, k4 v5
+```
+
+Lens `free` maps, `catalogue/board-to-assignment.map`:
+
+```text
+puzzle-notation 1
+map slot-board -> assignment
+  sort Slot => Key
+    elements anchor => k1, scissor => k2, sink => k3, beacon => k4
+  sort Part => Value
+    elements p1 => v1, p2 => v2, p3 => v3, p4 => v4, p5 => v5
+  find pick => assign
+  drops Passes, score, gated, passing
+  adds none
+```
+
+Lens `free` answers, `catalogue/board.results/free.fill`:
+
+```text
+puzzle-notation 1
+fill assignment
+  assign = k1 v2, k2 v3, k3 v1, k4 v5
 ```
 
 Run:
@@ -83,15 +108,28 @@ report slot-board
   lens choice
     via board-to-choice.map
     checked slot-board
-    direction exact
+    direction relaxation
     keeps Slot, Part, Passes, pick, gated
-    drops score
+    drops score, passing
     adds none
     answered pick
     rule gated holds
+    target passing(pick) >= 1 pass exact single step 1
     resolved
-  conflicts none
-  dominates none
+  lens free
+    via board-to-assignment.map
+    checked slot-board
+    direction relaxation
+    keeps Slot, Part, pick
+    drops Passes, score, gated, passing
+    adds none
+    answered pick
+    rule gated fails s=sink
+    target passing(pick) >= 1 fail exact single step 1
+    hint Passes, gated, passing
+    unresolved
+  conflicts pick(anchor): choice p1, free p2; pick(sink): choice p4, free p1
+  dominates choice over free
   exit 0
 ```
 
