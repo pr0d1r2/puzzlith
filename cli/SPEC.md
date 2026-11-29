@@ -18,17 +18,17 @@ sib|measure|measure trait & process wire, allowlist, exactness, ladder, cross ch
 sib|synth|synthetic givens w/ planted answers, SplitMix64
 sib|map|mapping checks: drops & adds, elements, direction, extensions, composition, hints
 sib|lens|split briefs, gather fills, verdicts on original, report & exit code
-sib|suggest|optional lens-suggestion companion, local model
+sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 
 ## §C CONSTRAINTS
 
-- depends on every core crate. ⊥ logic beyond args, files & printing.
+- depends on every core module & `suggest`. ⊥ logic beyond args, files & printing.
 - package `puzzlith`, bin `puzzlith` (D17).
 
 ## §I INTERFACES
 
 - lib: `run(args, stdout, stderr) -> u8`: the whole command in process, so tests reach it; `main` only passes `std::env::args` & exits with the code
-- cmd: `puzzlith check <x.puz> [<x.given>]` · `puzzlith check <m.map>` · `puzzlith fmt [--check] <file>` · `puzzlith split <l.lenses> <x.given> <out-dir>` · `puzzlith gather <l.lenses> <x.given> <results-dir>` · `puzzlith synth [--tries <n> --ints <lo>..<hi>] <x.puz> <size> <seed> <out-dir>` · `puzzlith extend <m.map>` · `puzzlith show <m.map>`
+- cmd: `puzzlith check <x.puz> [<x.given>]` · `puzzlith check <m.map>` · `puzzlith fmt [--check] <file>` · `puzzlith split <l.lenses> <x.given> <out-dir>` · `puzzlith gather <l.lenses> <x.given> <results-dir>` · `puzzlith synth [--tries <n> --ints <lo>..<hi>] <x.puz> <size> <seed> <out-dir>` · `puzzlith extend <m.map>` · `puzzlith show <m.map>` · `puzzlith suggest <x.puz> <catalogue-dir>`
 - `check --deep <size> <models> <m.map>`: `check`'s lines, then per mapped rule `deep <a> => <b> equal <models> models size <size>`; `Differ` → exit 1 naming model & both truths; size or models 0 → exit 2 naming it (0 models proves nothing)
 - `check --cross <dir>`: each `<p>.puz` in dir, name order, w/ `<p>.given` & `<p>.fill`; registry = catalogue + allowlist `$XDG_CONFIG_HOME/puzzlith/measures` if present, background; targets evaluated, every measure call rerun by `by` + `also` impls via `measure::cross`; 1 line per call `cross <p> <measure> confirmed | single`; disagree → exit 1 w/ every value
 - `synth --tries`: any puzzle via `synth::generic`, `Search{ints, tries}` as given; tries 0 | lo > hi | ⊥ `..` → exit 2 naming it; ⊥ fill → exit 1 w/ the count

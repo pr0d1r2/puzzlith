@@ -23,7 +23,7 @@ synth|synthetic givens w/ planted answers, SplitMix64|solving in general, beyond
 map|mapping checks: drops & adds, elements, direction, extensions, composition, hints|running sessions, the report|-
 lens|split briefs, gather fills, verdicts on original, report & exit code|mapping rules, measure internals|-
 cli|the puzzlith binary: args, files, printing|any check or verdict|-
-suggest|optional lens-suggestion companion, local model|anything a core crate or check reads|-
+suggest|optional lens-suggestion companion, `puzzlith suggest`|anything a core module or check reads|-
 
 ## §N NAV
 
@@ -34,10 +34,10 @@ self|.|-
 ## §C CONSTRAINTS
 
 - lang: Rust edition 2024, stable. MSRV = fleet pin, FOLLOWED from `nixpkgs-lock`, ⊥ spelled here.
-- layout: ONE crate `puzzlith` (lib + bin `puzzlith`, D17) & 1 separate crate `suggest/` (outside core). node = dir = Rust module, `<dir>/mod.rs`, depth 1 under root; `[lib] path = "lib.rs"`. ∵ `sherd wave`/`seam` read only `use crate::` edges between sibling module dirs (B1). supersedes D55's crate-per-node.
-- modules: `syntax` · `canon` · `eval` · `map` · `lens` · `measure` · `exact` · `synth` · `oracle` · `cli`; crate `suggest`. build order = code DAG of `use crate::` edges, in sherd waves (D56). ⊥ version cut.
+- layout: ONE crate `puzzlith` (lib + bin `puzzlith`, D17). node = dir = Rust module, `<dir>/mod.rs`, depth 1 under root; `[lib] path = "lib.rs"`. ∵ `sherd wave`/`seam` read only `use crate::` edges between sibling module dirs (B1). supersedes D55's crate-per-node.
+- modules: `syntax` · `canon` · `eval` · `map` · `lens` · `measure` · `exact` · `synth` · `oracle` · `suggest` · `cli`. build order = code DAG of `use crate::` edges, in sherd waves (D56). ⊥ version cut.
 - split to own repo: module leaves when API 1 release ⊥ breaking & ∃ outside user & its `SPEC.md` ⊥ cites siblings (D55): extract dir into own crate (`crate::x` → `puzzle_x`), graft.
-- core = every crate except `suggest`. core ⊥ LLM, ⊥ model, ⊥ network (D4). `suggest` = only crate ? load a model; its output ⊥ read by any check (D33).
+- core = every module except `suggest`. core ⊥ LLM, ⊥ model, ⊥ network (D4). `suggest` = only module ? load a model, behind a cargo feature off by default; ⊥ module but `cli` imports it; its output ⊥ read by any check (D33).
 - core runs on CPU (D31). measures ? any hardware (GPU, matrix units, SIMD), behind declared exactness.
 - notation = own text format (D19). ⊥ JSON/YAML/KDL subset. JSON only on measure process wire (D12).
 - licence: MIT (D44). deps ! permissive: MIT · Apache-2.0 · BSD · ISC · Zlib · Unicode · CC0 · public domain · NCSA · MPL-2.0 unmodified (D44, D54). GPL · LGPL · AGPL · proprietary ⊥: reimpl from paper. `cargo-deny` enforces.
@@ -72,7 +72,8 @@ self|.|-
 - cmd: `puzzlith split <file.lenses> <file.given> <out-dir>` → 1 brief dir per lens: lens puzzle + its translated data, ⊥ original (D9)
 - cmd: `puzzlith gather <file.lenses> <file.given> <results-dir>` → `.report` on stdout (D58)
 - cmd: `puzzlith extend <file.map>` → extension skeleton from mapping's `adds`, mechanical (D30)
-- exit: `check` · `fmt --check` · `split` · `extend` · `synth` → 0 ok · 1 refused · 2 bad input
+- cmd: `puzzlith suggest <file.puz> <catalogue-dir>` → ≤3 closest catalogue puzzle names, a hint ⊥ a check (D33)
+- exit: `check` · `fmt --check` · `split` · `extend` · `synth` · `suggest` → 0 ok · 1 refused · 2 bad input
 - exit: `check --cross` → 0 agree · 1 disagree | tolerance exceeded · 2 bad input
 - exit: `gather` → first that applies: 2 bad input · 1 refused · 4 impossible · 0 resolved · 5 undecided · 3 unresolved (D49)
 - proc: measure executable: JSON batch on stdin → JSON values (+ ? witness) on stdout. protocol owned by `measure`
@@ -145,6 +146,7 @@ T15|x|catalogue D16: molecules → atom spheres, spans → pairing; each drops i
 T16|x|catalogue slot board → generic `choice`|V6,V8
 T17|x|scenarios page from catalogue runs, byte compared; `PUZZLITH_SCENARIOS=write` rewrites|V2
 T18|x|slot board measures `passing-Passes` (share of slots whose gate passes), `target passing(pick) >= 1`; 2nd lens `free` drops the gates, its answer fails at `3/4`|V6,V8
+T19|.|fold `suggest` into the crate as `puzzlith suggest`: 1 crate to publish|V12
 
 ## §B BUGS
 

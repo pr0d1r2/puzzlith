@@ -8,7 +8,7 @@ optional companion: on-device embedding model lists catalogue puzzles that look 
 
 rel|path|lens
 up|.|-
-self|suggest|optional lens-suggestion companion, local model
+self|suggest|optional lens-suggestion companion, `puzzlith suggest`
 sib|exact|rationals, outward-rounded intervals, reproducible sums, integer dot products
 sib|syntax|parser & canonical printer ∀ file kinds, fmt, version line, input limits
 sib|canon|canonical form of formulas, same-formula check
@@ -22,12 +22,13 @@ sib|cli|the puzzlith binary: args, files, printing
 
 ## §C CONSTRAINTS
 
-- OUTSIDE core: own crate `puzzle-suggest` in `suggest/`, ⊥ imported by `puzzlith`; ? depends on `puzzlith` for `syntax`.
-- model local; ? Neural Engine via CoreML | any hardware. ⊥ network.
+- OUTSIDE core: module `suggest` of crate `puzzlith`, ⊥ imported by any module but `cli`; uses `syntax` only.
+- model local, behind a cargo feature off by default; ? Neural Engine via CoreML | any hardware. ⊥ network.
 
 ## §I INTERFACES
 
-- cmd: `puzzle-suggest <file.puz> <catalogue-dir>` → ≤3 names of catalogue puzzles, closest first, 1 per line. exit 0 ok; 2 bad args | unreadable | unparsable file. unreadable → `<path>: cannot read it: <reason>`, ⊥ `os error` codes (`.:V14`).
+- lib: `suggest(file, catalogue_dir) -> Result<Vec<String>, String>`: ≤3 names of catalogue puzzles, closest first; `Err` = reason in words.
+- cmd (cli): `puzzlith suggest <file.puz> <catalogue-dir>` → the names, 1 per line. exit 0 ok; 2 bad args | unreadable | unparsable file. unreadable → `<path>: cannot read it: <reason>`, ⊥ `os error` codes (`.:V14`).
 - embedding: count vector over structure, ⊥ names: sorts; given rels by arity 1,2,≥3; given fns into number | sort | other; finds into sort | number | other; rules, defs, measures, objective, target parts; ∀ binders, ∃ binders, and/or/not, =>/<=>, =/!=, order cmps, arith ops; extends. `extends` base found in catalogue by name → its counts added (chain ≤ 64). weights: what a lens must keep (sorts, given rels, finds, rules, defs & their formulas, extends) ×4; what a lens may drop (given fns, measures, objective, target parts & their formulas) ×1.
 - rank: cosine, compared exactly as dot²·|b|² cross products in u128 ⊥ float; tie → name order. puzzle of same name as input ⊥ listed. catalogue = every `*.puz` in dir, ⊥ recurse.
 - first embedding hand-built, ⊥ learned model; a local model ? replace it behind same rank & output.
@@ -35,7 +36,7 @@ sib|cli|the puzzlith binary: args, files, printing
 ## §V INVARIANTS
 
 V1: output = names only; ⊥ writes mapping | lens file (D33).
-V2: ⊥ core crate reads its output (`.:V1`).
+V2: ⊥ core module reads its output (`.:V1`).
 V3: renaming every sort, element, relation, find, rule & variable ⊥ changes embedding.
 V4: same input & catalogue → same output, byte for byte.
 V5: ∀ catalogue `.map` `a -> b`: some `b` of `a` ranks first for `a`. known lenses = the benchmark.
