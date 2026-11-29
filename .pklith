@@ -34,7 +34,9 @@ mirror|exists|exact/*.rs, syntax/*.rs, canon/*.rs, eval/*.rs, oracle/*.rs, measu
 mirror-orphan-mod|orphan|tests/*/main.rs|{dir\|strip:tests/}/mod.rs|-
 mirror-orphan|orphan|tests/*/*.rs|{dir\|strip:tests/}/{stem}.rs|tests/*/main.rs
 mirror-order-mod|tdd-order|exact/mod.rs, syntax/mod.rs, canon/mod.rs, eval/mod.rs, oracle/mod.rs, measure/mod.rs, synth/mod.rs, map/mod.rs, lens/mod.rs, suggest/mod.rs, cli/mod.rs|tests/{dir}/main.rs|-
-mirror-order|tdd-order|exact/*.rs, syntax/*.rs, canon/*.rs, eval/*.rs, oracle/*.rs, measure/*.rs, synth/*.rs, map/*.rs, lens/*.rs, suggest/*.rs, cli/*.rs|tests/{dir}/{stem}.rs|*/mod.rs, cli/main.rs
+# suggest/main.rs and suggest/tests/main.rs are the crate layout before
+# root T19; their own rule ordered them in that history.
+mirror-order|tdd-order|exact/*.rs, syntax/*.rs, canon/*.rs, eval/*.rs, oracle/*.rs, measure/*.rs, synth/*.rs, map/*.rs, lens/*.rs, suggest/*.rs, cli/*.rs|tests/{dir}/{stem}.rs|*/mod.rs, cli/main.rs, suggest/main.rs, suggest/tests/*.rs
 
 ## types
 type|checks|min|exempt
