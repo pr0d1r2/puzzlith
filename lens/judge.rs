@@ -256,8 +256,22 @@ pub(super) fn judge(
             grades.push(grade);
             let exactness =
                 within.map_or_else(|| "exact".to_owned(), |q| format!("within {}", q.0));
+            let mut at: Vec<String> = Vec::new();
+            for c in bound.calls() {
+                if let Output::Exact(q) = &c.output {
+                    let one = format!("{}({}) = {q}", c.measure.0, shown(&c.arg));
+                    if !at.contains(&one) {
+                        at.push(one);
+                    }
+                }
+            }
+            let at = if at.is_empty() {
+                String::new()
+            } else {
+                format!(" at {}", at.join(", "))
+            };
             lines.push(format!(
-                "target {} {verdict} {exactness} single step {}",
+                "target {} {verdict} {exactness} single step {}{at}",
                 print_formula(part),
                 step + 1
             ));
