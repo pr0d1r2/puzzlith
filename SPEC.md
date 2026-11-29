@@ -47,7 +47,7 @@ self|.|-
 - caveman encoding ∀ spec text.
 - platforms (`paradigm/V28`): `aarch64-darwin` · `x86_64-darwin` · `x86_64-linux` · `aarch64-linux`.
 - guardrails per paradigm via pklith, 1 proven check per commit: `rustfmt` · `clippy -D warnings` · `cargo test` · coverage floor · `cargo-deny` · fuzz targets (D50) · run-twice determinism (D52).
-- repo stays LOCAL, ⊥ published. split module → own repo w/ its dir's history (`git subtree split` | `git filter-repo`), published by owner. supersedes D23.
+- repo PUBLIC from 2026-11-29: `github.com/pr0d1r2/puzzlith`, pushed by owner only. split module → own repo w/ its dir's history (`git subtree split` | `git filter-repo`), published by owner. supersedes D23 & the earlier LOCAL rule.
 
 ## §I INTERFACES
 
