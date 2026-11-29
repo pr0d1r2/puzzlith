@@ -17,7 +17,7 @@ lens       4500
 map        4000
 measure    4800
 oracle     3800
-suggest    3700
+suggest    4100
 syntax     4500
 synth      3700
 
@@ -62,3 +62,7 @@ synth      3700
 # 2026-11-29: lens raised 4200 -> 4500. Root gained the slot board (T16)
 # and the scenarios page (T17); every chain carries root, and lens had
 # the least slack: chain 4,220, ceiling ~7% above.
+
+# 2026-11-29: suggest raised 3700 -> 4100. Folding it into the crate
+# (root T19) states its library call beside the command, and the D44
+# sweep adds its dated patent row: chain 3,719, room for both.
