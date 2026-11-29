@@ -189,3 +189,72 @@ fn zero_models_and_unreadable_files_are_refused_in_words() {
     assert_eq!(code, 2);
     assert_eq!(err, format!("{folder}: cannot read it: is a directory\n"));
 }
+
+/// One file of the catalogue as a fenced block under its relative path.
+fn shown(page: &mut String, what: &str, rel: &str) {
+    let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("catalogue");
+    let text = read(&cat.join(rel));
+    page.push_str(&format!(
+        "{what}, `catalogue/{rel}`:\n\n```text\n{text}```\n\n"
+    ));
+}
+
+/// Root T17: tests double as docs. `catalogue/SCENARIOS.md` is rendered
+/// from every lens set and what `gather` prints for it, so the page can
+/// never drift from what the tests check. `PUZZLE_SCENARIOS=write`
+/// rewrites it.
+#[test]
+fn the_scenarios_page_shows_what_gather_prints() {
+    use puzzle_notation::syntax::parse_lenses;
+    let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("catalogue");
+    let mut stems: Vec<String> = std::fs::read_dir(&cat)
+        .unwrap_or_else(|e| panic!("{e}"))
+        .map(|e| e.unwrap_or_else(|e| panic!("{e}")).path())
+        .filter(|p| p.extension().is_some_and(|x| x == "lenses"))
+        .map(|p| {
+            p.file_stem()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    stems.sort();
+    let mut page = String::from(
+        "# Catalogue scenarios\n\nEvery lens set in `catalogue/`: its files, the command, and the report it prints. The test `the_scenarios_page_shows_what_gather_prints` in `tests/cli/main.rs` runs each command and writes this page from what it prints, so the page matches what the tests check. To rewrite it, run `PUZZLE_SCENARIOS=write cargo test --test cli scenarios`.\n",
+    );
+    for x in &stems {
+        let lenses = parse_lenses("l", &read(&cat.join(format!("{x}.lenses"))))
+            .unwrap_or_else(|r| panic!("{r:?}"));
+        page.push_str(&format!("\n## {x}\n\n"));
+        shown(&mut page, "The puzzle", &format!("{}.puz", lenses.puzzle.0));
+        shown(&mut page, "Its data", &format!("{x}.given"));
+        shown(&mut page, "A fill that holds", &format!("{x}.fill"));
+        shown(&mut page, "The lens set", &format!("{x}.lenses"));
+        for lens in &lenses.lenses {
+            shown(
+                &mut page,
+                &format!("Lens `{}` maps", lens.name.0),
+                &lens.via,
+            );
+            shown(
+                &mut page,
+                &format!("Lens `{}` answers", lens.name.0),
+                &format!("{x}.results/{}.fill", lens.name.0),
+            );
+        }
+        let at = |ext: &str| cat.join(format!("{x}.{ext}")).display().to_string();
+        let (code, out, _) = run(&["gather", &at("lenses"), &at("given"), &at("results")]);
+        page.push_str(&format!(
+            "Run:\n\n```sh\npuzzle gather catalogue/{x}.lenses catalogue/{x}.given catalogue/{x}.results\n```\n\nIt prints this report and exits {code}:\n\n```text\n{out}```\n"
+        ));
+    }
+    let file = cat.join("SCENARIOS.md");
+    if std::env::var("PUZZLE_SCENARIOS").as_deref() == Ok("write") {
+        std::fs::write(&file, &page).unwrap_or_else(|e| panic!("{e}"));
+    }
+    let on_disk = std::fs::read_to_string(&file).unwrap_or_default();
+    assert!(
+        on_disk == page,
+        "catalogue/SCENARIOS.md does not match the catalogue: rerun with `PUZZLE_SCENARIOS=write cargo test --test cli scenarios` and commit the page"
+    );
+}
