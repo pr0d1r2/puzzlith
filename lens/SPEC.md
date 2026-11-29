@@ -38,7 +38,7 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, checked reformulation w/ answers mapped back|2026-11-29, web only (Google Patents rate-limited): papers, ⊥ patent. ideas pre-2006 (refinement; Cousot 1977) ∴ LOW, INCONCLUSIVE; rerun on Google Patents|`.:R13`, `.:R14`
+R1|patent search, checked reformulation w/ answers mapped back|2026-11-29 rerun, USPTO ppubs claims + Google Patents (503 after 12 queries): claim 1 read, live US: IBM US9659253B1 (auto reformulations, parallel solvers share results), MSU US10901693B2 (affine masking), Harvard US10346748B2, D-Wave US8195726B2 (quantum hw), Amazon US10977111B2 (solver containers), Oracle US12705250B2 (GenAI step loop): each ! element ⊥ here ∴ ⊥ reads. CN122133800A (pending) & WO2020179624A1 claims ⊥ read; status ⊥ verified ∴ INCONCLUSIVE; rerun those 2|ppubs.uspto.gov, patents.google.com
 
 ## §V INVARIANTS
 

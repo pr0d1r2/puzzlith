@@ -45,7 +45,7 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, coverage-guided fuzzing|2026-11-29, web only: filings exist (e.g. US11620129B1), claims ⊥ read. `cargo-fuzz`/libFuzzer only RUN as a test, ⊥ shipped ∴ LOW, INCONCLUSIVE|Zalewski AFL 2013; libFuzzer 2015
+R1|patent search, coverage-guided fuzzing|2026-11-29 rerun, Google Patents claims & status: claim 1 read, live: CyberArk US11620129B1 (detects fuzzing), EP3660684B1 (barrier solving), Samsung SDS US12602311B2 (dormant instrumentation), Bosch US12282412B2 (hw breakpoints), Irdeto US11366748B1 (ranked queues), Samsung US11868238B2 (resource feedback), Google US10095610B2 (RNN): each ! element stock libFuzzer ⊥ has ∴ CLEAR. bare loop = AFL 2013, libFuzzer 2015. test gate only, ⊥ shipped. Espacenet, Lens blocked|patents.google.com
 
 ## §V INVARIANTS
 

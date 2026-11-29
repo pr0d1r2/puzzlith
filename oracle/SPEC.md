@@ -38,7 +38,7 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, SplitMix64 draws|2026-11-29: numbered models hashed w/ SplitMix64 finaliser: same search as `synth:R1` ∴ CLEAR. counter-based RNG (Random123): web only, ⊥ patent found|Salmon et al. SC 2011
+R1|patent search, counter-keyed SplitMix64 draws|2026-11-29: sequential stream = `synth:R1`. counter-keyed rerun, Google Patents + USPTO ppubs claims: Red Hat US10474432B2 (≥2 PRNGs combined), Oracle EP3987389B1 (salt + PRNG collection), FSU US10503475B1 (true RNG), IBM US10133575B2 (machine instruction), Colossio US10481872B2 (entropy pools, cipher), Cassy US11537362B2 (true random): each ! element ⊥ here ∴ CLEAR. Random123: ⊥ patent|Salmon et al. SC 2011; patents.google.com, ppubs.uspto.gov
 
 ## §V INVARIANTS
 
