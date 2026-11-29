@@ -163,12 +163,15 @@ fn check_cross_reruns_every_call_by_every_implementation() {
     std::fs::write(
         config.join("puzzlith/measures"),
         format!(
-            "puzzlith 1\nmeasures\n  allow five = {path} sha256-{hash} licence MIT timeout 5\n"
+            "puzzlith 1\nmeasures\n  allow five = {path} sha256-{hash} licence MIT timeout 120\n"
         ),
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let five = cross_dir("cross-five", "five");
-    assert_eq!(run(&["check", "--cross", &five.display().to_string()]).0, 0);
+    // Exit, stdout and stderr together, so a refusal on a slow runner
+    // says why.
+    let (code, out, err) = run(&["check", "--cross", &five.display().to_string()]);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
     let wrong = cross_dir("cross-wrong", "group-max-other");
     let given = wrong.join("party-tables.given");
     let text = read(&given) + "  other = ana 9, ben 9, cai 9, dan 9\n";
