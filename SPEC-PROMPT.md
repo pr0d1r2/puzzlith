@@ -1,5 +1,21 @@
 HISTORICAL INPUT
 
+> **Read this first.** This is the original prompt and decision log
+> (D1-D58), kept as written. [`SPEC.md`](SPEC.md) supersedes it wherever
+> they differ. Since it was written:
+>
+> - the project was renamed `puzzle-notation` → `puzzlith`: the crate, the
+>   binary and the version line `puzzlith 1`;
+> - the `suggest` companion became `puzzlith suggest` inside the one crate
+>   (SPEC.md B1, T19);
+> - the repository, planned as local-only (D23), is public (SPEC.md §C).
+>
+> "Local." after a decision means it applies to this project only and is
+> not proposed upstream to paradigm. Round numbers and gap-round numbers
+> differ, and a gap round without a heading appears as a round named for
+> its topic. [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md#reading-the-spec)
+> explains the other terms.
+
 Paradigm: paradigm d771b5a (no tag yet). At that commit the seed is only
 a spec (`seed/SPEC.md`, no flake app), so this repository starts by hand,
 one stage at a time, as the paradigm's README says under "Trying it".
