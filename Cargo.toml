@@ -23,6 +23,7 @@ exclude = [
   "pkl/",
   "hk*.pkl",
   ".pklith",
+  "release.toml",
 ]
 
 [lib]

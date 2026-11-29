@@ -36,6 +36,13 @@
         nix-hk.follows = "nix-hk";
       };
     };
+    # A HOLD: its overlay makes `pkgs.cargo-release` 1.1.6. The channel's
+    # 1.1.7 needs rustc 1.97 and the pin ships 1.95. Drop it once the
+    # channel's build works (`nix-cargo-release/T2`), as in pklith.
+    nix-cargo-release = {
+      url = "github:pr0d1r2/nix-cargo-release";
+      inputs.nixpkgs-lock.follows = "nixpkgs-lock";
+    };
   };
 
   outputs =
@@ -44,6 +51,7 @@
       nix-hk,
       pklith,
       actlith,
+      nix-cargo-release,
       ...
     }:
     let
@@ -54,7 +62,14 @@
         "x86_64-linux"
       ];
       forAll =
-        f: nixpkgs.lib.genAttrs systems (s: f (nixpkgs.legacyPackages.${s}.extend nix-hk.overlays.default));
+        f:
+        nixpkgs.lib.genAttrs systems (
+          s:
+          f (
+            (nixpkgs.legacyPackages.${s}.extend nix-hk.overlays.default).extend
+              nix-cargo-release.overlays.default
+          )
+        );
       catalog = pkgs: pklith.legacyPackages.${pkgs.stdenv.hostPlatform.system}.catalog;
     in
     {
@@ -104,6 +119,8 @@
               pkgs.ast-grep
               # CI workflows generated from `.actlith`.
               actlith.packages.${pkgs.stdenv.hostPlatform.system}.default
+              # The release tail, configured in release.toml.
+              pkgs.cargo-release
               # Scripts; inside the shell the macOS python3 stub breaks.
               pkgs.python3
             ];
