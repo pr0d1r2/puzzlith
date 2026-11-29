@@ -178,3 +178,38 @@ fn arithmetic_and_function_finds_are_structure_too() {
     );
     assert_eq!(suggest(&d.join("sums.puz"), &d), "total\ng\n");
 }
+
+/// V5, T3: the catalogue's own maps are the benchmark. For every source
+/// `a` of a map `a -> b`, the first suggestion is one of its `b`.
+#[test]
+fn every_catalogue_lens_target_ranks_first_for_its_source() {
+    use std::collections::BTreeMap;
+    let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("../catalogue");
+    let mut targets: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for entry in std::fs::read_dir(&cat).unwrap_or_else(|e| panic!("{e}")) {
+        let path = entry.unwrap_or_else(|e| panic!("{e}")).path();
+        if path.extension().is_none_or(|x| x != "map") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{e}"));
+        let header = text
+            .lines()
+            .find_map(|l| l.strip_prefix("map "))
+            .unwrap_or_else(|| panic!("{}: no `map` line", path.display()));
+        let (a, b) = header
+            .split_once(" -> ")
+            .unwrap_or_else(|| panic!("{}: `{header}`", path.display()));
+        targets.entry(a.to_owned()).or_default().push(b.to_owned());
+    }
+    assert_eq!(targets.len(), 6, "{targets:?}");
+    let misses: Vec<String> = targets
+        .iter()
+        .filter_map(|(a, bs)| {
+            let out = suggest(&cat.join(format!("{a}.puz")), &cat);
+            let first = out.lines().next().unwrap_or_default();
+            (!bs.iter().any(|b| b == first))
+                .then(|| format!("{a}: lens to {bs:?}, but suggested first: {first}"))
+        })
+        .collect();
+    assert!(misses.is_empty(), "{}", misses.join("\n"));
+}
