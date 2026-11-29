@@ -141,6 +141,7 @@ T12|x|`.context-limits`: measure each chain, ceiling w/ ~15% slack|-
 T13|x|starter catalogue (D21): party, exam-schedule → graph-colouring; Sudoku 4×4 → exact cover. test: planted fill holds; `gather` = `.report` byte for byte|V2,V6,V8
 T14|.|after ship: propose D4 (⊥ LLM, solvers allowed) to paradigm; evidence for a Rust language page|V1
 T15|x|catalogue D16 lenses: molecules (Tanimoto) → ANN atom spheres, spans (interval IoU) → pairing; each drops its measure, the guarantee given up; spans' answer fails its target|V6,V8
+T16|x|catalogue slot board: 4 slots, 1 gate per slot (`Passes(Slot, Part)`), `pick` = 1 passing part per slot → generic `choice`; drops `score` (no target mentions it) ∴ exact|V6,V8
 
 ## §B BUGS
 
