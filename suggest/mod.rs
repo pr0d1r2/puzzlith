@@ -1,13 +1,15 @@
-//! Optional lens-suggestion companion; outside the core (D33).
+//! Optional lens-suggestion companion; outside the core (D33). Only
+//! `cli` imports it, as `puzzlith suggest <file.puz> <catalogue-dir>`.
 //!
-//! `puzzle-suggest <file.puz> <catalogue-dir>` prints up to three
-//! catalogue puzzles whose structure looks closest, one name per line.
-//! The output is a hint for the owner: no check reads it (V1, V2).
+//! [`suggest`] lists up to three catalogue puzzles whose structure looks
+//! closest. The output is a hint for the owner: no check reads it (V1, V2).
 
-use puzzlith::syntax::ast::{Decl, Expr, Formula, Puzzle, Type};
-use puzzlith::syntax::parse_puzzle;
+use crate::syntax::ast::{Decl, Expr, Formula, Puzzle, Type};
+use crate::syntax::parse_puzzle;
 use std::path::Path;
-use std::process::ExitCode;
+
+/// The spec node this module implements: its directory name.
+pub const NODE: &str = "suggest";
 
 /// How many names one run prints.
 const SHOWN: usize = 3;
@@ -23,28 +25,16 @@ const CHAIN: usize = 64;
 /// Name-blind structure counts (V3), one slot per feature of suggest §I.
 type Embedding = [u64; 23];
 
-fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    match run(&args) {
-        Ok(names) => {
-            for n in names {
-                println!("{n}");
-            }
-            ExitCode::SUCCESS
-        }
-        Err(reason) => {
-            eprintln!("puzzle-suggest: {reason}");
-            ExitCode::from(2)
-        }
-    }
-}
-
-fn run(args: &[String]) -> Result<Vec<String>, String> {
-    let [input, dir] = args else {
-        return Err("usage: puzzle-suggest <file.puz> <catalogue-dir>".to_owned());
-    };
-    let puzzle = load(Path::new(input))?;
-    let catalogue = catalogue(Path::new(dir))?;
+/// Up to three names of puzzles in `dir` closest to the one in `file`,
+/// closest first; `Err` says what could not be read or parsed, in words.
+///
+/// # Errors
+///
+/// `file` or a catalogue puzzle cannot be read or parsed, or `dir`
+/// cannot be listed.
+pub fn suggest(file: &Path, dir: &Path) -> Result<Vec<String>, String> {
+    let puzzle = load(file)?;
+    let catalogue = catalogue(dir)?;
     let target = embed(&puzzle, &catalogue);
     let mut scored: Vec<(Embedding, &str)> = catalogue
         .iter()
@@ -167,7 +157,7 @@ fn formula(f: &Formula, w: u64, e: &mut Embedding) {
             formula(b, w, e);
         }
         Formula::Cmp(op, a, b) => {
-            use puzzlith::syntax::ast::CmpOp::{Eq, Ne};
+            use crate::syntax::ast::CmpOp::{Eq, Ne};
             e[if matches!(op, Eq | Ne) { 19 } else { 20 }] += w;
             expr(a, w, e);
             expr(b, w, e);

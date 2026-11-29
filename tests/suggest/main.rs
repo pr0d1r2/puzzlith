@@ -1,11 +1,11 @@
-//! Mirror test for `suggest/main.rs`: the `puzzle-suggest` command
-//! (suggest T1, T2; V1, V3, V4).
+//! Mirror test for `suggest/mod.rs`: `suggest`, reached as a library
+//! call and as `puzzlith suggest` (suggest T1, T2; V1, V3, V4).
 
+use puzzlith::{cli, suggest};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 fn party() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures/party")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/party")
 }
 
 /// A fresh directory holding `files`, as (name, text).
@@ -19,19 +19,35 @@ fn dir(test: &str, files: &[(&str, &str)]) -> PathBuf {
     d
 }
 
-fn run(args: &[&Path]) -> (i32, String, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_puzzle-suggest"))
-        .args(args)
-        .output()
-        .expect("`puzzle-suggest` binary starts");
+/// `puzzlith suggest <args>`, in process: exit code, stdout, stderr.
+fn run(args: &[&Path]) -> (u8, String, String) {
+    let mut argv = vec!["suggest".to_owned()];
+    argv.extend(args.iter().map(|p| p.display().to_string()));
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let code = cli::run(&argv, &mut out, &mut err);
     (
-        out.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        String::from_utf8_lossy(&out.stderr).into_owned(),
+        code,
+        String::from_utf8_lossy(&out).into_owned(),
+        String::from_utf8_lossy(&err).into_owned(),
     )
 }
 
-fn suggest(input: &Path, catalogue: &Path) -> String {
+#[test]
+fn node_names_its_directory() {
+    assert_eq!(suggest::NODE, "suggest");
+}
+
+#[test]
+fn the_library_call_returns_the_names_the_command_prints() {
+    let input = party().join("party-tables.puz");
+    let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("catalogue");
+    let names = suggest::suggest(&input, &cat).unwrap_or_else(|e| panic!("{e}"));
+    let printed: String = names.iter().map(|n| format!("{n}\n")).collect();
+    assert_eq!(printed, suggest_names(&input, &cat));
+    assert!(suggest::suggest(&input, &input).is_err());
+}
+
+fn suggest_names(input: &Path, catalogue: &Path) -> String {
     let (code, out, err) = run(&[input, catalogue]);
     assert_eq!(code, 0, "{err}");
     out
@@ -48,20 +64,26 @@ fn named(name: &str) -> String {
 #[test]
 fn the_closest_catalogue_puzzles_come_first_by_name_only() {
     let input = party().join("graph-colouring.puz");
-    assert_eq!(suggest(&input, &party()), "party-tables\nparty-sunny\n");
+    assert_eq!(
+        suggest_names(&input, &party()),
+        "party-tables\nparty-sunny\n"
+    );
 }
 
 #[test]
 fn an_extension_counts_its_base_from_the_catalogue() {
     let input = party().join("party-sunny.puz");
-    assert_eq!(suggest(&input, &party()), "party-tables\ngraph-colouring\n");
+    assert_eq!(
+        suggest_names(&input, &party()),
+        "party-tables\ngraph-colouring\n"
+    );
 }
 
 #[test]
 fn renaming_everything_changes_no_suggestion() {
     let d = dir("renamed", &[("maps.puz", RENAMED)]);
     assert_eq!(
-        suggest(&d.join("maps.puz"), &party()),
+        suggest_names(&d.join("maps.puz"), &party()),
         "graph-colouring\nparty-tables\nparty-sunny\n"
     );
 }
@@ -78,7 +100,7 @@ fn at_most_three_names_and_ties_go_by_name() {
         .collect();
     let d = dir("ties", &refs);
     assert_eq!(
-        suggest(&party().join("graph-colouring.puz"), &d),
+        suggest_names(&party().join("graph-colouring.puz"), &d),
         "a\nb\nc\n"
     );
 }
@@ -86,9 +108,9 @@ fn at_most_three_names_and_ties_go_by_name() {
 #[test]
 fn the_same_input_gives_the_same_bytes() {
     let input = party().join("party-tables.puz");
-    let first = suggest(&input, &party());
+    let first = suggest_names(&input, &party());
     assert_eq!(first, "graph-colouring\nparty-sunny\n");
-    assert_eq!(suggest(&input, &party()), first);
+    assert_eq!(suggest_names(&input, &party()), first);
 }
 
 #[test]
@@ -96,20 +118,23 @@ fn only_puz_files_at_the_top_of_the_catalogue_count() {
     let d = dir("only-puz", &[("a.puz", &named("a")), ("notes.txt", "hi")]);
     std::fs::create_dir_all(d.join("deeper")).unwrap_or_else(|e| panic!("{e}"));
     std::fs::write(d.join("deeper/b.puz"), named("b")).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(suggest(&party().join("graph-colouring.puz"), &d), "a\n");
+    assert_eq!(
+        suggest_names(&party().join("graph-colouring.puz"), &d),
+        "a\n"
+    );
 }
 
 #[test]
 fn an_empty_catalogue_suggests_nothing() {
     let d = dir("empty", &[]);
-    assert_eq!(suggest(&party().join("graph-colouring.puz"), &d), "");
+    assert_eq!(suggest_names(&party().join("graph-colouring.puz"), &d), "");
 }
 
 #[test]
 fn an_empty_puzzle_is_as_far_from_everything() {
     let d = dir("bare", &[("bare.puz", "puzzlith 1\npuzzle bare\n")]);
     assert_eq!(
-        suggest(&d.join("bare.puz"), &party()),
+        suggest_names(&d.join("bare.puz"), &party()),
         "graph-colouring\nparty-sunny\nparty-tables\n"
     );
 }
@@ -124,7 +149,7 @@ fn an_extension_cycle_or_a_missing_base_ends() {
             ("c.puz", "puzzlith 1\npuzzle c extends nowhere\n  sort U\n"),
         ],
     );
-    assert_eq!(suggest(&d.join("a.puz"), &d), "b\nc\n");
+    assert_eq!(suggest_names(&d.join("a.puz"), &d), "b\nc\n");
 }
 
 #[test]
@@ -173,7 +198,7 @@ fn arithmetic_and_function_finds_are_structure_too() {
             ("g.puz", &named("g")),
         ],
     );
-    assert_eq!(suggest(&d.join("sums.puz"), &d), "total\ng\n");
+    assert_eq!(suggest_names(&d.join("sums.puz"), &d), "total\ng\n");
 }
 
 /// V5, T3: the catalogue's own maps are the benchmark. For every source
@@ -181,7 +206,7 @@ fn arithmetic_and_function_finds_are_structure_too() {
 #[test]
 fn every_catalogue_lens_target_ranks_first_for_its_source() {
     use std::collections::BTreeMap;
-    let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("../catalogue");
+    let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("catalogue");
     let mut targets: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for entry in std::fs::read_dir(&cat).unwrap_or_else(|e| panic!("{e}")) {
         let path = entry.unwrap_or_else(|e| panic!("{e}")).path();
@@ -202,7 +227,7 @@ fn every_catalogue_lens_target_ranks_first_for_its_source() {
     let misses: Vec<String> = targets
         .iter()
         .filter_map(|(a, bs)| {
-            let out = suggest(&cat.join(format!("{a}.puz")), &cat);
+            let out = suggest_names(&cat.join(format!("{a}.puz")), &cat);
             let first = out.lines().next().unwrap_or_default();
             (!bs.iter().any(|b| b == first))
                 .then(|| format!("{a}: lens to {bs:?}, but suggested first: {first}"))

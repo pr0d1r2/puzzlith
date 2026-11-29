@@ -1,4 +1,5 @@
-//! `puzzlith synth`, `puzzlith extend` and `puzzlith show`: files made from others.
+//! `puzzlith synth`, `extend`, `show` and `suggest`: files made from others,
+//! and the catalogue puzzles one looks like.
 
 use super::*;
 
@@ -128,4 +129,12 @@ pub(super) fn show(file: &str) -> Done {
         names(&report.adds)
     ));
     Ok((0, out))
+}
+
+/// Up to three catalogue puzzles that look like `file`, one per line: a
+/// hint, never read by a check (D33).
+pub(super) fn suggest(file: &str, dir: &str) -> Done {
+    crate::suggest::suggest(Path::new(file), Path::new(dir))
+        .map(|names| (0, names.iter().map(|n| format!("{n}\n")).collect()))
+        .map_err(|why| Stop(2, format!("{why}\n")))
 }

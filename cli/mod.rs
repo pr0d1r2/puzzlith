@@ -29,7 +29,7 @@ pub const NODE: &str = "cli";
 
 /// Every form of every command, with what it does: `help` prints them
 /// and an argument error shows its command's.
-const FORMS: [(&str, &str, &str); 12] = [
+const FORMS: [(&str, &str, &str); 13] = [
     (
         "check",
         "<x.puz> [<x.given>]",
@@ -77,6 +77,11 @@ const FORMS: [(&str, &str, &str); 12] = [
         "print an extension skeleton from the map's adds",
     ),
     ("show", "<m.map>", "print source and target side by side"),
+    (
+        "suggest",
+        "<x.puz> <catalogue-dir>",
+        "name up to 3 catalogue puzzles that look closest",
+    ),
     ("help", "", "print this"),
 ];
 
@@ -159,6 +164,7 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         ] => search(tries, ints).and_then(|s| synth(file, size, seed, Some(&s), dir)),
         ["extend", file] => extend(file),
         ["show", file] => show(file),
+        ["suggest", file, dir] => suggest(file, dir),
         ["help"] => Ok((0, usage())),
         _ => Err(misuse(&a)),
     };

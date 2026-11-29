@@ -14,7 +14,6 @@ name = "puzzlith"
 path = "cli/main.rs"
 
 [workspace]
-members = ["suggest"]
 
 [dependencies]
 libc = "0.2.191"

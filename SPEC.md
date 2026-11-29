@@ -146,7 +146,7 @@ T15|x|catalogue D16: molecules → atom spheres, spans → pairing; each drops i
 T16|x|catalogue slot board → generic `choice`|V6,V8
 T17|x|scenarios page from catalogue runs, byte compared; `PUZZLITH_SCENARIOS=write` rewrites|V2
 T18|x|slot board measures `passing-Passes` (share of slots whose gate passes), `target passing(pick) >= 1`; 2nd lens `free` drops the gates, its answer fails at `3/4`|V6,V8
-T19|.|fold `suggest` into the crate as `puzzlith suggest`: 1 crate to publish|V12
+T19|x|fold `suggest` into the crate as `puzzlith suggest`: 1 crate to publish|V12
 
 ## §B BUGS
 

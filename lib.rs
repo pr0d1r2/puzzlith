@@ -9,5 +9,6 @@ pub mod lens;
 pub mod map;
 pub mod measure;
 pub mod oracle;
+pub mod suggest;
 pub mod syntax;
 pub mod synth;

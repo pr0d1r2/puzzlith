@@ -27,15 +27,13 @@ id|kind|select|target|except
 # `<n>/mod.rs` is tested by `tests/<n>/main.rs`, cargo's test target for
 # that node; any other `<n>/<f>.rs` by `tests/<n>/<f>.rs`, a module of it.
 # `lib.rs` only declares the modules and `cli/main.rs` only calls `cli`, so
-# neither has a mirror of its own. `suggest` is its own crate.
-mirror-mod|exists|exact/mod.rs, syntax/mod.rs, canon/mod.rs, eval/mod.rs, oracle/mod.rs, measure/mod.rs, synth/mod.rs, map/mod.rs, lens/mod.rs, cli/mod.rs|tests/{dir}/main.rs|-
-mirror|exists|exact/*.rs, syntax/*.rs, canon/*.rs, eval/*.rs, oracle/*.rs, measure/*.rs, synth/*.rs, map/*.rs, lens/*.rs, cli/*.rs|tests/{dir}/{stem}.rs|*/mod.rs, cli/main.rs
-mirror-suggest|exists|suggest/main.rs|suggest/tests/main.rs|-
+# neither has a mirror of its own.
+mirror-mod|exists|exact/mod.rs, syntax/mod.rs, canon/mod.rs, eval/mod.rs, oracle/mod.rs, measure/mod.rs, synth/mod.rs, map/mod.rs, lens/mod.rs, suggest/mod.rs, cli/mod.rs|tests/{dir}/main.rs|-
+mirror|exists|exact/*.rs, syntax/*.rs, canon/*.rs, eval/*.rs, oracle/*.rs, measure/*.rs, synth/*.rs, map/*.rs, lens/*.rs, suggest/*.rs, cli/*.rs|tests/{dir}/{stem}.rs|*/mod.rs, cli/main.rs
 mirror-orphan-mod|orphan|tests/*/main.rs|{dir\|strip:tests/}/mod.rs|-
 mirror-orphan|orphan|tests/*/*.rs|{dir\|strip:tests/}/{stem}.rs|tests/*/main.rs
-mirror-order-mod|tdd-order|exact/mod.rs, syntax/mod.rs, canon/mod.rs, eval/mod.rs, oracle/mod.rs, measure/mod.rs, synth/mod.rs, map/mod.rs, lens/mod.rs, cli/mod.rs|tests/{dir}/main.rs|-
-mirror-order|tdd-order|exact/*.rs, syntax/*.rs, canon/*.rs, eval/*.rs, oracle/*.rs, measure/*.rs, synth/*.rs, map/*.rs, lens/*.rs, cli/*.rs|tests/{dir}/{stem}.rs|*/mod.rs, cli/main.rs
-mirror-order-suggest|tdd-order|suggest/main.rs|suggest/tests/main.rs|-
+mirror-order-mod|tdd-order|exact/mod.rs, syntax/mod.rs, canon/mod.rs, eval/mod.rs, oracle/mod.rs, measure/mod.rs, synth/mod.rs, map/mod.rs, lens/mod.rs, suggest/mod.rs, cli/mod.rs|tests/{dir}/main.rs|-
+mirror-order|tdd-order|exact/*.rs, syntax/*.rs, canon/*.rs, eval/*.rs, oracle/*.rs, measure/*.rs, synth/*.rs, map/*.rs, lens/*.rs, suggest/*.rs, cli/*.rs|tests/{dir}/{stem}.rs|*/mod.rs, cli/main.rs
 
 ## types
 type|checks|min|exempt

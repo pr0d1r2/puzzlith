@@ -63,7 +63,7 @@ fn help_lists_every_form_with_its_purpose() {
     assert_eq!(lines.next(), Some("usage: puzzlith <command> <arguments>"));
     let forms: Vec<&str> = lines.collect();
     for cmd in [
-        "check", "fmt", "split", "gather", "synth", "extend", "show", "help",
+        "check", "fmt", "split", "gather", "synth", "extend", "show", "suggest", "help",
     ] {
         assert!(
             forms
