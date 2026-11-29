@@ -35,6 +35,11 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 - `LensInput.refuted: Option<u64>`: session's `<lens>.none` count; cli refuses `.fill` & `.none` together (exit 2). count checked by `measure::check_exhausted` on lens chain & brief; fails → refuse (exit 1)
 - certified lens: line `no solution certified exhausted <n>`; verdict `impossible` iff direction relaxation | exact & ⊥ sort many-to-one (∈ keeps & drops), else `unresolved`
 
+## §R RESEARCH
+
+id|topic|finding|src
+R1|patent search, checked reformulation w/ answers mapped back|2026-11-29, web only (Google Patents rate-limited): papers, ⊥ patent. ideas pre-2006 (refinement; Cousot 1977) ∴ LOW, INCONCLUSIVE; rerun on Google Patents|`.:R13`, `.:R14`
+
 ## §V INVARIANTS
 
 V1: brief holds only lens puzzle & translated given; ⊥ name | datum of original (D9).

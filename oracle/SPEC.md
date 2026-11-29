@@ -35,6 +35,11 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 - `Filled` = `Found{fill, tried}` | `Exhausted{tried}` | `Stopped{tried}` (tries spent)
 - rules by `eval` w/ `NoMeasures`; measure in rule → Err. targets ⊥ checked: caller's
 
+## §R RESEARCH
+
+id|topic|finding|src
+R1|patent search, SplitMix64 draws|2026-11-29: numbered models hashed w/ SplitMix64 finaliser: same search as `synth:R1` ∴ CLEAR. counter-based RNG (Random123): web only, ⊥ patent found|Salmon et al. SC 2011
+
 ## §V INVARIANTS
 
 V1: `Differ` carries the model number on which the 2 formulas take different truth values, & both values; re-evaluating that model reproduces it.

@@ -33,6 +33,11 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 - lib: `generic(&Puzzle, size, seed, &oracle::Search)`, any puzzle: sort S → `size` elements `<s>1..`; each given tuple kept on `below(2) = 0`; given fn values lo + `below(hi - lo + 1)`; decl order. then `find_fill`, `verify`; ⊥ fill → refuse w/ candidates tried
 - cmd (cli): `puzzlith synth [--tries <n> --ints <lo>..<hi>] <x.puz> <size> <seed> <out-dir>`; flags → `generic` → `<out-dir>/<puzzle>.given` & `.fill`
 
+## §R RESEARCH
+
+id|topic|finding|src
+R1|patent search, SplitMix64|2026-11-29: Google Patents splittable & pseudorandom, assignee Oracle, inventor Steele; "weyl sequence" & mix ≥2007; web. live: EP3362887B1 / US10922052B2 (prio 2015-10-12), claim 1 ! ≥2 PRNGs combined nonlinearly; US11392350B2 (prio 2019-06-18), salted collection on ≥2 parallel threads. US20150095389A1 (prio 2013, SplitMix itself) ABANDONED. here 1 Weyl stream + 1 mix, 1 thread ∴ ⊥ reads on claims ∴ CLEAR. US claims of US10922052B2 ⊥ read (EP only). ⊥ FTO opinion|Steele, Lea, Flood OOPSLA 2014
+
 ## §V INVARIANTS
 
 V1: same (puzzle, size, seed, tries) → byte-identical files on every platform (`.:V2`).

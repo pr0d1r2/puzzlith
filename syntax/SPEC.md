@@ -42,6 +42,11 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 - lexis: ASCII only. line 1 = version line; line 2 = header; body lines indented 2 spaces, `elements` 4. name = letter then letters, digits, `_`, `-` (`party-tables`); binary minus ! spaced. number = `-`? digits, then `/digits` | `.digits` & ? `e-?digits` (`1e-9`). ⊥ comments: `#` refused, so `fmt` loses nothing
 - precedence, loosest first: `<=>` · `=>` (right) · `or` · `and` · `not` · comparison · `+ -` · `* /` (left); a quantifier body runs to the end of its group
 
+## §R RESEARCH
+
+id|topic|finding|src
+R1|patent search, coverage-guided fuzzing|2026-11-29, web only: filings exist (e.g. US11620129B1), claims ⊥ read. `cargo-fuzz`/libFuzzer only RUN as a test, ⊥ shipped ∴ LOW, INCONCLUSIVE|Zalewski AFL 2013; libFuzzer 2015
+
 ## §V INVARIANTS
 
 V1: `parse(print(ast)) = ast` ∀ file kind; property-tested.

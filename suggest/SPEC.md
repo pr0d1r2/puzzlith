@@ -33,6 +33,11 @@ sib|cli|the puzzlith binary: args, files, printing
 - rank: cosine, compared exactly as dot²·|b|² cross products in u128 ⊥ float; tie → name order. puzzle of same name as input ⊥ listed. catalogue = every `*.puz` in dir, ⊥ recurse.
 - first embedding hand-built, ⊥ learned model; a local model ? replace it behind same rank & output.
 
+## §R RESEARCH
+
+id|topic|finding|src
+R1|patent search, structure counts → similar catalogue puzzle|2026-11-29, web only: recommender patents (US11354720, US10657574), ⊥ claim on constraint models. count vector + cosine = Salton 1975 ∴ LOW|Salton 1975
+
 ## §V INVARIANTS
 
 V1: output = names only; ⊥ writes mapping | lens file (D33).

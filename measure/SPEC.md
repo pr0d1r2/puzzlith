@@ -42,6 +42,11 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 - checkers: `check_assignment(chain, given, fill)`: every rule holds by `eval` · `check_exhausted(chain, given, n)`: every find sort-valued (finite) & `oracle::find_fill` w/ tries n → `Exhausted{n}` (owner 2026-11-27) · `check_alignment(a, b, pairs, claimed)`: pairs injective, in range, labels equal, `k / (|a| + |b| - k)` = claimed. certifies attained, ⊥ optimal
 - exactness: `exact` | `within <q>` | `ladder (<step> within <q>, .., exact)`; ? `reference <name>`; ? `also <name>` (more impls)
 
+## §R RESEARCH
+
+id|topic|finding|src
+R1|D44 sweep|2026-11-29: cross checks, witnesses, ladder, Tanimoto, IoU, hash allowlist all published before 2006 (`.:R22`, `.:R23`, `.:R25`) ∴ ⊥ search needed|Knight & Leveson 1986; Shewchuk 1997
+
 ## §V INVARIANTS
 
 V1: executable runs only if allowlisted & content hash matches (`.:V9`).
