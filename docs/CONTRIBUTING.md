@@ -95,6 +95,23 @@ Terms you will meet:
 | node | one spec directory, here one Rust module |
 | chain ceiling | the token budget for a node's spec plus every spec above it, set in `.context-limits` and checked by `sherd budget` |
 
+## Releasing
+
+Releases are run by the owner with
+[cargo-release](https://github.com/crate-ci/cargo-release), configured in
+[`release.toml`](../release.toml). `main` takes changes only through a pull
+request, so the version bump and the changelog date go in a pull request
+like any other change. Once it merges, the rest runs from `main`:
+
+```sh
+cargo release hook                  # the full gate
+cargo release tag --execute         # signed tag v<version>
+cargo release publish --execute     # crates.io
+cargo release push --execute        # the tag
+```
+
+Start with `hook`: `tag`, `publish` and `push` do not run the gate.
+
 ## Reporting problems
 
 Bugs and ideas go in GitHub issues. A puzzle, map or fill that reproduces
