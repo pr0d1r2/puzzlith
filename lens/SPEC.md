@@ -31,7 +31,7 @@ sib|suggest|optional lens-suggestion companion, local model
 - lib: `print_report(&Report) -> String` · `exit_code(&Report) -> u8`
 - lib: `parse_report(file, text) -> Result<ReportFile, Refusal>` (D58: parses like any file): version line, `report <p>`, lens blocks (first lines `via` … `adds`, last `resolved` | `unresolved` | `impossible`, between only known keywords), `conflicts`, `dominates`, `exit <n>`, ? `values`. `fmt_report` = print of parse, spaces collapsed; `print_report` output ! canonical
 - lib: `check_shares(&[Share], sides: &[(&[&Puzzle], &Given)]) -> Result<(), String>`; sides = original chain & given, each lens chain & brief. a share's puzzle ! name a side, its sort declared there; element names equal as sets. `split` & `gather` refuse first (exit 1)
-- report (D58), in the notation: `report <puzzle>`, then per lens `lens <name>` with lines `via`, `checked`, `direction`, `keeps`, `drops`, `adds`, `concepts dropped` (an extension's names the lens never maps, D30), `answered <find>` | `unanswered <find> missing <elements>` per goal find (first 10, then `and <n> more`), `rule <name> holds | fails <binding> | unanswered <find>`, `target <component> pass | fail | undecided <exactness> single step <k>`, `hint <names>`, then `resolved` | `unresolved`; then `conflicts`, `dominates`, `exit`; raw `within` values last, in `values`
+- report (D58), in the notation: `report <puzzle>`, then per lens `lens <name>` with lines `via`, `checked`, `direction`, `keeps`, `drops`, `adds`, `concepts dropped` (an extension's names the lens never maps, D30), `answered <find>` | `unanswered <find> missing <elements>` per goal find (first 10, then `and <n> more`), `rule <name> holds | fails <binding> | unanswered <find>`, `target <component> pass | fail | undecided <exactness> single step <k> [at <measure>(<arg>) = <value>, ..]` (each exact value it compared, once; floats stay in `values`), `hint <names>`, then `resolved` | `unresolved`; then `conflicts`, `dominates`, `exit`; raw `within` values last, in `values`
 - `LensInput.refuted: Option<u64>`: session's `<lens>.none` count; cli refuses `.fill` & `.none` together (exit 2). count checked by `measure::check_exhausted` on lens chain & brief; fails → refuse (exit 1)
 - certified lens: line `no solution certified exhausted <n>`; verdict `impossible` iff direction relaxation | exact & ⊥ sort many-to-one (∈ keeps & drops), else `unresolved`
 
@@ -61,6 +61,7 @@ T6|x|impossible & contradiction, by checked `.none` counts (D41, D42)|V9,V10
 T7|x|`share` checks|V11
 T8|x|exit code selection per `.:V8`|-
 T9|x|`parse_report`, `fmt_report`; fuzzed; cli `fmt` takes `.report`|`.:V3`,`.:V5`
+T10|x|target lines show the exact values they compared (`at passing(pick) = 3/4`)|V3
 
 ## §B BUGS
 
