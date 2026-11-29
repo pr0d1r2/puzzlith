@@ -12,6 +12,11 @@ use std::process::ExitCode;
 /// How many names one run prints.
 const SHOWN: usize = 3;
 
+/// Weight of what a lens must keep (sorts, relations, finds, rules, defs
+/// and their formulas) over what a lens may drop (number givens, measures,
+/// objectives, targets): a lens's target shares the first, not the second.
+const KEPT: u64 = 4;
+
 /// How deep an `extends` chain is followed (a cycle ends here).
 const CHAIN: usize = 64;
 
@@ -101,27 +106,27 @@ fn embed(p: &Puzzle, catalogue: &[Puzzle]) -> Embedding {
 }
 
 fn count(p: &Puzzle, e: &mut Embedding) {
-    e[22] += u64::from(p.extends.is_some());
+    e[22] += KEPT * u64::from(p.extends.is_some());
     for d in &p.decls {
         match d {
-            Decl::Sort(_) => e[0] += 1,
-            Decl::GivenRel { args, .. } => e[args.len().clamp(1, 3)] += 1,
+            Decl::Sort(_) => e[0] += KEPT,
+            Decl::GivenRel { args, .. } => e[args.len().clamp(1, 3)] += KEPT,
             Decl::GivenFn { to, .. } => e[4 + kind(to)] += 1,
-            Decl::Find { to, .. } => e[7 + kind(to)] += 1,
+            Decl::Find { to, .. } => e[7 + kind(to)] += KEPT,
             Decl::Rule { body, .. } => {
-                e[10] += 1;
-                formula(body, e);
+                e[10] += KEPT;
+                formula(body, KEPT, e);
             }
             Decl::Def { body, .. } => {
-                e[11] += 1;
-                formula(body, e);
+                e[11] += KEPT;
+                formula(body, KEPT, e);
             }
             Decl::Measure { .. } => e[12] += 1,
             Decl::Goal { objective, .. } => e[13] += u64::from(objective.is_some()),
             Decl::Target(parts) => {
                 for f in parts {
                     e[14] += 1;
-                    formula(f, e);
+                    formula(f, 1, e);
                 }
             }
         }
@@ -137,7 +142,7 @@ fn kind(t: &Type) -> usize {
     }
 }
 
-fn formula(f: &Formula, e: &mut Embedding) {
+fn formula(f: &Formula, w: u64, e: &mut Embedding) {
     match f {
         Formula::Forall(bs, body) | Formula::Exists(bs, body) => {
             let slot = if matches!(f, Formula::Forall(..)) {
@@ -145,40 +150,40 @@ fn formula(f: &Formula, e: &mut Embedding) {
             } else {
                 16
             };
-            e[slot] += bs.len() as u64;
-            formula(body, e);
+            e[slot] += w * bs.len() as u64;
+            formula(body, w, e);
         }
         Formula::And(fs) | Formula::Or(fs) => {
-            e[17] += 1;
-            fs.iter().for_each(|g| formula(g, e));
+            e[17] += w;
+            fs.iter().for_each(|g| formula(g, w, e));
         }
         Formula::Not(g) => {
-            e[17] += 1;
-            formula(g, e);
+            e[17] += w;
+            formula(g, w, e);
         }
         Formula::Implies(a, b) | Formula::Iff(a, b) => {
-            e[18] += 1;
-            formula(a, e);
-            formula(b, e);
+            e[18] += w;
+            formula(a, w, e);
+            formula(b, w, e);
         }
         Formula::Cmp(op, a, b) => {
             use puzzle_notation::syntax::ast::CmpOp::{Eq, Ne};
-            e[if matches!(op, Eq | Ne) { 19 } else { 20 }] += 1;
-            expr(a, e);
-            expr(b, e);
+            e[if matches!(op, Eq | Ne) { 19 } else { 20 }] += w;
+            expr(a, w, e);
+            expr(b, w, e);
         }
-        Formula::Rel(_, args) => args.iter().for_each(|x| expr(x, e)),
+        Formula::Rel(_, args) => args.iter().for_each(|x| expr(x, w, e)),
     }
 }
 
-fn expr(x: &Expr, e: &mut Embedding) {
+fn expr(x: &Expr, w: u64, e: &mut Embedding) {
     match x {
         Expr::Var(_) | Expr::Num(_) => {}
-        Expr::Apply(_, args) => args.iter().for_each(|a| expr(a, e)),
+        Expr::Apply(_, args) => args.iter().for_each(|a| expr(a, w, e)),
         Expr::Arith(_, a, b) => {
-            e[21] += 1;
-            expr(a, e);
-            expr(b, e);
+            e[21] += w;
+            expr(a, w, e);
+            expr(b, w, e);
         }
     }
 }
