@@ -185,7 +185,7 @@ push: Mapping<String, Config.Step> = new {
   }
   ["fuzz"] {
     glob = List("**/*.rs", "fuzz/Cargo.toml")
-    check = "command -v cargo >/dev/null 2>&1 || { echo 'fuzz: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo-fuzz >/dev/null 2>&1 || { echo 'fuzz: cargo-fuzz is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo fuzz run --fuzz-dir fuzz parse fuzz/corpus/parse tests/fixtures/party catalogue --sanitizer none -- -max_total_time=20 || { echo 'fuzz: a parser panicked or fmt was not idempotent on fuzzed input (root V5, T8)' >&2; exit 1; }"
+    check = "command -v mkdir >/dev/null 2>&1 || { echo 'fuzz: mkdir is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo >/dev/null 2>&1 || { echo 'fuzz: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v cargo-fuzz >/dev/null 2>&1 || { echo 'fuzz: cargo-fuzz is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; mkdir -p fuzz/corpus/parse && cargo fuzz run --fuzz-dir fuzz parse fuzz/corpus/parse tests/fixtures/party catalogue --sanitizer none -- -max_total_time=20 || { echo 'fuzz: a parser panicked or fmt was not idempotent on fuzzed input (root V5, T8)' >&2; exit 1; }"
   }
   ["coverage"] {
     glob = List("**/*.rs", "**/Cargo.toml", ".coverage")
