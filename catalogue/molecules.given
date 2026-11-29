@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 given similar-molecules
   Mol = a, b, c, d
   Feature = f1, f2, f3, f4

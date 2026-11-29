@@ -36,13 +36,10 @@ fn tanimoto_and_interval_iou_are_exact() {
 
 /// Runs `m` on find `near` of `fill` (one `near = ..` line) over `given`.
 fn least(m: &dyn Measure, given: &str, near: &str) -> Result<Vec<Output>, String> {
-    let g = parse_given("g", &format!("puzzle-notation 1\ngiven p\n{given}"))
+    let g = parse_given("g", &format!("puzzlith 1\ngiven p\n{given}"))
         .unwrap_or_else(|r| panic!("{r:?}"));
-    let f = parse_fill(
-        "f",
-        &format!("puzzle-notation 1\nfill p\n  near = {near}\n"),
-    )
-    .unwrap_or_else(|r| panic!("{r:?}"));
+    let f = parse_fill("f", &format!("puzzlith 1\nfill p\n  near = {near}\n"))
+        .unwrap_or_else(|r| panic!("{r:?}"));
     m.eval_batch(
         &Context {
             given: &g,
@@ -75,9 +72,9 @@ fn tanimoto_refuses_what_it_cannot_score() {
     assert!(least(&m, bare, "b b").is_err_and(|e| e.contains("`b`")));
     assert!(least(&m, "  Mol = a\n", "a a").is_err_and(|e| e.contains("`Has`")));
     assert!(least(&m, MOLS, "a 3").is_err_and(|e| e.contains("number")));
-    let g = parse_given("g", &format!("puzzle-notation 1\ngiven p\n{MOLS}"))
+    let g = parse_given("g", &format!("puzzlith 1\ngiven p\n{MOLS}"))
         .unwrap_or_else(|r| panic!("{r:?}"));
-    let f = parse_fill("f", "puzzle-notation 1\nfill p\n").unwrap_or_else(|r| panic!("{r:?}"));
+    let f = parse_fill("f", "puzzlith 1\nfill p\n").unwrap_or_else(|r| panic!("{r:?}"));
     let ctx = Context {
         given: &g,
         fill: &f,
@@ -181,7 +178,7 @@ fn passing_refuses_what_it_cannot_count() {
         least(&m, BOARD, "s1 3"),
         Err("`near` maps `s1` to a number".to_owned())
     );
-    let g = parse_given("g", &format!("puzzle-notation 1\ngiven p\n{BOARD}"))
+    let g = parse_given("g", &format!("puzzlith 1\ngiven p\n{BOARD}"))
         .unwrap_or_else(|r| panic!("{r:?}"));
     let f = Fill {
         puzzle: n("p"),

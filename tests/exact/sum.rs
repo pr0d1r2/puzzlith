@@ -1,7 +1,7 @@
 //! Mirror test for `exact/sum.rs` (exact V4).
 
 use proptest::prelude::*;
-use puzzle_notation::exact::{ExactError, repro_sum};
+use puzzlith::exact::{ExactError, repro_sum};
 
 fn sum(xs: &[f64]) -> f64 {
     repro_sum(xs).unwrap_or_else(|e| panic!("{xs:?}: {e:?}"))

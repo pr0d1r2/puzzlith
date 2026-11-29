@@ -6,7 +6,7 @@ mod interval;
 mod rational;
 mod sum;
 
-use puzzle_notation::exact;
+use puzzlith::exact;
 
 #[test]
 fn node_names_its_directory() {

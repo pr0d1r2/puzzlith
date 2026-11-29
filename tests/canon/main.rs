@@ -2,9 +2,9 @@
 //! API (root V12).
 
 use proptest::prelude::*;
-use puzzle_notation::canon::{self, Defs, Renaming, Same, canonical, defs, same};
-use puzzle_notation::syntax::ast::{Decl, Formula, Name};
-use puzzle_notation::syntax::parse_puzzle;
+use puzzlith::canon::{self, Defs, Renaming, Same, canonical, defs, same};
+use puzzlith::syntax::ast::{Decl, Formula, Name};
+use puzzlith::syntax::parse_puzzle;
 use std::collections::BTreeMap;
 
 #[test]
@@ -18,7 +18,7 @@ fn n(s: &str) -> Name {
 
 /// The rule `r` of a puzzle whose body is `body`, and the puzzle's defs.
 fn rule(body: &str, extra: &str) -> (Formula, Defs) {
-    let text = format!("puzzle-notation 1\npuzzle p\n{extra}  rule r: {body}\n");
+    let text = format!("puzzlith 1\npuzzle p\n{extra}  rule r: {body}\n");
     let p = parse_puzzle("p", &text).unwrap_or_else(|r| panic!("{body}: {r:?}"));
     let f = p.decls.iter().find_map(|d| match d {
         Decl::Rule { body, .. } => Some(body.clone()),
@@ -227,17 +227,17 @@ proptest! {
     fn same_is_sound_against_the_oracle((a, b) in pair()) {
         let ((fa, da), (fb, db)) = (rule(&a, ""), rule(&b, ""));
         let verdict = same(&fa, &da, &fb, &db, &Renaming::default()).map_err(|e| TestCaseError::fail(e.0))?;
-        let bound = puzzle_notation::oracle::Bound { size: 3, models: 200 };
+        let bound = puzzlith::oracle::Bound { size: 3, models: 200 };
         if verdict == Same::Same {
-            let found = puzzle_notation::oracle::equivalent(&fa, &fb, &bound);
-            prop_assert!(matches!(found, puzzle_notation::oracle::Verdict::Equal { .. }), "canon said same, oracle found {found:?}: {a} | {b}");
+            let found = puzzlith::oracle::equivalent(&fa, &fb, &bound);
+            prop_assert!(matches!(found, puzzlith::oracle::Verdict::Equal { .. }), "canon said same, oracle found {found:?}: {a} | {b}");
         }
     }
 }
 
 #[test]
 fn a_bad_number_is_refused_in_plain_words() {
-    use puzzle_notation::syntax::ast::{CmpOp, Expr, Number};
+    use puzzlith::syntax::ast::{CmpOp, Expr, Number};
     let f = Formula::Cmp(
         CmpOp::Eq,
         Expr::Num(Number("1/0".to_owned())),

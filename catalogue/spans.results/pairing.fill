@@ -1,3 +1,3 @@
-puzzle-notation 1
+puzzlith 1
 fill pairing
   mate = t1 t3, t2 t4, t3 t1, t4 t2

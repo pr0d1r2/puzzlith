@@ -11,7 +11,7 @@ pub const MAX_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_DEPTH: usize = 64;
 
 /// The one version this tool reads (root V4).
-pub const VERSION_LINE: &str = "puzzle-notation 1";
+pub const VERSION_LINE: &str = "puzzlith 1";
 
 /// Symbols, longest first so `<=>` is never read as `<=` then `>`.
 const SYMBOLS: [&str; 19] = [
@@ -71,7 +71,7 @@ pub fn lines(file: &str, text: &str) -> Result<Vec<Line>, Refusal> {
             file,
             1,
             1,
-            "unknown version line; expected `puzzle-notation 1`",
+            "unknown version line; expected `puzzlith 1`",
         ));
     }
     let mut out = Vec::new();

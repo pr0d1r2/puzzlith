@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 given sudoku
   Opt = r1c1d1, r1c1d2, r1c1d3, r1c1d4, r1c2d1, r1c2d2, r1c2d3, r1c2d4, r1c3d1, r1c3d2, r1c3d3, r1c3d4, r1c4d1, r1c4d2, r1c4d3, r1c4d4, r2c1d1, r2c1d2, r2c1d3, r2c1d4, r2c2d1, r2c2d2, r2c2d3, r2c2d4, r2c3d1, r2c3d2, r2c3d3, r2c3d4, r2c4d1, r2c4d2, r2c4d3, r2c4d4, r3c1d1, r3c1d2, r3c1d3, r3c1d4, r3c2d1, r3c2d2, r3c2d3, r3c2d4, r3c3d1, r3c3d2, r3c3d3, r3c3d4, r3c4d1, r3c4d2, r3c4d3, r3c4d4, r4c1d1, r4c1d2, r4c1d3, r4c1d4, r4c2d1, r4c2d2, r4c2d3, r4c2d4, r4c3d1, r4c3d2, r4c3d3, r4c3d4, r4c4d1, r4c4d2, r4c4d3, r4c4d4
   Item = cell11, cell12, cell13, cell14, cell21, cell22, cell23, cell24, cell31, cell32, cell33, cell34, cell41, cell42, cell43, cell44, row1d1, row1d2, row1d3, row1d4, row2d1, row2d2, row2d3, row2d4, row3d1, row3d2, row3d3, row3d4, row4d1, row4d2, row4d3, row4d4, col1d1, col1d2, col1d3, col1d4, col2d1, col2d2, col2d3, col2d4, col3d1, col3d2, col3d3, col3d4, col4d1, col4d2, col4d3, col4d4, box1d1, box1d2, box1d3, box1d4, box2d1, box2d2, box2d3, box2d4, box3d1, box3d2, box3d3, box3d4, box4d1, box4d2, box4d3, box4d4

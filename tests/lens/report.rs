@@ -1,7 +1,7 @@
 //! Mirror test for `lens/report.rs`: a report parses like any other file
 //! (D58, lens T9, root V3).
 
-use puzzle_notation::lens::{fmt_report, parse_report};
+use puzzlith::lens::{fmt_report, parse_report};
 use std::path::Path;
 
 fn catalogue_reports() -> Vec<(String, String)> {
@@ -30,7 +30,7 @@ fn every_gathered_report_parses_and_is_already_canonical() {
     }
 }
 
-const PARTY: &str = "puzzle-notation 1\nreport party-tables\n  lens colouring\n    via party-to-colouring.map\n    checked party-tables\n    direction exact\n    keeps Kid, Table, Quarrel, seat, apart\n    drops noise, loudness\n    adds none\n    answered seat\n    rule apart holds\n    resolved\n  conflicts none\n  dominates none\n  exit 0\n";
+const PARTY: &str = "puzzlith 1\nreport party-tables\n  lens colouring\n    via party-to-colouring.map\n    checked party-tables\n    direction exact\n    keeps Kid, Table, Quarrel, seat, apart\n    drops noise, loudness\n    adds none\n    answered seat\n    rule apart holds\n    resolved\n  conflicts none\n  dominates none\n  exit 0\n";
 
 #[test]
 fn the_parts_are_read_back() {
@@ -69,7 +69,7 @@ fn fmt_collapses_spaces_and_keeps_the_rest() {
 #[test]
 fn a_broken_report_is_refused_where_it_breaks() {
     let cases = [
-        (PARTY.replace("puzzle-notation 1", "puzzle-notation 2"), "r:1:1: line 1 must be `puzzle-notation 1`"),
+        (PARTY.replace("puzzlith 1", "puzzlith 2"), "r:1:1: line 1 must be `puzzlith 1`"),
         (PARTY.replace("report party-tables", "fill party-tables"), "r:2:1: expected `report <puzzle>`, found `fill party-tables`"),
         (PARTY.replace("    via party-to-colouring.map\n", ""), "r:4:5: lens `colouring` must go on with `via`, found `checked party-tables`"),
         (PARTY.replace("    rule apart holds\n", "    banana 3\n"), "r:11:5: `banana` is not a line of a lens block"),
@@ -82,7 +82,7 @@ fn a_broken_report_is_refused_where_it_breaks() {
         (PARTY.replace("  exit 0\n", "  exit 0\n  exit 0\n"), "r:16:3: nothing may follow `exit` but `values`"),
         (PARTY.replace("  lens colouring\n", "  lens\n"), "r:3:3: `lens` needs a name"),
         (PARTY.replace("  lens colouring\n", "    stray\n  lens colouring\n"), "r:3:5: a line of 4 spaces belongs to a lens block or `values`"),
-        ("puzzle-notation 1\n".to_owned(), "r:2:1: expected `report <puzzle>`, found the end of the file"),
+        ("puzzlith 1\n".to_owned(), "r:2:1: expected `report <puzzle>`, found the end of the file"),
         (PARTY[..PARTY.find("    resolved").unwrap_or(0)].to_owned(), "r:12:3: lens `colouring` ends without `resolved`, `unresolved` or `impossible`"),
         (format!("{PARTY}{}", " ".repeat(16 * 1024 * 1024)), "r:1:1: file is over the 16 MiB limit"),
         (PARTY.replace("  lens colouring\n    via party-to-colouring.map\n    checked party-tables\n    direction exact\n    keeps Kid, Table, Quarrel, seat, apart\n    drops noise, loudness\n    adds none\n    answered seat\n    rule apart holds\n    resolved\n", ""), "r:3:3: a report has at least one lens"),

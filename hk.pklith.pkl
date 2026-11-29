@@ -61,8 +61,8 @@ steps: Mapping<String, Config.Step> = new {
   }
   ["notation-fmt"] {
     glob = List("**/*.puz", "**/*.given", "**/*.map", "**/*.lenses", "**/*.fill", "**/*.report")
-    check = #"command -v cargo >/dev/null 2>&1 || { echo 'notation-fmt: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; for f in {{files}}; do cargo run -q --bin puzzle -- fmt --check "$f" || exit 1; done || { echo 'notation-fmt: a notation file is not in canonical layout; run `puzzle fmt`' >&2; exit 1; }"#
-    fix = #"for f in {{files}}; do cargo run -q --bin puzzle -- fmt "$f" || exit 1; done"#
+    check = #"command -v cargo >/dev/null 2>&1 || { echo 'notation-fmt: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; for f in {{files}}; do cargo run -q --bin puzzlith -- fmt --check "$f" || exit 1; done || { echo 'notation-fmt: a notation file is not in canonical layout; run `puzzlith fmt`' >&2; exit 1; }"#
+    fix = #"for f in {{files}}; do cargo run -q --bin puzzlith -- fmt "$f" || exit 1; done"#
   }
   ["typos"] {
     glob = List("**/*")

@@ -6,12 +6,12 @@ mod judge;
 mod report;
 mod share;
 
-use puzzle_notation::eval::Value;
-use puzzle_notation::lens::{self, LensInput, Original, brief, exit_code, gather, print_report};
-use puzzle_notation::map::{self as maps, MapReport};
-use puzzle_notation::measure::{Context, GroupMax, Measure, Output, Registry};
-use puzzle_notation::syntax::ast::{Fill, Given, Map, Name, Puzzle};
-use puzzle_notation::syntax::{check_given, check_puzzle, parse_fill, print_given};
+use puzzlith::eval::Value;
+use puzzlith::lens::{self, LensInput, Original, brief, exit_code, gather, print_report};
+use puzzlith::map::{self as maps, MapReport};
+use puzzlith::measure::{Context, GroupMax, Measure, Output, Registry};
+use puzzlith::syntax::ast::{Fill, Given, Map, Name, Puzzle};
+use puzzlith::syntax::{check_given, check_puzzle, parse_fill, print_given};
 
 #[test]
 fn node_names_its_directory() {
@@ -92,7 +92,7 @@ fn world(sunny_extra: &str) -> World {
 fn answer(paint: &str) -> Fill {
     parse_fill(
         "f",
-        &format!("puzzle-notation 1\nfill graph-colouring\n  paint = {paint}\n"),
+        &format!("puzzlith 1\nfill graph-colouring\n  paint = {paint}\n"),
     )
     .unwrap_or_else(|r| panic!("{r:?}"))
 }
@@ -117,14 +117,14 @@ fn the_brief_holds_only_the_lens_data() {
     let text = print_given(&b);
     assert_eq!(
         text,
-        "puzzle-notation 1\ngiven graph-colouring\n  Node = n1, n2, n3, n4\n  Colour = one, two\n  Edge = (n1, n2), (n2, n3), (n3, n4)\n"
+        "puzzlith 1\ngiven graph-colouring\n  Node = n1, n2, n3, n4\n  Colour = one, two\n  Edge = (n1, n2), (n2, n3), (n3, n4)\n"
     );
     for secret in ["ana", "noise", "Quarrel", "red", "party"] {
         assert!(!text.contains(secret), "{secret} leaked");
     }
 }
 
-const RESOLVED: &str = "puzzle-notation 1
+const RESOLVED: &str = "puzzlith 1
 report party-tables
   lens colouring
     via party-to-colouring.map
@@ -213,7 +213,7 @@ fn a_missing_answer_is_unanswered() {
     assert_eq!(exit_code(&r), 3);
     let half = parse_fill(
         "f",
-        "puzzle-notation 1\nfill graph-colouring\n  paint = n1 one, n3 two\n",
+        "puzzlith 1\nfill graph-colouring\n  paint = n1 one, n3 two\n",
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
     let r = gather(&original, &[input(&w, &b, Some(&half), "colouring")])

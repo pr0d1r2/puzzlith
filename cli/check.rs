@@ -1,4 +1,4 @@
-//! `puzzle check` in its forms, and `puzzle fmt`.
+//! `puzzlith check` in its forms, and `puzzlith fmt`.
 
 use super::*;
 
@@ -41,13 +41,13 @@ pub(super) fn check_deep(file: &str, size: &str, models: &str) -> Done {
     Ok((0, checked + &lines))
 }
 
-/// The local allowlist, `$XDG_CONFIG_HOME/puzzle-notation/measures`, when
+/// The local allowlist, `$XDG_CONFIG_HOME/puzzlith/measures`, when
 /// it exists; its processes start in the background (measure V8).
 pub(super) fn allowlist() -> Result<Registry, Stop> {
     let base = std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .unwrap_or_default();
-    let path = base.join("puzzle-notation").join("measures");
+    let path = base.join("puzzlith").join("measures");
     if !path.exists() {
         return Ok(Registry::default());
     }
@@ -189,7 +189,7 @@ pub(super) fn fmt(file: &str, check_only: bool) -> Done {
     if check_only {
         return Err(Stop(
             1,
-            format!("{file}: not in canonical layout; run `puzzle fmt`\n"),
+            format!("{file}: not in canonical layout; run `puzzlith fmt`\n"),
         ));
     }
     write(path, &canonical)?;

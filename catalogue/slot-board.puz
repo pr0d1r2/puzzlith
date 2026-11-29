@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 puzzle slot-board
   sort Slot
   sort Part

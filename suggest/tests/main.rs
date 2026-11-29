@@ -37,9 +37,9 @@ fn suggest(input: &Path, catalogue: &Path) -> String {
     out
 }
 
-const COLOURING: &str = "puzzle-notation 1\npuzzle graph-colouring\n  sort Node\n  sort Colour\n  given Edge(Node, Node)\n  find paint: Node -> Colour\n  rule differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)\n  goal paint\n";
+const COLOURING: &str = "puzzlith 1\npuzzle graph-colouring\n  sort Node\n  sort Colour\n  given Edge(Node, Node)\n  find paint: Node -> Colour\n  rule differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)\n  goal paint\n";
 
-const RENAMED: &str = "puzzle-notation 1\npuzzle maps\n  sort Land\n  sort Ink\n  given Border(Land, Land)\n  find ink: Land -> Ink\n  rule unlike: forall p: Land, q: Land. Border(p, q) => ink(p) != ink(q)\n  goal ink\n";
+const RENAMED: &str = "puzzlith 1\npuzzle maps\n  sort Land\n  sort Ink\n  given Border(Land, Land)\n  find ink: Land -> Ink\n  rule unlike: forall p: Land, q: Land. Border(p, q) => ink(p) != ink(q)\n  goal ink\n";
 
 fn named(name: &str) -> String {
     COLOURING.replace("graph-colouring", name)
@@ -107,7 +107,7 @@ fn an_empty_catalogue_suggests_nothing() {
 
 #[test]
 fn an_empty_puzzle_is_as_far_from_everything() {
-    let d = dir("bare", &[("bare.puz", "puzzle-notation 1\npuzzle bare\n")]);
+    let d = dir("bare", &[("bare.puz", "puzzlith 1\npuzzle bare\n")]);
     assert_eq!(
         suggest(&d.join("bare.puz"), &party()),
         "graph-colouring\nparty-sunny\nparty-tables\n"
@@ -119,12 +119,9 @@ fn an_extension_cycle_or_a_missing_base_ends() {
     let d = dir(
         "cycle",
         &[
-            ("a.puz", "puzzle-notation 1\npuzzle a extends b\n  sort S\n"),
-            ("b.puz", "puzzle-notation 1\npuzzle b extends a\n  sort T\n"),
-            (
-                "c.puz",
-                "puzzle-notation 1\npuzzle c extends nowhere\n  sort U\n",
-            ),
+            ("a.puz", "puzzlith 1\npuzzle a extends b\n  sort S\n"),
+            ("b.puz", "puzzlith 1\npuzzle b extends a\n  sort T\n"),
+            ("c.puz", "puzzlith 1\npuzzle c extends nowhere\n  sort U\n"),
         ],
     );
     assert_eq!(suggest(&d.join("a.puz"), &d), "b\nc\n");
@@ -135,7 +132,7 @@ fn bad_input_exits_2_with_a_reason() {
     let d = dir(
         "bad",
         &[
-            ("broken.puz", "puzzle-notation 1\nnonsense\n"),
+            ("broken.puz", "puzzlith 1\nnonsense\n"),
             ("ok.puz", &named("ok")),
         ],
     );
@@ -160,7 +157,7 @@ fn bad_input_exits_2_with_a_reason() {
     assert_eq!(code, 2, "{err}");
 }
 
-const SUMS: &str = "puzzle-notation 1\npuzzle sums\n  sort Box\n  given w: Box -> Int\n  find pick: Box -> Int\n  find plan: Box -> (Box -> Box)\n  rule fit: forall b: Box. pick(b) * w(b) + 1 <= 9 and (pick(b) >= 0 or w(b) = 0)\n  goal pick\n";
+const SUMS: &str = "puzzlith 1\npuzzle sums\n  sort Box\n  given w: Box -> Int\n  find pick: Box -> Int\n  find plan: Box -> (Box -> Box)\n  rule fit: forall b: Box. pick(b) * w(b) + 1 <= 9 and (pick(b) >= 0 or w(b) = 0)\n  goal pick\n";
 
 #[test]
 fn arithmetic_and_function_finds_are_structure_too() {

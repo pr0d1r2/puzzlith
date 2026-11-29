@@ -2,8 +2,8 @@
 //! V1, V2) and idempotent `fmt` (root V3).
 
 use proptest::prelude::*;
-use puzzle_notation::syntax::ast::*;
-use puzzle_notation::syntax::*;
+use puzzlith::syntax::ast::*;
+use puzzlith::syntax::*;
 
 fn fixture(name: &str) -> String {
     let path = format!("{}/tests/fixtures/party/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -32,25 +32,22 @@ fn the_party_files_are_already_canonical() {
 
 #[test]
 fn fmt_normalises_spacing_and_blank_lines() {
-    let messy = "puzzle-notation 1\npuzzle  p\n\n  sort   S\n  rule r:forall x:S.(R(x)and(R(x)))\n";
-    let clean = "puzzle-notation 1\npuzzle p\n  sort S\n  rule r: forall x: S. R(x) and R(x)\n";
+    let messy = "puzzlith 1\npuzzle  p\n\n  sort   S\n  rule r:forall x:S.(R(x)and(R(x)))\n";
+    let clean = "puzzlith 1\npuzzle p\n  sort S\n  rule r: forall x: S. R(x) and R(x)\n";
     assert_eq!(formatted("p", messy), clean);
     assert_eq!(formatted("p", clean), clean);
 }
 
 #[test]
 fn fmt_keeps_needed_parentheses_only() {
-    let text = "puzzle-notation 1\npuzzle p\n  rule r: (A or B) and not (C => D) and (x + y) * z >= 1 - (2 - w)\n  rule q: A => (forall x: S. B(x))\n";
+    let text = "puzzlith 1\npuzzle p\n  rule r: (A or B) and not (C => D) and (x + y) * z >= 1 - (2 - w)\n  rule q: A => (forall x: S. B(x))\n";
     assert_eq!(formatted("p", text), text);
 }
 
 #[test]
 fn a_formula_prints_as_a_rule_body() {
-    let p = parse_puzzle(
-        "p",
-        "puzzle-notation 1\npuzzle p\n  rule r: (A or B) and C\n",
-    )
-    .unwrap_or_else(|r| panic!("{r:?}"));
+    let p = parse_puzzle("p", "puzzlith 1\npuzzle p\n  rule r: (A or B) and C\n")
+        .unwrap_or_else(|r| panic!("{r:?}"));
     let Some(Decl::Rule { body, .. }) = p.decls.first() else {
         panic!("{:?}", p.decls);
     };
@@ -59,12 +56,10 @@ fn a_formula_prints_as_a_rule_body() {
 
 #[test]
 fn fmt_refuses_what_it_cannot_parse() {
-    assert!(
-        fmt("x", "puzzle-notation 1\nnonsense p\n").is_err_and(|r| r.reason.contains("header"))
-    );
-    assert!(fmt("x", "puzzle-notation 2\npuzzle p\n").is_err());
-    assert!(fmt("x", "puzzle-notation 1\n(p)\n").is_err_and(|r| r.reason.contains("header")));
-    assert!(fmt("x", "puzzle-notation 1\n").is_err_and(|r| r.reason.contains("header")));
+    assert!(fmt("x", "puzzlith 1\nnonsense p\n").is_err_and(|r| r.reason.contains("header")));
+    assert!(fmt("x", "puzzlith 2\npuzzle p\n").is_err());
+    assert!(fmt("x", "puzzlith 1\n(p)\n").is_err_and(|r| r.reason.contains("header")));
+    assert!(fmt("x", "puzzlith 1\n").is_err_and(|r| r.reason.contains("header")));
 }
 
 const NAMES: [&str; 6] = ["a", "b", "Kid", "seat", "x-y", "R2"];
@@ -301,13 +296,13 @@ proptest! {
 
 #[test]
 fn a_no_solution_claim_prints_and_formats_canonically() {
-    let text = "puzzle-notation 1\nnone graph-colouring\n  exhausted 8\n";
+    let text = "puzzlith 1\nnone graph-colouring\n  exhausted 8\n";
     let n = parse_none("n", text).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(print_none(&n), text);
     assert_eq!(
         formatted(
             "n",
-            "puzzle-notation 1\nnone  graph-colouring\n\n  exhausted   8\n"
+            "puzzlith 1\nnone  graph-colouring\n\n  exhausted   8\n"
         ),
         text
     );

@@ -14,19 +14,19 @@ fn a_fill_that_strays_is_refused() {
     };
     let cases = [
         (
-            "puzzle-notation 1\nfill party-tables\n  seat = ana red\n",
+            "puzzlith 1\nfill party-tables\n  seat = ana red\n",
             "names `party-tables`",
         ),
         (
-            "puzzle-notation 1\nfill graph-colouring\n  colour = n1 one\n",
+            "puzzlith 1\nfill graph-colouring\n  colour = n1 one\n",
             "`colour` is not a find",
         ),
         (
-            "puzzle-notation 1\nfill graph-colouring\n  paint = n9 one\n",
+            "puzzlith 1\nfill graph-colouring\n  paint = n9 one\n",
             "`n9` is not an element of `Node`",
         ),
         (
-            "puzzle-notation 1\nfill graph-colouring\n  paint = n1 three\n",
+            "puzzlith 1\nfill graph-colouring\n  paint = n1 three\n",
             "`three` is not an element of `Colour`",
         ),
     ];
@@ -103,14 +103,11 @@ fn failing_targets_ladders_gaps_and_connectives() {
 #[test]
 fn numeric_answers_are_checked_against_their_sorts_only() {
     let w = world("");
-    let numeric = check_puzzle("n.puz", "puzzle-notation 1\npuzzle graph-colouring\n  sort Node\n  find score: Node -> Int\n  goal score\n", None)
+    let numeric = check_puzzle("n.puz", "puzzlith 1\npuzzle graph-colouring\n  sort Node\n  find score: Node -> Int\n  goal score\n", None)
         .unwrap_or_else(|r| panic!("{r:?}"));
     let b = brief(&w.map, &[&w.party], &w.given).unwrap_or_else(|e| panic!("{e}"));
-    let fill = parse_fill(
-        "f",
-        "puzzle-notation 1\nfill graph-colouring\n  score = n1 3\n",
-    )
-    .unwrap_or_else(|r| panic!("{r:?}"));
+    let fill = parse_fill("f", "puzzlith 1\nfill graph-colouring\n  score = n1 3\n")
+        .unwrap_or_else(|r| panic!("{r:?}"));
     let mut lens_input = input(&w, &b, Some(&fill), "numeric");
     lens_input.puzzles = vec![&numeric];
     let original = Original {

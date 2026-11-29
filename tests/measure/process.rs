@@ -1,9 +1,9 @@
 //! Mirror test for `measure/process.rs` (measure V1, V10).
 
-use puzzle_notation::eval::{Measures, Value};
-use puzzle_notation::measure::process::sha256_hex;
-use puzzle_notation::measure::{Context, Measure, Output, Priority, ProcessMeasure, Registry};
-use puzzle_notation::syntax::ast::{Fill, Given, Name};
+use puzzlith::eval::{Measures, Value};
+use puzzlith::measure::process::sha256_hex;
+use puzzlith::measure::{Context, Measure, Output, Priority, ProcessMeasure, Registry};
+use puzzlith::syntax::ast::{Fill, Given, Name};
 use std::path::{Path, PathBuf};
 
 fn n(s: &str) -> Name {
@@ -64,8 +64,8 @@ fn a_process_answers_one_value_per_input() {
         5,
     );
     let out = ctx_run(&m, &[Value::Func(n("seat")), Value::Elem(n("ana"))]);
-    let half = puzzle_notation::exact::Rational::parse("1/2").unwrap_or_else(|e| panic!("{e:?}"));
-    let real = puzzle_notation::exact::Interval::new(0.25, 0.5).unwrap_or_else(|e| panic!("{e:?}"));
+    let half = puzzlith::exact::Rational::parse("1/2").unwrap_or_else(|e| panic!("{e:?}"));
+    let real = puzzlith::exact::Interval::new(0.25, 0.5).unwrap_or_else(|e| panic!("{e:?}"));
     let typed = ctx_run(
         &m,
         &[Value::Func(n("seat")), Value::Num(half), Value::Real(real)],
@@ -79,7 +79,7 @@ fn a_process_answers_one_value_per_input() {
         Ok(vec![
             Output::Float(0.75),
             Output::Exact(
-                puzzle_notation::exact::Rational::parse("1/2").unwrap_or_else(|e| panic!("{e:?}"))
+                puzzlith::exact::Rational::parse("1/2").unwrap_or_else(|e| panic!("{e:?}"))
             )
         ])
     );
@@ -92,7 +92,7 @@ fn the_environment_is_cleared_and_the_directory_fresh() {
         "cat > /dev/null\nif [ -z \"$HOME$USER$LOGNAME\" ] && [ -z \"$(ls)\" ]; then echo '{\"values\":[{\"exact\":\"1\"}]}'; else echo '{\"values\":[{\"exact\":\"0\"}]}'; fi",
         5,
     );
-    let one = puzzle_notation::exact::Rational::from_integer(1);
+    let one = puzzlith::exact::Rational::from_integer(1);
     assert_eq!(
         ctx_run(&m, &[Value::Elem(n("a"))]),
         Ok(vec![Output::Exact(one)])
@@ -213,7 +213,7 @@ fn an_allowlist_registers_its_processes() {
         5,
     );
     let text = format!(
-        "puzzle-notation 1\nmeasures\n  allow seven = {} sha256-{} licence MIT timeout 5\n",
+        "puzzlith 1\nmeasures\n  allow seven = {} sha256-{} licence MIT timeout 5\n",
         m.path, m.sha256
     );
     let reg = Registry::from_allowlist("measures", &text, Priority::Background)
@@ -241,10 +241,10 @@ fn an_allowlist_registers_its_processes() {
             .is_ok()
     );
     for bad in [
-        "puzzle-notation 1\nmeasures\n  allow x = /bin/true\n",
-        "puzzle-notation 1\nnot-measures\n",
+        "puzzlith 1\nmeasures\n  allow x = /bin/true\n",
+        "puzzlith 1\nnot-measures\n",
         "measures\n",
-        "puzzle-notation 1\nmeasures\n  allow x = /p sha256-ab licence MIT timeout soon\n",
+        "puzzlith 1\nmeasures\n  allow x = /p sha256-ab licence MIT timeout soon\n",
     ] {
         assert!(
             Registry::from_allowlist("m", bad, Priority::Background).is_err(),
@@ -305,7 +305,7 @@ fn the_request_names_the_implementation() {
     assert_eq!(
         ctx_run(&m, &[Value::Func(n("seat"))]),
         Ok(vec![Output::Exact(
-            puzzle_notation::exact::Rational::from_integer(1)
+            puzzlith::exact::Rational::from_integer(1)
         )])
     );
 }

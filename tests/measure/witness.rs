@@ -1,15 +1,15 @@
 //! Mirror test for `measure/witness.rs` (measure V7).
 
-use puzzle_notation::exact::Rational;
-use puzzle_notation::measure::{Witness, check_alignment, check_assignment, check_exhausted};
-use puzzle_notation::syntax::ast::{Fill, Given, Name, Puzzle};
-use puzzle_notation::syntax::{parse_fill, parse_given, parse_puzzle};
+use puzzlith::exact::Rational;
+use puzzlith::measure::{Witness, check_alignment, check_assignment, check_exhausted};
+use puzzlith::syntax::ast::{Fill, Given, Name, Puzzle};
+use puzzlith::syntax::{parse_fill, parse_given, parse_puzzle};
 use serde_json::json;
 
 fn colouring() -> Puzzle {
     parse_puzzle(
         "p",
-        "puzzle-notation 1\npuzzle p\n  sort Node\n  sort Colour\n  given Edge(Node, Node)\n  find paint: Node -> Colour\n  rule differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)\n",
+        "puzzlith 1\npuzzle p\n  sort Node\n  sort Colour\n  given Edge(Node, Node)\n  find paint: Node -> Colour\n  rule differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)\n",
     )
     .unwrap_or_else(|r| panic!("{r:?}"))
 }
@@ -17,17 +17,14 @@ fn colouring() -> Puzzle {
 fn triangle(colours: &str) -> Given {
     parse_given(
         "g",
-        &format!("puzzle-notation 1\ngiven p\n  Node = a, b, c\n  Colour = {colours}\n  Edge = (a, b), (b, c), (a, c)\n"),
+        &format!("puzzlith 1\ngiven p\n  Node = a, b, c\n  Colour = {colours}\n  Edge = (a, b), (b, c), (a, c)\n"),
     )
     .unwrap_or_else(|r| panic!("{r:?}"))
 }
 
 fn fill(paint: &str) -> Fill {
-    parse_fill(
-        "f",
-        &format!("puzzle-notation 1\nfill p\n  paint = {paint}\n"),
-    )
-    .unwrap_or_else(|r| panic!("{r:?}"))
+    parse_fill("f", &format!("puzzlith 1\nfill p\n  paint = {paint}\n"))
+        .unwrap_or_else(|r| panic!("{r:?}"))
 }
 
 #[test]
@@ -63,7 +60,7 @@ fn an_exhausted_count_must_be_the_whole_odometer() {
     );
     let ints = parse_puzzle(
         "p",
-        "puzzle-notation 1\npuzzle p\n  sort Node\n  find x: Node -> Int\n",
+        "puzzlith 1\npuzzle p\n  sort Node\n  find x: Node -> Int\n",
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
     assert!(
@@ -113,7 +110,7 @@ fn witnesses_read_from_the_wire() {
         Ok(Witness::Alignment(vec![(0, 1), (1, 0)]))
     );
     assert_eq!(
-        Witness::from_json(&json!({ "assignment": "puzzle-notation 1\nfill p\n  paint = a r\n" })),
+        Witness::from_json(&json!({ "assignment": "puzzlith 1\nfill p\n  paint = a r\n" })),
         Ok(Witness::Assignment(fill("a r")))
     );
     for bad in [

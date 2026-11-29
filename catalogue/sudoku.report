@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 report sudoku
   lens cover
     via sudoku-to-cover.map

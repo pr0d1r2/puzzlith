@@ -25,7 +25,7 @@ fn check_refuses_with_position_and_code() {
     let d = party("refuse");
     std::fs::write(
         d.join("bad.puz"),
-        "puzzle-notation 1\npuzzle bad\n  rule r: Q(a)\n",
+        "puzzlith 1\npuzzle bad\n  rule r: Q(a)\n",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let (code, out, err) = run(&["check", &path(&d, "bad.puz")]);
@@ -36,7 +36,7 @@ fn check_refuses_with_position_and_code() {
     );
     std::fs::write(
         d.join("broken.puz"),
-        "puzzle-notation 1\npuzzle broken\n  rule r: (\n",
+        "puzzlith 1\npuzzle broken\n  rule r: (\n",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(run(&["check", &path(&d, "broken.puz")]).0, 2);
@@ -58,16 +58,16 @@ fn check_reports_what_a_map_keeps() {
 fn fmt_rewrites_and_checks() {
     let d = party("fmt");
     let file = d.join("messy.puz");
-    std::fs::write(&file, "puzzle-notation 1\npuzzle  messy\n\n  sort   S\n")
+    std::fs::write(&file, "puzzlith 1\npuzzle  messy\n\n  sort   S\n")
         .unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(run(&["fmt", "--check", &path(&d, "messy.puz")]).0, 1);
     assert_eq!(
         read(&file),
-        "puzzle-notation 1\npuzzle  messy\n\n  sort   S\n",
+        "puzzlith 1\npuzzle  messy\n\n  sort   S\n",
         "--check writes nothing"
     );
     assert_eq!(run(&["fmt", &path(&d, "messy.puz")]).0, 0);
-    assert_eq!(read(&file), "puzzle-notation 1\npuzzle messy\n  sort S\n");
+    assert_eq!(read(&file), "puzzlith 1\npuzzle messy\n  sort S\n");
     assert_eq!(run(&["fmt", "--check", &path(&d, "messy.puz")]).0, 0);
     assert_eq!(run(&["fmt", "--check", &path(&d, "party.lenses")]).0, 0);
 }
@@ -117,7 +117,7 @@ fn cross_dir(test: &str, also: &str) -> PathBuf {
 fn check_cross_reruns_every_call_by_every_implementation() {
     let config = Path::new(env!("CARGO_TARGET_TMPDIR")).join("cli-cross-config");
     let _ = std::fs::remove_dir_all(&config);
-    std::fs::create_dir_all(config.join("puzzle-notation")).unwrap_or_else(|e| panic!("{e}"));
+    std::fs::create_dir_all(config.join("puzzlith")).unwrap_or_else(|e| panic!("{e}"));
     // SAFETY: only `check --cross` reads this variable, and only this test
     // runs it.
     unsafe { std::env::set_var("XDG_CONFIG_HOME", &config) };
@@ -159,11 +159,12 @@ fn check_cross_reruns_every_call_by_every_implementation() {
     std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
     std::fs::set_permissions(&script, perms).unwrap_or_else(|e| panic!("{e}"));
     let path = script.display().to_string();
-    let hash =
-        puzzle_notation::measure::process::sha256_hex(&path).unwrap_or_else(|e| panic!("{e}"));
+    let hash = puzzlith::measure::process::sha256_hex(&path).unwrap_or_else(|e| panic!("{e}"));
     std::fs::write(
-        config.join("puzzle-notation/measures"),
-        format!("puzzle-notation 1\nmeasures\n  allow five = {path} sha256-{hash} licence MIT timeout 5\n"),
+        config.join("puzzlith/measures"),
+        format!(
+            "puzzlith 1\nmeasures\n  allow five = {path} sha256-{hash} licence MIT timeout 5\n"
+        ),
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let five = cross_dir("cross-five", "five");
@@ -191,11 +192,8 @@ fn check_cross_reruns_every_call_by_every_implementation() {
         run(&["check", "--cross", &missing.display().to_string()]).0,
         2
     );
-    std::fs::write(
-        config.join("puzzle-notation/measures"),
-        "not an allowlist\n",
-    )
-    .unwrap_or_else(|e| panic!("{e}"));
+    std::fs::write(config.join("puzzlith/measures"), "not an allowlist\n")
+        .unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(run(&["check", "--cross", &same.display().to_string()]).0, 2);
 }
 

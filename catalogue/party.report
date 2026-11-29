@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 report party-tables
   lens colouring
     via party-to-colouring.map

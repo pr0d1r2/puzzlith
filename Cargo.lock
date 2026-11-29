@@ -298,7 +298,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "puzzle-notation"
+name = "puzzle-suggest"
+version = "0.0.0"
+dependencies = [
+ "puzzlith",
+]
+
+[[package]]
+name = "puzzlith"
 version = "0.0.0"
 dependencies = [
  "libc",
@@ -308,13 +315,6 @@ dependencies = [
  "proptest",
  "serde_json",
  "sha2",
-]
-
-[[package]]
-name = "puzzle-suggest"
-version = "0.0.0"
-dependencies = [
- "puzzle-notation",
 ]
 
 [[package]]

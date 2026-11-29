@@ -1,7 +1,7 @@
 //! Mirror test for `syntax/lex.rs` (syntax V3, V5, V6).
 
-use puzzle_notation::syntax::ast::Pos;
-use puzzle_notation::syntax::lex::{self, Tok};
+use puzzlith::syntax::ast::Pos;
+use puzzlith::syntax::lex::{self, Tok};
 
 fn toks(content: &str) -> Vec<Tok> {
     lex::tokens("t", 1, 1, content)
@@ -107,25 +107,22 @@ fn refusals_name_file_line_and_column() {
 
 #[test]
 fn files_start_with_the_version_line() {
-    let ok = lex::lines(
-        "f.puz",
-        "puzzle-notation 1\npuzzle p\n  sort S\n\n  sort T\n",
-    );
+    let ok = lex::lines("f.puz", "puzzlith 1\npuzzle p\n  sort S\n\n  sort T\n");
     let lines = ok.unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(lines.len(), 3);
     assert_eq!((lines[0].number, lines[0].indent), (2, 0));
     assert_eq!((lines[2].number, lines[2].indent), (5, 2));
-    let bad = lex::lines("f.puz", "puzzle-notation 2\npuzzle p\n");
+    let bad = lex::lines("f.puz", "puzzlith 2\npuzzle p\n");
     assert!(bad.is_err_and(|r| r.pos == Pos { line: 1, col: 1 } && r.reason.contains("version")));
     assert!(lex::lines("f.puz", "").is_err());
-    assert!(lex::lines("f.puz", "puzzle-notation 1\r\npuzzle p\r\n").is_err());
-    let cr = lex::lines("f.puz", "puzzle-notation 1\npuzzle p\r\n");
+    assert!(lex::lines("f.puz", "puzzlith 1\r\npuzzle p\r\n").is_err());
+    let cr = lex::lines("f.puz", "puzzlith 1\npuzzle p\r\n");
     assert!(cr.is_err_and(|r| r.pos == Pos { line: 2, col: 9 } && r.reason.contains("carriage")));
 }
 
 #[test]
 fn indentation_is_even_spaces() {
-    let r = lex::lines("f", "puzzle-notation 1\npuzzle p\n   sort S\n");
+    let r = lex::lines("f", "puzzlith 1\npuzzle p\n   sort S\n");
     assert!(r.is_err_and(|r| r.pos.line == 3 && r.reason.contains("indent")));
 }
 

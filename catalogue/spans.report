@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 report interval-match
   lens pairing
     via spans-to-pairing.map

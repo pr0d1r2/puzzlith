@@ -1,4 +1,4 @@
-//! `puzzle synth`, `puzzle extend` and `puzzle show`: files made from others.
+//! `puzzlith synth`, `puzzlith extend` and `puzzlith show`: files made from others.
 
 use super::*;
 
@@ -9,7 +9,7 @@ pub(super) fn search(tries: &str, ints: &str) -> Result<oracle::Search, Stop> {
         Stop(
             2,
             format!(
-                "puzzle: `synth` needs {why} for --ints, got `{ints}`\nusage:\n{}",
+                "puzzlith: `synth` needs {why} for --ints, got `{ints}`\nusage:\n{}",
                 forms(Some("synth"))
             ),
         )

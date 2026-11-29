@@ -4,8 +4,8 @@
 //! catalogue puzzles whose structure looks closest, one name per line.
 //! The output is a hint for the owner: no check reads it (V1, V2).
 
-use puzzle_notation::syntax::ast::{Decl, Expr, Formula, Puzzle, Type};
-use puzzle_notation::syntax::parse_puzzle;
+use puzzlith::syntax::ast::{Decl, Expr, Formula, Puzzle, Type};
+use puzzlith::syntax::parse_puzzle;
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -167,7 +167,7 @@ fn formula(f: &Formula, w: u64, e: &mut Embedding) {
             formula(b, w, e);
         }
         Formula::Cmp(op, a, b) => {
-            use puzzle_notation::syntax::ast::CmpOp::{Eq, Ne};
+            use puzzlith::syntax::ast::CmpOp::{Eq, Ne};
             e[if matches!(op, Eq | Ne) { 19 } else { 20 }] += w;
             expr(a, w, e);
             expr(b, w, e);

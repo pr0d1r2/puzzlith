@@ -10,7 +10,7 @@ mod lex;
 mod parse;
 mod print;
 
-use puzzle_notation::syntax;
+use puzzlith::syntax;
 
 #[test]
 fn node_names_its_directory() {

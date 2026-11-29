@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 puzzle similar-molecules
   sort Mol
   sort Feature

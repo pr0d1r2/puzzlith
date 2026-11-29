@@ -1,8 +1,8 @@
 {
-  # Dev shell for puzzle-notation: every tool the gate names, on the four
+  # Dev shell for puzzlith: every tool the gate names, on the four
   # systems paradigm V28 lists. The nixpkgs rev is FOLLOWED from the fleet
   # lock, never spelled here.
-  description = "puzzle-notation -- puzzles, lenses and answers mapped back";
+  description = "puzzlith -- puzzles, lenses and answers mapped back";
 
   # hk comes from nix-hk's cache: nixos-26.05 ships no hk.
   nixConfig = {

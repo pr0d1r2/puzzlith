@@ -229,9 +229,7 @@ impl Registry {
         if lines.next() != Some(crate::syntax::lex::VERSION_LINE)
             || lines.next() != Some("measures")
         {
-            return Err(format!(
-                "{file}: expected `puzzle-notation 1` then `measures`"
-            ));
+            return Err(format!("{file}: expected `puzzlith 1` then `measures`"));
         }
         let mut r = Self::default();
         for (k, line) in lines.enumerate() {

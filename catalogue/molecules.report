@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 report similar-molecules
   lens spheres
     via molecules-to-spheres.map

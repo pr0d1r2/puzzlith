@@ -1,7 +1,7 @@
 //! Mirror test for `syntax/check.rs` (syntax V4, V8, V9).
 
-use puzzle_notation::syntax::ast::{Puzzle, Refusal};
-use puzzle_notation::syntax::{check_given, check_puzzle};
+use puzzlith::syntax::ast::{Puzzle, Refusal};
+use puzzlith::syntax::{check_given, check_puzzle};
 
 pub(crate) fn fixture(name: &str) -> String {
     let path = format!("{}/tests/fixtures/party/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -13,7 +13,7 @@ pub(crate) fn party() -> Puzzle {
         .unwrap_or_else(|r| panic!("{r:?}"))
 }
 
-const HEAD: &str = "puzzle-notation 1\npuzzle p\n  sort Kid\n  sort Table\n  given Q(Kid, Kid)\n  given noise: Kid -> Int\n  find seat: Kid -> Table\n  measure m: (Kid -> Table) -> Real within 0.1 by impl\n";
+const HEAD: &str = "puzzlith 1\npuzzle p\n  sort Kid\n  sort Table\n  given Q(Kid, Kid)\n  given noise: Kid -> Int\n  find seat: Kid -> Table\n  measure m: (Kid -> Table) -> Real within 0.1 by impl\n";
 
 fn refused(extra: &str) -> Refusal {
     match check_puzzle("p.puz", &format!("{HEAD}{extra}"), None) {
@@ -121,7 +121,7 @@ fn base_and_data_mismatches() {
         check_given(&[], "g", &fixture("party.given"))
             .is_err_and(|r| r.reason.contains("no puzzle"))
     );
-    let base = "puzzle-notation 1\ngiven party-tables\n  Table = red\n  noise = ana 1\n";
+    let base = "puzzlith 1\ngiven party-tables\n  Table = red\n  noise = ana 1\n";
     let cases = [
         ("  Kid = ana, ana\n", "listed twice in `Kid`"),
         (

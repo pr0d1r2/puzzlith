@@ -3,12 +3,12 @@
 
 mod arith;
 
-use puzzle_notation::eval::{
+use puzzlith::eval::{
     self, EvalError, Evaluator, Measures, NoMeasures, Outcome, Truth, Unknown, Value,
 };
-use puzzle_notation::exact::{Interval, Rational};
-use puzzle_notation::syntax::ast::{Decl, Fill, Formula, Name, Puzzle};
-use puzzle_notation::syntax::{check_given, check_puzzle, parse_fill};
+use puzzlith::exact::{Interval, Rational};
+use puzzlith::syntax::ast::{Decl, Fill, Formula, Name, Puzzle};
+use puzzlith::syntax::{check_given, check_puzzle, parse_fill};
 
 #[test]
 fn node_names_its_directory() {
@@ -38,7 +38,7 @@ fn evaluator(p: &Puzzle) -> Evaluator {
 fn fill(seats: &str) -> Fill {
     parse_fill(
         "f",
-        &format!("puzzle-notation 1\nfill party-tables\n  seat = {seats}\n"),
+        &format!("puzzlith 1\nfill party-tables\n  seat = {seats}\n"),
     )
     .unwrap_or_else(|r| panic!("{r:?}"))
 }
@@ -183,7 +183,7 @@ fn unchecked(extra: &str) -> Puzzle {
         "{}  find partner: Kid -> Kid\n  find score: Kid -> Int\n  measure calm: (Kid -> Table) -> Real within 0.1 by c\n{extra}",
         fixture("party-tables.puz")
     );
-    puzzle_notation::syntax::parse_puzzle("u.puz", &text).unwrap_or_else(|r| panic!("{r:?}"))
+    puzzlith::syntax::parse_puzzle("u.puz", &text).unwrap_or_else(|r| panic!("{r:?}"))
 }
 
 fn run(p: &Puzzle, rule: &str, seats: &str, calm: Interval) -> Result<Outcome, EvalError> {

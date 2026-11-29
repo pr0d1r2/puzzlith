@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 lenses slot-board
   lens choice via board-to-choice.map
   lens free via board-to-assignment.map

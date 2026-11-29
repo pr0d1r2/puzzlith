@@ -1,5 +1,5 @@
 [package]
-name = "puzzle-notation"
+name = "puzzlith"
 description = "Puzzles, lenses and answers mapped back, checked deterministically"
 edition = "2024"
 license = "MIT"
@@ -10,7 +10,7 @@ publish = false
 path = "lib.rs"
 
 [[bin]]
-name = "puzzle"
+name = "puzzlith"
 path = "cli/main.rs"
 
 [workspace]

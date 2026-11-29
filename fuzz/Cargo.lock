@@ -178,7 +178,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "puzzle-notation"
+name = "puzzlith"
 version = "0.0.0"
 dependencies = [
  "libc",
@@ -190,11 +190,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "puzzle-notation-fuzz"
+name = "puzzlith-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
- "puzzle-notation",
+ "puzzlith",
 ]
 
 [[package]]

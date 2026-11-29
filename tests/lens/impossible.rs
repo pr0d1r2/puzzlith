@@ -2,7 +2,7 @@
 //! proves the original has none; a resolved lens beside it contradicts.
 
 use super::*;
-use puzzle_notation::syntax::check_given;
+use puzzlith::syntax::check_given;
 
 /// The party data with a quarrel triangle: two tables cannot seat it.
 fn triangle(w: &World) -> Given {

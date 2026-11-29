@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 map sudoku -> exact-cover
   sort Opt => Opt
     elements same

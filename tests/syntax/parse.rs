@@ -1,8 +1,8 @@
 //! Mirror test for `syntax/parse.rs`: the party files of the spec sketch,
 //! and refusals with positions (syntax V3, V4, V5).
 
-use puzzle_notation::syntax::ast::*;
-use puzzle_notation::syntax::{
+use puzzlith::syntax::ast::*;
+use puzzlith::syntax::{
     parse_fill, parse_given, parse_lenses, parse_map, parse_none, parse_puzzle,
 };
 
@@ -31,7 +31,7 @@ pub(crate) fn kid(v: &str) -> Binder {
 }
 
 pub(crate) fn puzzle_text(body: &str) -> String {
-    format!("puzzle-notation 1\npuzzle p\n{body}")
+    format!("puzzlith 1\npuzzle p\n{body}")
 }
 
 pub(crate) fn refusal(body: &str) -> Refusal {
@@ -155,9 +155,9 @@ fn extensions_ladders_defs_and_objectives_parse() {
 
 #[test]
 fn headers_must_match_the_kind() {
-    assert!(parse_puzzle("p", "puzzle-notation 1\ngiven p\n").is_err());
-    assert!(parse_given("g", "puzzle-notation 1\npuzzle p\n").is_err());
-    assert!(parse_puzzle("p", "puzzle-notation 1\n").is_err_and(|r| r.reason.contains("header")));
+    assert!(parse_puzzle("p", "puzzlith 1\ngiven p\n").is_err());
+    assert!(parse_given("g", "puzzlith 1\npuzzle p\n").is_err());
+    assert!(parse_puzzle("p", "puzzlith 1\n").is_err_and(|r| r.reason.contains("header")));
 }
 
 #[test]
@@ -186,7 +186,7 @@ fn the_party_given_parses() {
     assert!(
         matches!(&g.lines[3], GivenLine::Values { func, pairs } if *func == n("noise") && pairs[0] == (n("ana"), three))
     );
-    let unary = parse_given("g", "puzzle-notation 1\ngiven p\n  LikesSun = (dan)\n")
+    let unary = parse_given("g", "puzzlith 1\ngiven p\n  LikesSun = (dan)\n")
         .unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(
         unary.lines[0],
@@ -231,7 +231,7 @@ fn the_party_map_parses() {
     assert_eq!(m.lines[6], MapLine::Adds(vec![]));
     let same = parse_map(
         "m",
-        "puzzle-notation 1\nmap a -> b\n  sort S => T\n    elements same\n",
+        "puzzlith 1\nmap a -> b\n  sort S => T\n    elements same\n",
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(
@@ -243,7 +243,7 @@ fn the_party_map_parses() {
         }
     );
     assert!(
-        parse_map("m", "puzzle-notation 1\nmap a -> b\n  sort S => T\n")
+        parse_map("m", "puzzlith 1\nmap a -> b\n  sort S => T\n")
             .is_err_and(|r| r.reason.contains("elements"))
     );
 }
@@ -272,7 +272,7 @@ fn the_party_lenses_and_fill_parse() {
     let f = parse_fill("f", &fixture("party.fill")).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(f.finds[0].0, n("seat"));
     assert_eq!(f.finds[0].1[1], (n("ben"), Atom::Name(n("blue"))));
-    let numeric = parse_fill("f", "puzzle-notation 1\nfill p\n  f = a 3, b -1/2\n")
+    let numeric = parse_fill("f", "puzzlith 1\nfill p\n  f = a 3, b -1/2\n")
         .unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(
         numeric.finds[0].1[1],
@@ -312,23 +312,23 @@ fn every_malformed_declaration_is_refused_with_its_reason() {
         let r = refusal(body);
         assert!(r.reason.contains(reason), "{body:?}: {r:?}");
     }
-    let header = parse_puzzle("p", "puzzle-notation 1\n  puzzle p\n");
+    let header = parse_puzzle("p", "puzzlith 1\n  puzzle p\n");
     assert!(header.is_err_and(|r| r.reason.contains("header line is not indented")));
 }
 
 #[test]
 fn malformed_maps_and_lenses_are_refused() {
-    let map = |body: &str| parse_map("m", &format!("puzzle-notation 1\nmap a -> b\n{body}"));
+    let map = |body: &str| parse_map("m", &format!("puzzlith 1\nmap a -> b\n{body}"));
     assert!(map("  colour A => B\n").is_err_and(|r| r.reason.contains("cannot be mapped")));
     assert!(
         map("  sort A => B\n    elements a => 3\n")
             .is_err_and(|r| r.reason.contains("expected a name"))
     );
-    let given = parse_given("g", "puzzle-notation 1\ngiven p\n  R = (a, 3)\n");
+    let given = parse_given("g", "puzzlith 1\ngiven p\n  R = (a, 3)\n");
     assert!(given.is_err_and(|r| r.reason.contains("expected a name")));
     let two = parse_puzzle("p", &puzzle_text("  goal f, g\n")).unwrap_or_else(|r| panic!("{r:?}"));
     assert!(matches!(&two.decls[0], Decl::Goal { finds, .. } if finds.len() == 2));
-    let lenses = |body: &str| parse_lenses("l", &format!("puzzle-notation 1\nlenses p\n{body}"));
+    let lenses = |body: &str| parse_lenses("l", &format!("puzzlith 1\nlenses p\n{body}"));
     assert!(lenses("  lens c via\n").is_err_and(|r| r.reason.contains("file path")));
     assert!(lenses("  lens c via a .map\n").is_err_and(|r| r.reason.contains("no spaces")));
 }
@@ -336,25 +336,19 @@ fn malformed_maps_and_lenses_are_refused() {
 #[test]
 fn a_no_solution_claim_parses_or_says_why_not() {
     assert_eq!(
-        parse_none(
-            "n",
-            "puzzle-notation 1\nnone graph-colouring\n  exhausted 8\n"
-        ),
+        parse_none("n", "puzzlith 1\nnone graph-colouring\n  exhausted 8\n"),
         Ok(NoSolution {
             puzzle: n("graph-colouring"),
             exhausted: 8
         })
     );
     for (bad, line) in [
-        ("puzzle-notation 1\nnone p\n", 2),
-        (
-            "puzzle-notation 1\nnone p\n  exhausted 8\n  exhausted 9\n",
-            4,
-        ),
-        ("puzzle-notation 1\nnone p\n  exhausted many\n", 3),
-        ("puzzle-notation 1\nnone p\n  exhausted 1.5\n", 3),
-        ("puzzle-notation 1\nnone p\n  refuted 8\n", 3),
-        ("puzzle-notation 1\nfill p\n  exhausted 8\n", 2),
+        ("puzzlith 1\nnone p\n", 2),
+        ("puzzlith 1\nnone p\n  exhausted 8\n  exhausted 9\n", 4),
+        ("puzzlith 1\nnone p\n  exhausted many\n", 3),
+        ("puzzlith 1\nnone p\n  exhausted 1.5\n", 3),
+        ("puzzlith 1\nnone p\n  refuted 8\n", 3),
+        ("puzzlith 1\nfill p\n  exhausted 8\n", 2),
     ] {
         let r = parse_none("n", bad);
         assert!(
@@ -368,7 +362,7 @@ fn a_no_solution_claim_parses_or_says_why_not() {
 fn a_measure_names_more_implementations_with_also() {
     let p = parse_puzzle(
         "p",
-        "puzzle-notation 1\npuzzle p\n  measure m: (K -> T) -> Int exact by a also b, c\n",
+        "puzzlith 1\npuzzle p\n  measure m: (K -> T) -> Int exact by a also b, c\n",
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
     assert!(

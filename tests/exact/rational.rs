@@ -1,7 +1,7 @@
 //! Mirror test for `exact/rational.rs` (exact V1, V5).
 
 use num_bigint::BigInt;
-use puzzle_notation::exact::{ExactError, Rational};
+use puzzlith::exact::{ExactError, Rational};
 
 fn q(s: &str) -> Rational {
     Rational::parse(s).unwrap_or_else(|e| panic!("{s}: {e:?}"))

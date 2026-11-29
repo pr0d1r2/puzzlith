@@ -1,7 +1,7 @@
 //! Mirror test for `map/hint.rs`: hints name what the lens dropped (map V10).
 
 use super::*;
-use puzzle_notation::map::hint;
+use puzzlith::map::hint;
 
 #[test]
 fn hints_name_what_the_lens_dropped() {
@@ -37,17 +37,15 @@ fn hints_name_what_the_lens_dropped() {
 fn defs_map_and_hints_see_inside_connectives() {
     let p = check_puzzle(
         "d.puz",
-        "puzzle-notation 1\npuzzle d\n  sort K\n  def D(x: K) := x = x\n",
+        "puzzlith 1\npuzzle d\n  sort K\n  def D(x: K) := x = x\n",
         None,
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
-    let text = "puzzle-notation 1\nmap d -> d\n  sort K => K\n    elements same\n  def D => D\n  drops none\n  adds none\n";
+    let text = "puzzlith 1\nmap d -> d\n  sort K => K\n    elements same\n  def D => D\n  drops none\n  adds none\n";
     let (m, _) = check(&[&p], &[&p], "m", text).unwrap_or_else(|r| panic!("{r:?}"));
-    let rule = puzzle_notation::syntax::parse_puzzle(
-        "r",
-        "puzzle-notation 1\npuzzle r\n  rule r: A and (B or K)\n",
-    )
-    .unwrap_or_else(|r| panic!("{r:?}"));
+    let rule =
+        puzzlith::syntax::parse_puzzle("r", "puzzlith 1\npuzzle r\n  rule r: A and (B or K)\n")
+            .unwrap_or_else(|r| panic!("{r:?}"));
     let Some(Decl::Rule { body, .. }) = rule.decls.first() else {
         panic!()
     };

@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 given interval-match
   Span = s1, s2, s3, s4
   start = s1 0, s2 2, s3 10, s4 11

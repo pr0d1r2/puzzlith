@@ -6,9 +6,9 @@ mod deep;
 mod hint;
 mod travel;
 
-use puzzle_notation::map::{self, Direction, MapReport, back, check, extension, forth};
-use puzzle_notation::syntax::ast::{Decl, Formula, Given, Map, Name, Puzzle};
-use puzzle_notation::syntax::{
+use puzzlith::map::{self, Direction, MapReport, back, check, extension, forth};
+use puzzlith::syntax::ast::{Decl, Formula, Given, Map, Name, Puzzle};
+use puzzlith::syntax::{
     check_given, check_puzzle, parse_fill, parse_given, print_fill, print_given,
 };
 
@@ -192,7 +192,7 @@ fn an_extension_adds_and_changes_nothing() {
     assert_eq!(g.puzzle, n("party-tables"));
 }
 
-const SMALL: &str = "puzzle-notation 1\npuzzle small\n  sort Kid\n  given noise: Kid -> Int\n";
+const SMALL: &str = "puzzlith 1\npuzzle small\n  sort Kid\n  given noise: Kid -> Int\n";
 
 fn small(extra: &str) -> Puzzle {
     check_puzzle("small.puz", &format!("{SMALL}{extra}"), None).unwrap_or_else(|r| panic!("{r:?}"))
@@ -201,7 +201,7 @@ fn small(extra: &str) -> Puzzle {
 #[test]
 fn an_identity_lens_maps_everything_onto_itself() {
     let p = puzzle("party-tables.puz");
-    let text = "puzzle-notation 1\nmap party-tables -> party-tables\n  sort Kid => Kid\n    elements same\n  sort Table => Table\n    elements same\n  given Quarrel => Quarrel\n  given noise => noise\n  find seat => seat\n  rule apart => apart\n  measure loudness => loudness\n  drops none\n  adds none\n";
+    let text = "puzzlith 1\nmap party-tables -> party-tables\n  sort Kid => Kid\n    elements same\n  sort Table => Table\n    elements same\n  given Quarrel => Quarrel\n  given noise => noise\n  find seat => seat\n  rule apart => apart\n  measure loudness => loudness\n  drops none\n  adds none\n";
     let (m, r) = check(&[&p], &[&p], "id.map", text).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!((r.direction, r.drops.len()), (Direction::Exact, 0));
     let g = party_given(&p);
@@ -218,7 +218,7 @@ fn an_identity_lens_maps_everything_onto_itself() {
 fn merging_elements_drops_their_distinctions() {
     let p = puzzle("party-tables.puz");
     let s = small("");
-    let head = "puzzle-notation 1\nmap party-tables -> small\n  sort Kid => Kid\n    elements ana => a, ben => a, cai => c, dan => d\n  given noise => noise\n";
+    let head = "puzzlith 1\nmap party-tables -> small\n  sort Kid => Kid\n    elements ana => a, ben => a, cai => c, dan => d\n  given noise => noise\n";
     let rest = "  drops Table, Quarrel, seat, apart, loudness\n  adds none\n";
     let r = check(&[&p], &[&s], "m", &format!("{head}{rest}"));
     assert!(r.is_err_and(|r| r.reason.contains("`Kid` maps elements many-to-one")));
@@ -233,10 +233,8 @@ fn merging_elements_drops_their_distinctions() {
     assert!(forth(&m, &[&p], &g).is_err_and(|e| e.contains("`a` gets two values of `noise`")));
     let partial = m.clone();
     let mut partial = partial;
-    if let Some(puzzle_notation::syntax::ast::MapLine::Sort { elements, .. }) =
-        partial.lines.first_mut()
-    {
-        *elements = puzzle_notation::syntax::ast::Elements::List(vec![(n("ana"), n("a"))]);
+    if let Some(puzzlith::syntax::ast::MapLine::Sort { elements, .. }) = partial.lines.first_mut() {
+        *elements = puzzlith::syntax::ast::Elements::List(vec![(n("ana"), n("a"))]);
     }
     assert!(
         forth(&partial, &[&p], &g).is_err_and(|e| e
@@ -248,13 +246,13 @@ fn merging_elements_drops_their_distinctions() {
 fn dropped_sorts_and_relations_stay_behind() {
     let p = puzzle("party-tables.puz");
     let s = small("");
-    let text = "puzzle-notation 1\nmap party-tables -> small\n  sort Kid => Kid\n    elements same\n  given noise => noise\n  drops Table, Quarrel, seat, apart, loudness\n  adds none\n";
+    let text = "puzzlith 1\nmap party-tables -> small\n  sort Kid => Kid\n    elements same\n  given noise => noise\n  drops Table, Quarrel, seat, apart, loudness\n  adds none\n";
     let (m, r) = check(&[&p], &[&s], "m", text).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(r.direction, Direction::Relaxation);
     let g = forth(&m, &[&p], &party_given(&p)).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(
         print_given(&g),
-        "puzzle-notation 1\ngiven small\n  Kid = ana, ben, cai, dan\n  noise = ana 3, ben 1, cai 2, dan 4\n"
+        "puzzlith 1\ngiven small\n  Kid = ana, ben, cai, dan\n  noise = ana 3, ben 1, cai 2, dan 4\n"
     );
 }
 
@@ -262,7 +260,7 @@ fn dropped_sorts_and_relations_stay_behind() {
 fn malformed_lenses_are_refused() {
     let p = puzzle("party-tables.puz");
     let s = small("  find f: Kid -> Kid\n");
-    let base = "puzzle-notation 1\nmap party-tables -> small\n  sort Kid => Kid\n    elements same\n  given noise => noise\n";
+    let base = "puzzlith 1\nmap party-tables -> small\n  sort Kid => Kid\n    elements same\n  given noise => noise\n";
     let cases = [
         (
             "  sort Pet => Kid\n    elements same\n  drops Table, Quarrel, seat, apart, loudness\n  adds f\n",
@@ -288,7 +286,7 @@ fn malformed_lenses_are_refused() {
             "{rest:?}: {r:?}"
         );
     }
-    let wrong = check(&[&p], &[&s], "m", "puzzle-notation 1\nmap a -> b\n");
+    let wrong = check(&[&p], &[&s], "m", "puzzlith 1\nmap a -> b\n");
     assert!(wrong.is_err_and(|r| r.reason.contains("this maps `a` to `b`")));
     assert!(check(&[], &[&s], "m", base).is_err_and(|r| r.reason.contains("both puzzles")));
 }
@@ -296,9 +294,9 @@ fn malformed_lenses_are_refused() {
 #[test]
 fn an_extension_may_not_redeclare_its_base() {
     let a = puzzle("party-tables.puz");
-    let b = puzzle_notation::syntax::parse_puzzle(
+    let b = puzzlith::syntax::parse_puzzle(
         "b",
-        "puzzle-notation 1\npuzzle b extends party-tables\n  sort Kid\n",
+        "puzzlith 1\npuzzle b extends party-tables\n  sort Kid\n",
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
     assert!(extension(&b, &a).is_err_and(|e| e.contains("changes `Kid`")));

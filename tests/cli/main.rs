@@ -1,7 +1,7 @@
 //! Mirror test for `cli/mod.rs`: every command on the party files, in
 //! process and through the binary, each run twice (root V2, T9).
 
-use puzzle_notation::cli;
+use puzzlith::cli;
 mod check;
 mod make;
 mod session;
@@ -60,7 +60,7 @@ fn help_lists_every_form_with_its_purpose() {
     let (code, out, err) = run(&["help"]);
     assert_eq!((code, err.as_str()), (0, ""));
     let mut lines = out.lines();
-    assert_eq!(lines.next(), Some("usage: puzzle <command> <arguments>"));
+    assert_eq!(lines.next(), Some("usage: puzzlith <command> <arguments>"));
     let forms: Vec<&str> = lines.collect();
     for cmd in [
         "check", "fmt", "split", "gather", "synth", "extend", "show", "help",
@@ -73,7 +73,7 @@ fn help_lists_every_form_with_its_purpose() {
         );
     }
     for l in &forms {
-        assert!(l.starts_with("  puzzle "), "{l}");
+        assert!(l.starts_with("  puzzlith "), "{l}");
         assert!(l.contains("   "), "a form and its purpose: {l}");
     }
     assert_eq!(
@@ -88,46 +88,46 @@ fn argument_errors_say_what_was_wrong_and_show_that_command() {
     let (_, usage, _) = run(&["help"]);
     let (code, out, err) = run(&["frob", "x"]);
     assert_eq!((code, out.as_str()), (2, ""));
-    assert_eq!(err, format!("puzzle: unknown command `frob`\n{usage}"));
+    assert_eq!(err, format!("puzzlith: unknown command `frob`\n{usage}"));
     for (args, first, cmd) in [
         (
             vec!["check"],
-            "puzzle: `check` cannot run with no arguments",
+            "puzzlith: `check` cannot run with no arguments",
             "check",
         ),
         (
             vec!["fmt", "--check"],
-            "puzzle: `fmt` cannot run with: --check",
+            "puzzlith: `fmt` cannot run with: --check",
             "fmt",
         ),
         (
             vec!["split", "a"],
-            "puzzle: `split` cannot run with: a",
+            "puzzlith: `split` cannot run with: a",
             "split",
         ),
         (
             vec!["gather", "a", "b"],
-            "puzzle: `gather` cannot run with: a b",
+            "puzzlith: `gather` cannot run with: a b",
             "gather",
         ),
         (
             vec!["synth", "x.puz", "3"],
-            "puzzle: `synth` cannot run with: x.puz 3",
+            "puzzlith: `synth` cannot run with: x.puz 3",
             "synth",
         ),
         (
             vec!["synth", "x.puz", "big", "7", "out"],
-            "puzzle: `synth` needs a whole number for <size>, got `big`",
+            "puzzlith: `synth` needs a whole number for <size>, got `big`",
             "synth",
         ),
         (
             vec!["check", "--deep", "3", "many", "x.map"],
-            "puzzle: `check` needs a whole number for <models>, got `many`",
+            "puzzlith: `check` needs a whole number for <models>, got `many`",
             "check",
         ),
         (
             vec!["check", "--deep", "3", "4", "x.puz"],
-            "puzzle: `check` cannot run with: --deep 3 4 x.puz",
+            "puzzlith: `check` cannot run with: --deep 3 4 x.puz",
             "check",
         ),
     ] {
@@ -139,7 +139,10 @@ fn argument_errors_say_what_was_wrong_and_show_that_command() {
         let forms: Vec<&str> = lines.collect();
         assert!(!forms.is_empty(), "{args:?}");
         for l in forms {
-            assert!(l.starts_with(&format!("  puzzle {cmd} ")), "{args:?}: {l}");
+            assert!(
+                l.starts_with(&format!("  puzzlith {cmd} ")),
+                "{args:?}: {l}"
+            );
             assert!(usage.contains(l), "{args:?}: {l} is a line of the usage");
         }
     }
@@ -147,7 +150,7 @@ fn argument_errors_say_what_was_wrong_and_show_that_command() {
 
 #[test]
 fn the_binary_forwards_its_exit_code() {
-    let status = std::process::Command::new(env!("CARGO_BIN_EXE_puzzle"))
+    let status = std::process::Command::new(env!("CARGO_BIN_EXE_puzzlith"))
         .status()
         .unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(status.code(), Some(2));
@@ -163,12 +166,12 @@ fn zero_models_and_unreadable_files_are_refused_in_words() {
         (
             "2",
             "0",
-            "puzzle: `check` needs at least 1 for <models>, got `0`",
+            "puzzlith: `check` needs at least 1 for <models>, got `0`",
         ),
         (
             "0",
             "5",
-            "puzzle: `check` needs at least 1 for <size>, got `0`",
+            "puzzlith: `check` needs at least 1 for <size>, got `0`",
         ),
     ] {
         let (code, out, err) = run(&["check", "--deep", size, models, &map]);
@@ -201,11 +204,11 @@ fn shown(page: &mut String, what: &str, rel: &str) {
 
 /// Root T17: tests double as docs. `catalogue/SCENARIOS.md` is rendered
 /// from every lens set and what `gather` prints for it, so the page can
-/// never drift from what the tests check. `PUZZLE_SCENARIOS=write`
+/// never drift from what the tests check. `PUZZLITH_SCENARIOS=write`
 /// rewrites it.
 #[test]
 fn the_scenarios_page_shows_what_gather_prints() {
-    use puzzle_notation::syntax::parse_lenses;
+    use puzzlith::syntax::parse_lenses;
     let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("catalogue");
     let mut stems: Vec<String> = std::fs::read_dir(&cat)
         .unwrap_or_else(|e| panic!("{e}"))
@@ -220,7 +223,7 @@ fn the_scenarios_page_shows_what_gather_prints() {
         .collect();
     stems.sort();
     let mut page = String::from(
-        "# Catalogue scenarios\n\nEvery lens set in `catalogue/`: its files, the command, and the report it prints. The test `the_scenarios_page_shows_what_gather_prints` in `tests/cli/main.rs` runs each command and writes this page from what it prints, so the page matches what the tests check. To rewrite it, run `PUZZLE_SCENARIOS=write cargo test --test cli scenarios`.\n",
+        "# Catalogue scenarios\n\nEvery lens set in `catalogue/`: its files, the command, and the report it prints. The test `the_scenarios_page_shows_what_gather_prints` in `tests/cli/main.rs` runs each command and writes this page from what it prints, so the page matches what the tests check. To rewrite it, run `PUZZLITH_SCENARIOS=write cargo test --test cli scenarios`.\n",
     );
     for x in &stems {
         let lenses = parse_lenses("l", &read(&cat.join(format!("{x}.lenses"))))
@@ -245,16 +248,16 @@ fn the_scenarios_page_shows_what_gather_prints() {
         let at = |ext: &str| cat.join(format!("{x}.{ext}")).display().to_string();
         let (code, out, _) = run(&["gather", &at("lenses"), &at("given"), &at("results")]);
         page.push_str(&format!(
-            "Run:\n\n```sh\npuzzle gather catalogue/{x}.lenses catalogue/{x}.given catalogue/{x}.results\n```\n\nIt prints this report and exits {code}:\n\n```text\n{out}```\n"
+            "Run:\n\n```sh\npuzzlith gather catalogue/{x}.lenses catalogue/{x}.given catalogue/{x}.results\n```\n\nIt prints this report and exits {code}:\n\n```text\n{out}```\n"
         ));
     }
     let file = cat.join("SCENARIOS.md");
-    if std::env::var("PUZZLE_SCENARIOS").as_deref() == Ok("write") {
+    if std::env::var("PUZZLITH_SCENARIOS").as_deref() == Ok("write") {
         std::fs::write(&file, &page).unwrap_or_else(|e| panic!("{e}"));
     }
     let on_disk = std::fs::read_to_string(&file).unwrap_or_default();
     assert!(
         on_disk == page,
-        "catalogue/SCENARIOS.md does not match the catalogue: rerun with `PUZZLE_SCENARIOS=write cargo test --test cli scenarios` and commit the page"
+        "catalogue/SCENARIOS.md does not match the catalogue: rerun with `PUZZLITH_SCENARIOS=write cargo test --test cli scenarios` and commit the page"
     );
 }

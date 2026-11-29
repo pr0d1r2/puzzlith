@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 given slot-board
   Slot = anchor, scissor, sink, beacon
   Part = p1, p2, p3, p4, p5

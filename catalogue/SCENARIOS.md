@@ -1,13 +1,13 @@
 # Catalogue scenarios
 
-Every lens set in `catalogue/`: its files, the command, and the report it prints. The test `the_scenarios_page_shows_what_gather_prints` in `tests/cli/main.rs` runs each command and writes this page from what it prints, so the page matches what the tests check. To rewrite it, run `PUZZLE_SCENARIOS=write cargo test --test cli scenarios`.
+Every lens set in `catalogue/`: its files, the command, and the report it prints. The test `the_scenarios_page_shows_what_gather_prints` in `tests/cli/main.rs` runs each command and writes this page from what it prints, so the page matches what the tests check. To rewrite it, run `PUZZLITH_SCENARIOS=write cargo test --test cli scenarios`.
 
 ## board
 
 The puzzle, `catalogue/slot-board.puz`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 puzzle slot-board
   sort Slot
   sort Part
@@ -23,7 +23,7 @@ puzzle slot-board
 Its data, `catalogue/board.given`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 given slot-board
   Slot = anchor, scissor, sink, beacon
   Part = p1, p2, p3, p4, p5
@@ -34,7 +34,7 @@ given slot-board
 A fill that holds, `catalogue/board.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill slot-board
   pick = anchor p1, scissor p3, sink p4, beacon p5
 ```
@@ -42,7 +42,7 @@ fill slot-board
 The lens set, `catalogue/board.lenses`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 lenses slot-board
   lens choice via board-to-choice.map
   lens free via board-to-assignment.map
@@ -51,7 +51,7 @@ lenses slot-board
 Lens `choice` maps, `catalogue/board-to-choice.map`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 map slot-board -> choice
   sort Slot => Key
     elements anchor => k1, scissor => k2, sink => k3, beacon => k4
@@ -67,7 +67,7 @@ map slot-board -> choice
 Lens `choice` answers, `catalogue/board.results/choice.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill choice
   choose = k1 v1, k2 v3, k3 v4, k4 v5
 ```
@@ -75,7 +75,7 @@ fill choice
 Lens `free` maps, `catalogue/board-to-assignment.map`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 map slot-board -> assignment
   sort Slot => Key
     elements anchor => k1, scissor => k2, sink => k3, beacon => k4
@@ -89,7 +89,7 @@ map slot-board -> assignment
 Lens `free` answers, `catalogue/board.results/free.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill assignment
   assign = k1 v2, k2 v3, k3 v1, k4 v5
 ```
@@ -97,13 +97,13 @@ fill assignment
 Run:
 
 ```sh
-puzzle gather catalogue/board.lenses catalogue/board.given catalogue/board.results
+puzzlith gather catalogue/board.lenses catalogue/board.given catalogue/board.results
 ```
 
 It prints this report and exits 0:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 report slot-board
   lens choice
     via board-to-choice.map
@@ -138,7 +138,7 @@ report slot-board
 The puzzle, `catalogue/exam-schedule.puz`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 puzzle exam-schedule
   sort Exam
   sort Slot
@@ -152,7 +152,7 @@ puzzle exam-schedule
 Its data, `catalogue/exam.given`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 given exam-schedule
   Exam = maths, physics, history, art, music
   Slot = monday, tuesday, wednesday
@@ -163,7 +163,7 @@ given exam-schedule
 A fill that holds, `catalogue/exam.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill exam-schedule
   slot = maths monday, physics tuesday, history wednesday, art tuesday, music monday
 ```
@@ -171,7 +171,7 @@ fill exam-schedule
 The lens set, `catalogue/exam.lenses`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 lenses exam-schedule
   lens colouring via exam-to-colouring.map
 ```
@@ -179,7 +179,7 @@ lenses exam-schedule
 Lens `colouring` maps, `catalogue/exam-to-colouring.map`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 map exam-schedule -> graph-colouring
   sort Exam => Node
     elements maths => m, physics => p, history => h, art => a, music => u
@@ -195,7 +195,7 @@ map exam-schedule -> graph-colouring
 Lens `colouring` answers, `catalogue/exam.results/colouring.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill graph-colouring
   paint = m c1, p c2, h c3, a c2, u c1
 ```
@@ -203,13 +203,13 @@ fill graph-colouring
 Run:
 
 ```sh
-puzzle gather catalogue/exam.lenses catalogue/exam.given catalogue/exam.results
+puzzlith gather catalogue/exam.lenses catalogue/exam.given catalogue/exam.results
 ```
 
 It prints this report and exits 0:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 report exam-schedule
   lens colouring
     via exam-to-colouring.map
@@ -231,7 +231,7 @@ report exam-schedule
 The puzzle, `catalogue/similar-molecules.puz`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 puzzle similar-molecules
   sort Mol
   sort Feature
@@ -246,7 +246,7 @@ puzzle similar-molecules
 Its data, `catalogue/molecules.given`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 given similar-molecules
   Mol = a, b, c, d
   Feature = f1, f2, f3, f4
@@ -256,7 +256,7 @@ given similar-molecules
 A fill that holds, `catalogue/molecules.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill similar-molecules
   near = a b, b a, c d, d c
 ```
@@ -264,7 +264,7 @@ fill similar-molecules
 The lens set, `catalogue/molecules.lenses`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 lenses similar-molecules
   lens spheres via molecules-to-spheres.map
 ```
@@ -272,7 +272,7 @@ lenses similar-molecules
 Lens `spheres` maps, `catalogue/molecules-to-spheres.map`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 map similar-molecules -> atom-spheres
   sort Mol => Atom
     elements a => p, b => q, c => r, d => s
@@ -288,7 +288,7 @@ map similar-molecules -> atom-spheres
 Lens `spheres` answers, `catalogue/molecules.results/spheres.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill atom-spheres
   hit = p q, q p, r s, s r
 ```
@@ -296,13 +296,13 @@ fill atom-spheres
 Run:
 
 ```sh
-puzzle gather catalogue/molecules.lenses catalogue/molecules.given catalogue/molecules.results
+puzzlith gather catalogue/molecules.lenses catalogue/molecules.given catalogue/molecules.results
 ```
 
 It prints this report and exits 0:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 report similar-molecules
   lens spheres
     via molecules-to-spheres.map
@@ -325,7 +325,7 @@ report similar-molecules
 The puzzle, `catalogue/party-tables.puz`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 puzzle party-tables
   sort Kid
   sort Table
@@ -341,7 +341,7 @@ puzzle party-tables
 Its data, `catalogue/party.given`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 given party-tables
   Kid = ana, ben, cai, dan
   Table = red, blue
@@ -352,7 +352,7 @@ given party-tables
 A fill that holds, `catalogue/party.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill party-tables
   seat = ana red, ben blue, cai red, dan blue
 ```
@@ -360,7 +360,7 @@ fill party-tables
 The lens set, `catalogue/party.lenses`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 lenses party-tables
   lens colouring via party-to-colouring.map
 ```
@@ -368,7 +368,7 @@ lenses party-tables
 Lens `colouring` maps, `catalogue/party-to-colouring.map`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 map party-tables -> graph-colouring
   sort Kid => Node
     elements ana => n1, ben => n2, cai => n3, dan => n4
@@ -384,7 +384,7 @@ map party-tables -> graph-colouring
 Lens `colouring` answers, `catalogue/party.results/colouring.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill graph-colouring
   paint = n1 one, n2 two, n3 one, n4 two
 ```
@@ -392,13 +392,13 @@ fill graph-colouring
 Run:
 
 ```sh
-puzzle gather catalogue/party.lenses catalogue/party.given catalogue/party.results
+puzzlith gather catalogue/party.lenses catalogue/party.given catalogue/party.results
 ```
 
 It prints this report and exits 0:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 report party-tables
   lens colouring
     via party-to-colouring.map
@@ -421,7 +421,7 @@ report party-tables
 The puzzle, `catalogue/interval-match.puz`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 puzzle interval-match
   sort Span
   given start: Span -> Int
@@ -436,7 +436,7 @@ puzzle interval-match
 Its data, `catalogue/spans.given`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 given interval-match
   Span = s1, s2, s3, s4
   start = s1 0, s2 2, s3 10, s4 11
@@ -446,7 +446,7 @@ given interval-match
 A fill that holds, `catalogue/spans.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill interval-match
   twin = s1 s2, s2 s1, s3 s4, s4 s3
 ```
@@ -454,7 +454,7 @@ fill interval-match
 The lens set, `catalogue/spans.lenses`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 lenses interval-match
   lens pairing via spans-to-pairing.map
 ```
@@ -462,7 +462,7 @@ lenses interval-match
 Lens `pairing` maps, `catalogue/spans-to-pairing.map`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 map interval-match -> pairing
   sort Span => Thing
     elements s1 => t1, s2 => t2, s3 => t3, s4 => t4
@@ -475,7 +475,7 @@ map interval-match -> pairing
 Lens `pairing` answers, `catalogue/spans.results/pairing.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill pairing
   mate = t1 t3, t2 t4, t3 t1, t4 t2
 ```
@@ -483,13 +483,13 @@ fill pairing
 Run:
 
 ```sh
-puzzle gather catalogue/spans.lenses catalogue/spans.given catalogue/spans.results
+puzzlith gather catalogue/spans.lenses catalogue/spans.given catalogue/spans.results
 ```
 
 It prints this report and exits 3:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 report interval-match
   lens pairing
     via spans-to-pairing.map
@@ -513,7 +513,7 @@ report interval-match
 The puzzle, `catalogue/sudoku.puz`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 puzzle sudoku
   sort Opt
   sort Item
@@ -531,7 +531,7 @@ puzzle sudoku
 Its data, `catalogue/sudoku.given`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 given sudoku
   Opt = r1c1d1, r1c1d2, r1c1d3, r1c1d4, r1c2d1, r1c2d2, r1c2d3, r1c2d4, r1c3d1, r1c3d2, r1c3d3, r1c3d4, r1c4d1, r1c4d2, r1c4d3, r1c4d4, r2c1d1, r2c1d2, r2c1d3, r2c1d4, r2c2d1, r2c2d2, r2c2d3, r2c2d4, r2c3d1, r2c3d2, r2c3d3, r2c3d4, r2c4d1, r2c4d2, r2c4d3, r2c4d4, r3c1d1, r3c1d2, r3c1d3, r3c1d4, r3c2d1, r3c2d2, r3c2d3, r3c2d4, r3c3d1, r3c3d2, r3c3d3, r3c3d4, r3c4d1, r3c4d2, r3c4d3, r3c4d4, r4c1d1, r4c1d2, r4c1d3, r4c1d4, r4c2d1, r4c2d2, r4c2d3, r4c2d4, r4c3d1, r4c3d2, r4c3d3, r4c3d4, r4c4d1, r4c4d2, r4c4d3, r4c4d4
   Item = cell11, cell12, cell13, cell14, cell21, cell22, cell23, cell24, cell31, cell32, cell33, cell34, cell41, cell42, cell43, cell44, row1d1, row1d2, row1d3, row1d4, row2d1, row2d2, row2d3, row2d4, row3d1, row3d2, row3d3, row3d4, row4d1, row4d2, row4d3, row4d4, col1d1, col1d2, col1d3, col1d4, col2d1, col2d2, col2d3, col2d4, col3d1, col3d2, col3d3, col3d4, col4d1, col4d2, col4d3, col4d4, box1d1, box1d2, box1d3, box1d4, box2d1, box2d2, box2d3, box2d4, box3d1, box3d2, box3d3, box3d4, box4d1, box4d2, box4d3, box4d4
@@ -544,7 +544,7 @@ given sudoku
 A fill that holds, `catalogue/sudoku.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill sudoku
   take = r1c1d1 yes, r1c1d2 no, r1c1d3 no, r1c1d4 no, r1c2d1 no, r1c2d2 yes, r1c2d3 no, r1c2d4 no, r1c3d1 no, r1c3d2 no, r1c3d3 yes, r1c3d4 no, r1c4d1 no, r1c4d2 no, r1c4d3 no, r1c4d4 yes, r2c1d1 no, r2c1d2 no, r2c1d3 yes, r2c1d4 no, r2c2d1 no, r2c2d2 no, r2c2d3 no, r2c2d4 yes, r2c3d1 yes, r2c3d2 no, r2c3d3 no, r2c3d4 no, r2c4d1 no, r2c4d2 yes, r2c4d3 no, r2c4d4 no, r3c1d1 no, r3c1d2 yes, r3c1d3 no, r3c1d4 no, r3c2d1 yes, r3c2d2 no, r3c2d3 no, r3c2d4 no, r3c3d1 no, r3c3d2 no, r3c3d3 no, r3c3d4 yes, r3c4d1 no, r3c4d2 no, r3c4d3 yes, r3c4d4 no, r4c1d1 no, r4c1d2 no, r4c1d3 no, r4c1d4 yes, r4c2d1 no, r4c2d2 no, r4c2d3 yes, r4c2d4 no, r4c3d1 no, r4c3d2 yes, r4c3d3 no, r4c3d4 no, r4c4d1 yes, r4c4d2 no, r4c4d3 no, r4c4d4 no
 ```
@@ -552,7 +552,7 @@ fill sudoku
 The lens set, `catalogue/sudoku.lenses`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 lenses sudoku
   lens cover via sudoku-to-cover.map
 ```
@@ -560,7 +560,7 @@ lenses sudoku
 Lens `cover` maps, `catalogue/sudoku-to-cover.map`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 map sudoku -> exact-cover
   sort Opt => Opt
     elements same
@@ -580,7 +580,7 @@ map sudoku -> exact-cover
 Lens `cover` answers, `catalogue/sudoku.results/cover.fill`:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 fill exact-cover
   take = r1c1d1 yes, r1c1d2 no, r1c1d3 no, r1c1d4 no, r1c2d1 no, r1c2d2 yes, r1c2d3 no, r1c2d4 no, r1c3d1 no, r1c3d2 no, r1c3d3 yes, r1c3d4 no, r1c4d1 no, r1c4d2 no, r1c4d3 no, r1c4d4 yes, r2c1d1 no, r2c1d2 no, r2c1d3 yes, r2c1d4 no, r2c2d1 no, r2c2d2 no, r2c2d3 no, r2c2d4 yes, r2c3d1 yes, r2c3d2 no, r2c3d3 no, r2c3d4 no, r2c4d1 no, r2c4d2 yes, r2c4d3 no, r2c4d4 no, r3c1d1 no, r3c1d2 yes, r3c1d3 no, r3c1d4 no, r3c2d1 yes, r3c2d2 no, r3c2d3 no, r3c2d4 no, r3c3d1 no, r3c3d2 no, r3c3d3 no, r3c3d4 yes, r3c4d1 no, r3c4d2 no, r3c4d3 yes, r3c4d4 no, r4c1d1 no, r4c1d2 no, r4c1d3 no, r4c1d4 yes, r4c2d1 no, r4c2d2 no, r4c2d3 yes, r4c2d4 no, r4c3d1 no, r4c3d2 yes, r4c3d3 no, r4c3d4 no, r4c4d1 yes, r4c4d2 no, r4c4d3 no, r4c4d4 no
 ```
@@ -588,13 +588,13 @@ fill exact-cover
 Run:
 
 ```sh
-puzzle gather catalogue/sudoku.lenses catalogue/sudoku.given catalogue/sudoku.results
+puzzlith gather catalogue/sudoku.lenses catalogue/sudoku.given catalogue/sudoku.results
 ```
 
 It prints this report and exits 0:
 
 ```text
-puzzle-notation 1
+puzzlith 1
 report sudoku
   lens cover
     via sudoku-to-cover.map

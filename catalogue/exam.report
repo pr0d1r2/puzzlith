@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 report exam-schedule
   lens colouring
     via exam-to-colouring.map

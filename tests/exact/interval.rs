@@ -1,6 +1,6 @@
 //! Mirror test for `exact/interval.rs` (exact V2, V3).
 
-use puzzle_notation::exact::{ExactError, Interval, Rational, Side};
+use puzzlith::exact::{ExactError, Interval, Rational, Side};
 
 fn iv(lo: f64, hi: f64) -> Interval {
     Interval::new(lo, hi).unwrap_or_else(|e| panic!("[{lo}, {hi}]: {e:?}"))

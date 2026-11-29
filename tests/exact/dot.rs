@@ -1,7 +1,7 @@
 //! Mirror test for `exact/dot.rs` (D32, exact V5).
 
 use num_bigint::BigInt;
-use puzzle_notation::exact::{ExactError, exact_dot};
+use puzzlith::exact::{ExactError, exact_dot};
 
 #[test]
 fn bit_vectors_count_their_intersection() {

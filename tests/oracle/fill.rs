@@ -1,23 +1,22 @@
 //! Mirror test for `oracle/fill.rs` (oracle V4, V5).
 
-use puzzle_notation::eval::{Evaluator, NoMeasures, Outcome};
-use puzzle_notation::oracle::{Filled, Search, find_fill};
-use puzzle_notation::syntax::ast::{Decl, Fill, Given, Puzzle};
-use puzzle_notation::syntax::{parse_fill, parse_given, parse_puzzle};
+use puzzlith::eval::{Evaluator, NoMeasures, Outcome};
+use puzzlith::oracle::{Filled, Search, find_fill};
+use puzzlith::syntax::ast::{Decl, Fill, Given, Puzzle};
+use puzzlith::syntax::{parse_fill, parse_given, parse_puzzle};
 
 fn puzzle(body: &str) -> Puzzle {
-    parse_puzzle("p.puz", &format!("puzzle-notation 1\npuzzle p\n{body}"))
+    parse_puzzle("p.puz", &format!("puzzlith 1\npuzzle p\n{body}"))
         .unwrap_or_else(|r| panic!("{r:?}"))
 }
 
 fn given(body: &str) -> Given {
-    parse_given("p.given", &format!("puzzle-notation 1\ngiven p\n{body}"))
+    parse_given("p.given", &format!("puzzlith 1\ngiven p\n{body}"))
         .unwrap_or_else(|r| panic!("{r:?}"))
 }
 
 fn fill(body: &str) -> Fill {
-    parse_fill("p.fill", &format!("puzzle-notation 1\nfill p\n{body}"))
-        .unwrap_or_else(|r| panic!("{r:?}"))
+    parse_fill("p.fill", &format!("puzzlith 1\nfill p\n{body}")).unwrap_or_else(|r| panic!("{r:?}"))
 }
 
 const COLOURING: &str = "  sort Node\n  sort Colour\n  given Edge(Node, Node)\n  find paint: Node -> Colour\n  rule differ: forall u: Node, v: Node. Edge(u, v) => paint(u) != paint(v)\n";

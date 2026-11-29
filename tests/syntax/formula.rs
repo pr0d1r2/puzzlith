@@ -1,8 +1,8 @@
 //! Mirror test for `syntax/formula.rs`: precedence and grouping.
 
 use crate::parse::*;
-use puzzle_notation::syntax::ast::*;
-use puzzle_notation::syntax::*;
+use puzzlith::syntax::ast::*;
+use puzzlith::syntax::*;
 
 #[test]
 fn precedence_and_grouping() {

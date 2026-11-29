@@ -1,4 +1,4 @@
-//! puzzle-notation: puzzles, lenses and answers mapped back, checked
+//! puzzlith: puzzles, lenses and answers mapped back, checked
 //! deterministically. Each module is one node of the spec federation.
 
 pub mod canon;

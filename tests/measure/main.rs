@@ -5,14 +5,14 @@ mod builtin;
 mod process;
 mod witness;
 
-use puzzle_notation::eval::{Evaluator, Truth, Unknown, Value};
-use puzzle_notation::exact::{ExactError, Rational};
-use puzzle_notation::measure::{
+use puzzlith::eval::{Evaluator, Truth, Unknown, Value};
+use puzzlith::exact::{ExactError, Rational};
+use puzzlith::measure::{
     self, Bound, Confirmation, Context, GroupMax, IntervalIou, Measure, Output, Passing, Registry,
     Tanimoto, check_twice, cross, interval_iou, tanimoto, worst_difference,
 };
-use puzzle_notation::syntax::ast::{Decl, Exactness, Fill, Formula, Given, Name, Number, Puzzle};
-use puzzle_notation::syntax::{check_given, check_puzzle, parse_fill, parse_given};
+use puzzlith::syntax::ast::{Decl, Exactness, Fill, Formula, Given, Name, Number, Puzzle};
+use puzzlith::syntax::{check_given, check_puzzle, parse_fill, parse_given};
 use std::cell::Cell;
 
 #[test]
@@ -47,7 +47,7 @@ fn party(extra: &str) -> (Puzzle, Given) {
 fn fill(seats: &str) -> Fill {
     parse_fill(
         "f",
-        &format!("puzzle-notation 1\nfill party-tables\n  seat = {seats}\n"),
+        &format!("puzzlith 1\nfill party-tables\n  seat = {seats}\n"),
     )
     .unwrap_or_else(|r| panic!("{r:?}"))
 }
@@ -156,7 +156,7 @@ fn a_ladder_climbs_to_its_exact_step() {
         (bound.steps(&n("calm")), bound.steps(&n("loudness"))),
         (2, 1)
     );
-    let v = puzzle_notation::eval::Measures::value(&bound, &n("calm"), &Value::Func(n("seat")));
+    let v = puzzlith::eval::Measures::value(&bound, &n("calm"), &Value::Func(n("seat")));
     assert!(v.is_ok());
     let calls = bound.calls();
     assert_eq!(calls.len(), 1);
@@ -181,7 +181,7 @@ fn unknown_implementations_are_errors() {
         },
         0,
     );
-    let r = puzzle_notation::eval::Measures::value(&bound, &n("calm"), &Value::Func(n("seat")));
+    let r = puzzlith::eval::Measures::value(&bound, &n("calm"), &Value::Func(n("seat")));
     assert!(r.is_err_and(|e| e.contains("nowhere")));
 }
 
@@ -272,7 +272,7 @@ fn edge_cases_are_errors_or_exact() {
     };
     let reg = registry();
     let bound = Bound::new(&reg, &[&p], ctx, 0);
-    let v = puzzle_notation::eval::Measures::value(&bound, &n("plain"), &Value::Func(n("seat")));
+    let v = puzzlith::eval::Measures::value(&bound, &n("plain"), &Value::Func(n("seat")));
     assert_eq!(
         v,
         Ok(Value::Num(
@@ -305,8 +305,7 @@ fn every_failure_says_what_failed() {
     reg.register(n("nan"), Box::new(Fixed(f64::NAN)));
     reg.register(n("one"), Box::new(Fixed(1.0)));
     let bound = Bound::new(&reg, &[&p], ctx, 0);
-    let value =
-        |m: &str| puzzle_notation::eval::Measures::value(&bound, &n(m), &Value::Func(n("seat")));
+    let value = |m: &str| puzzlith::eval::Measures::value(&bound, &n(m), &Value::Func(n("seat")));
     assert!(value("nowhere").is_err_and(|e| e.contains("not a declared measure")));
     assert!(value("nan").is_err_and(|e| e.contains("output NaN: not finite")));
     assert!(value("fuzzy").is_err_and(|e| e.contains("output NaN: not finite")));
@@ -325,11 +324,8 @@ fn every_failure_says_what_failed() {
         GroupMax { weight: n(weight) }.eval_batch(&Context { given: &g, fill: f }, &args)
     };
     assert!(loud("height", &seats).is_err_and(|e| e.contains("no values for `height`")));
-    let other = parse_fill(
-        "f",
-        "puzzle-notation 1\nfill party-tables\n  place = ana red\n",
-    )
-    .unwrap_or_else(|r| panic!("{r:?}"));
+    let other = parse_fill("f", "puzzlith 1\nfill party-tables\n  place = ana red\n")
+        .unwrap_or_else(|r| panic!("{r:?}"));
     assert!(loud("noise", &other).is_err_and(|e| e.contains("is not filled")));
     let stranger = fill("eve red");
     assert!(loud("noise", &stranger).is_err_and(|e| e.contains("`eve` has no `noise`")));
@@ -339,9 +335,7 @@ fn every_failure_says_what_failed() {
     };
     assert!(loud("noise", &empty).is_err_and(|e| e.contains("groups nothing")));
     let mut odd = g.clone();
-    if let Some(puzzle_notation::syntax::ast::GivenLine::Values { pairs, .. }) =
-        odd.lines.get_mut(3)
-    {
+    if let Some(puzzlith::syntax::ast::GivenLine::Values { pairs, .. }) = odd.lines.get_mut(3) {
         pairs[0].1 = Number("x".to_owned());
     }
     let r = GroupMax { weight: n("noise") }.eval_batch(

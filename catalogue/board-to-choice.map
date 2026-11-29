@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 map slot-board -> choice
   sort Slot => Key
     elements anchor => k1, scissor => k2, sink => k3, beacon => k4

@@ -1,9 +1,9 @@
 //! Mirror test for `lens/share.rs` (lens V11).
 
-use puzzle_notation::lens::{brief, check_shares};
-use puzzle_notation::map;
-use puzzle_notation::syntax::ast::{Given, Puzzle, Share};
-use puzzle_notation::syntax::{check_given, check_puzzle, parse_lenses};
+use puzzlith::lens::{brief, check_shares};
+use puzzlith::map;
+use puzzlith::syntax::ast::{Given, Puzzle, Share};
+use puzzlith::syntax::{check_given, check_puzzle, parse_lenses};
 
 fn fixture(name: &str) -> String {
     let path = format!("{}/tests/fixtures/party/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -66,7 +66,7 @@ fn sorts_listing_the_same_names_share() {
     let renamed = check_given(
         &[&s.colouring],
         "b",
-        "puzzle-notation 1\ngiven graph-colouring\n  Node = dan, ana, cai, ben\n  Colour = one, two\n",
+        "puzzlith 1\ngiven graph-colouring\n  Node = dan, ana, cai, ben\n  Colour = one, two\n",
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(

@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 puzzle pairing
   sort Thing
   find mate: Thing -> Thing

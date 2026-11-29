@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 map party-tables -> graph-colouring
   sort Kid => Node
     elements ana => n1, ben => n2, cai => n3, dan => n4

@@ -2,13 +2,13 @@
 //! puzzle (syntax V9).
 
 use crate::check::{fixture, party};
-use puzzle_notation::syntax::{check_fill, check_given, check_puzzle};
+use puzzlith::syntax::{check_fill, check_given, check_puzzle};
 
 #[test]
 fn the_party_data_fits_and_broken_data_is_refused() {
     let p = party();
     assert!(check_given(&[&p], "party.given", &fixture("party.given")).is_ok());
-    let base = "puzzle-notation 1\ngiven party-tables\n  Kid = ana, ben\n  Table = red\n";
+    let base = "puzzlith 1\ngiven party-tables\n  Kid = ana, ben\n  Table = red\n";
     let cases = [
         ("  Quarrel = (ana, ben)\n  noise = ana 1, ben 2\n", ""),
         (
@@ -50,10 +50,10 @@ fn the_party_data_fits_and_broken_data_is_refused() {
     let missing = check_given(
         &[&p],
         "g",
-        "puzzle-notation 1\ngiven party-tables\n  Kid = ana\n  noise = ana 1\n",
+        "puzzlith 1\ngiven party-tables\n  Kid = ana\n  noise = ana 1\n",
     );
     assert!(missing.is_err_and(|r| r.reason.contains("`Table` has no elements line")));
-    let wrong = check_given(&[&p], "g", "puzzle-notation 1\ngiven other\n");
+    let wrong = check_given(&[&p], "g", "puzzlith 1\ngiven other\n");
     assert!(wrong.is_err_and(|r| r.reason.contains("party-tables")));
 }
 
@@ -62,7 +62,7 @@ fn fill_of(puzzle: &str, body: &str) -> Result<(), String> {
     let p = party();
     let g = check_given(&[&p], "party.given", &fixture("party.given"))
         .unwrap_or_else(|r| panic!("{r:?}"));
-    let text = format!("puzzle-notation 1\nfill {puzzle}\n{body}");
+    let text = format!("puzzlith 1\nfill {puzzle}\n{body}");
     check_fill(&[&p], &g, "a.fill", &text)
         .map(|_| ())
         .map_err(|r| format!("{}:{}:{}: {}", r.file, r.pos.line, r.pos.col, r.reason))
@@ -124,21 +124,16 @@ fn a_fill_is_refused_at_the_line_that_breaks_it() {
 fn a_number_find_needs_numbers_of_its_type() {
     let p = check_puzzle(
         "n.puz",
-        "puzzle-notation 1\npuzzle n\n  sort S\n  find size: S -> Int\n  find share: S -> Rational\n",
+        "puzzlith 1\npuzzle n\n  sort S\n  find size: S -> Int\n  find share: S -> Rational\n",
         None,
     )
     .unwrap_or_else(|r| panic!("{r:?}"));
-    let g = check_given(&[&p], "n.given", "puzzle-notation 1\ngiven n\n  S = a\n")
+    let g = check_given(&[&p], "n.given", "puzzlith 1\ngiven n\n  S = a\n")
         .unwrap_or_else(|r| panic!("{r:?}"));
     let fill = |body: &str| {
-        check_fill(
-            &[&p],
-            &g,
-            "n.fill",
-            &format!("puzzle-notation 1\nfill n\n{body}"),
-        )
-        .map(|_| ())
-        .map_err(|r| r.reason)
+        check_fill(&[&p], &g, "n.fill", &format!("puzzlith 1\nfill n\n{body}"))
+            .map(|_| ())
+            .map_err(|r| r.reason)
     };
     assert_eq!(fill("  size = a 3\n  share = a 1/2\n"), Ok(()));
     assert_eq!(
@@ -150,8 +145,8 @@ fn a_number_find_needs_numbers_of_its_type() {
         Err("`size` maps into `Int`: `a` needs an integer, not 1/2".to_owned())
     );
     assert!(
-        check_fill(&[], &g, "n.fill", "puzzle-notation 1\nfill n\n")
+        check_fill(&[], &g, "n.fill", "puzzlith 1\nfill n\n")
             .is_err_and(|r| r.reason == "no puzzle to check this fill against")
     );
-    assert!(check_fill(&[&p], &g, "n.fill", "puzzle-notation 1\nnonsense\n").is_err());
+    assert!(check_fill(&[&p], &g, "n.fill", "puzzlith 1\nnonsense\n").is_err());
 }

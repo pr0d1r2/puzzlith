@@ -1,9 +1,7 @@
 //! Mirror test for `syntax/ast.rs`: the seam types, built from outside the
 //! crate as `canon`, `eval` and `map` will build them.
 
-use puzzle_notation::syntax::ast::{
-    Binder, CmpOp, Decl, Expr, Formula, Name, Pos, Puzzle, Refusal,
-};
+use puzzlith::syntax::ast::{Binder, CmpOp, Decl, Expr, Formula, Name, Pos, Puzzle, Refusal};
 
 fn n(s: &str) -> Name {
     Name(s.to_owned())
@@ -60,7 +58,7 @@ fn a_refusal_names_file_and_position() {
 
 #[test]
 fn atoms_are_ordered() {
-    use puzzle_notation::syntax::ast::{Atom, Number};
+    use puzzlith::syntax::ast::{Atom, Number};
     let mut v = [
         Atom::Number(Number("3".to_owned())),
         Atom::Name(n("blue")),
@@ -72,7 +70,7 @@ fn atoms_are_ordered() {
 
 #[test]
 fn atoms_read_as_written() {
-    use puzzle_notation::syntax::ast::{Atom, Number};
+    use puzzlith::syntax::ast::{Atom, Number};
     assert_eq!(Atom::Name(n("red")).text(), "red");
     assert_eq!(Atom::Number(Number("-1/2".to_owned())).text(), "-1/2");
 }

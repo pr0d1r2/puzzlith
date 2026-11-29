@@ -1,4 +1,4 @@
-puzzle-notation 1
+puzzlith 1
 map exam-schedule -> graph-colouring
   sort Exam => Node
     elements maths => m, physics => p, history => h, art => a, music => u

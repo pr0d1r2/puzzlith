@@ -2,7 +2,7 @@
 //! past 64 refused (syntax V3, V5).
 
 use crate::parse::*;
-use puzzle_notation::syntax::*;
+use puzzlith::syntax::*;
 
 #[test]
 fn refusals_carry_positions() {

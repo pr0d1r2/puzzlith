@@ -1,11 +1,11 @@
 //! Mirror test for `synth/mod.rs` (synth V1-V3), through the public API
 //! (root V12).
 
-use puzzle_notation::eval::{Evaluator, NoMeasures, Outcome};
-use puzzle_notation::oracle::Search;
-use puzzle_notation::syntax::ast::{Decl, Puzzle};
-use puzzle_notation::syntax::{check_given, check_puzzle, print_fill, print_given};
-use puzzle_notation::synth::{self, SplitMix64, generic, synth};
+use puzzlith::eval::{Evaluator, NoMeasures, Outcome};
+use puzzlith::oracle::Search;
+use puzzlith::syntax::ast::{Decl, Puzzle};
+use puzzlith::syntax::{check_given, check_puzzle, print_fill, print_given};
+use puzzlith::synth::{self, SplitMix64, generic, synth};
 
 #[test]
 fn node_names_its_directory() {
@@ -70,7 +70,7 @@ fn one_seed_gives_the_same_bytes() {
 
 #[test]
 fn other_puzzles_are_sent_to_generic() {
-    let p = check_puzzle("o.puz", "puzzle-notation 1\npuzzle other\n  sort S\n", None)
+    let p = check_puzzle("o.puz", "puzzlith 1\npuzzle other\n  sort S\n", None)
         .unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(
         synth(&p, 3, 1),
@@ -90,7 +90,7 @@ fn a_fill_that_breaks_its_puzzle_is_refused() {
     let quarrels = g
         .lines
         .iter()
-        .any(|l| matches!(l, puzzle_notation::syntax::ast::GivenLine::Facts { .. }));
+        .any(|l| matches!(l, puzzlith::syntax::ast::GivenLine::Facts { .. }));
     assert_eq!(
         synth::verify(&p, &g, &f).is_err(),
         quarrels,
@@ -99,12 +99,8 @@ fn a_fill_that_breaks_its_puzzle_is_refused() {
 }
 
 fn puzzle(body: &str) -> Puzzle {
-    check_puzzle(
-        "g.puz",
-        &format!("puzzle-notation 1\npuzzle g\n{body}"),
-        None,
-    )
-    .unwrap_or_else(|r| panic!("{r:?}"))
+    check_puzzle("g.puz", &format!("puzzlith 1\npuzzle g\n{body}"), None)
+        .unwrap_or_else(|r| panic!("{r:?}"))
 }
 
 fn search(lo: i64, hi: i64, tries: u64) -> Search {
@@ -123,12 +119,9 @@ fn any_puzzle_gets_data_drawn_from_its_seed() {
     // SplitMix64(0) below 2: 1, 0, 1, 0. R keeps k2 only; w is k1 1, k2 0.
     assert_eq!(
         print_given(&g),
-        "puzzle-notation 1\ngiven g\n  K = k1, k2\n  R = (k2)\n  w = k1 1, k2 0\n"
+        "puzzlith 1\ngiven g\n  K = k1, k2\n  R = (k2)\n  w = k1 1, k2 0\n"
     );
-    assert_eq!(
-        print_fill(&f),
-        "puzzle-notation 1\nfill g\n  x = k1 1, k2 0\n"
-    );
+    assert_eq!(print_fill(&f), "puzzlith 1\nfill g\n  x = k1 1, k2 0\n");
 }
 
 #[test]
@@ -173,11 +166,9 @@ fn no_fill_is_refused_with_the_candidates_tried() {
 fn sort_valued_givens_and_early_sorts_are_refused() {
     let p = puzzle("  sort K\n  given f: K -> K\n");
     assert!(generic(&p, 1, 1, &search(0, 0, 1)).is_err_and(|e| e.contains("`f`")));
-    let early = puzzle_notation::syntax::parse_puzzle(
-        "e.puz",
-        "puzzle-notation 1\npuzzle e\n  given R(K)\n  sort K\n",
-    )
-    .unwrap_or_else(|r| panic!("{r:?}"));
+    let early =
+        puzzlith::syntax::parse_puzzle("e.puz", "puzzlith 1\npuzzle e\n  given R(K)\n  sort K\n")
+            .unwrap_or_else(|r| panic!("{r:?}"));
     assert!(
         generic(&early, 1, 1, &search(0, 0, 1)).is_err_and(|e| e.contains("before")),
         "an unchecked puzzle using a sort before its line is refused"

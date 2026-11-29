@@ -1,4 +1,4 @@
-//! The `puzzle` command: a thin layer over the modules (D22). Files in,
+//! The `puzzlith` command: a thin layer over the modules (D22). Files in,
 //! printed results out, exit codes from the root (root V8).
 
 use crate::eval::{EvalError, Evaluator};
@@ -82,7 +82,7 @@ const FORMS: [(&str, &str, &str); 12] = [
 
 /// The forms of `only`, or of every command, one per line, purposes aligned.
 fn forms(only: Option<&str>) -> String {
-    let row = |c: &str, args: &str| format!("puzzle {c} {args}").trim_end().to_owned();
+    let row = |c: &str, args: &str| format!("puzzlith {c} {args}").trim_end().to_owned();
     // One width for all, so a command's forms are lines of the whole usage.
     let width = FORMS
         .iter()
@@ -98,7 +98,7 @@ fn forms(only: Option<&str>) -> String {
 
 /// The whole usage, as `help` prints it.
 fn usage() -> String {
-    format!("usage: puzzle <command> <arguments>\n{}", forms(None))
+    format!("usage: puzzlith <command> <arguments>\n{}", forms(None))
 }
 
 /// Why `args` ran nothing: an unknown command, or a known one whose
@@ -108,7 +108,7 @@ fn misuse(args: &[&str]) -> Stop {
         return Stop(2, usage());
     };
     if !FORMS.iter().any(|(c, ..)| c == cmd) {
-        return Stop(2, format!("puzzle: unknown command `{cmd}`\n{}", usage()));
+        return Stop(2, format!("puzzlith: unknown command `{cmd}`\n{}", usage()));
     }
     let got = if rest.is_empty() {
         "no arguments".to_owned()
@@ -119,7 +119,7 @@ fn misuse(args: &[&str]) -> Stop {
     Stop(
         2,
         format!(
-            "puzzle: `{cmd}` cannot run with{with}{got}\nusage:\n{}",
+            "puzzlith: `{cmd}` cannot run with{with}{got}\nusage:\n{}",
             forms(Some(cmd))
         ),
     )
@@ -260,7 +260,7 @@ fn at_least_one(cmd: &str, what: &str, text: &str) -> Result<u64, Stop> {
         0 => Err(Stop(
             2,
             format!(
-                "puzzle: `{cmd}` needs at least 1 for <{what}>, got `{text}`\nusage:\n{}",
+                "puzzlith: `{cmd}` needs at least 1 for <{what}>, got `{text}`\nusage:\n{}",
                 forms(Some(cmd))
             ),
         )),
@@ -274,7 +274,7 @@ fn number(cmd: &str, what: &str, text: &str) -> Result<u64, Stop> {
         Stop(
             2,
             format!(
-                "puzzle: `{cmd}` needs a whole number for <{what}>, got `{text}`\nusage:\n{}",
+                "puzzlith: `{cmd}` needs a whole number for <{what}>, got `{text}`\nusage:\n{}",
                 forms(Some(cmd))
             ),
         )

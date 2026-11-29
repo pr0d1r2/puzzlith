@@ -26,7 +26,7 @@ fn synth_writes_data_and_answer_that_check() {
     );
     assert!(
         read(&out.join("party-tables.fill"))
-            .starts_with("puzzle-notation 1\nfill party-tables\n  seat = k1 ")
+            .starts_with("puzzlith 1\nfill party-tables\n  seat = k1 ")
     );
     assert_eq!(
         run(&[
@@ -56,7 +56,8 @@ fn synth_writes_data_and_answer_that_check() {
 fn synth_with_tries_searches_any_puzzle() {
     let d = party("synth-generic");
     let puz = d.join("g.puz");
-    let body = "puzzle-notation 1\npuzzle g\n  sort K\n  given R(K)\n  given w: K -> Int\n  find x: K -> Int\n";
+    let body =
+        "puzzlith 1\npuzzle g\n  sort K\n  given R(K)\n  given w: K -> Int\n  find x: K -> Int\n";
     std::fs::write(
         &puz,
         format!("{body}  rule same: forall k: K. x(k) = w(k)\n"),
@@ -72,11 +73,11 @@ fn synth_with_tries_searches_any_puzzle() {
     // Same draw as synth's own test: seed 0 keeps R(k2), w is k1 1, k2 0.
     assert_eq!(
         read(&d.join("out/g.given")),
-        "puzzle-notation 1\ngiven g\n  K = k1, k2\n  R = (k2)\n  w = k1 1, k2 0\n"
+        "puzzlith 1\ngiven g\n  K = k1, k2\n  R = (k2)\n  w = k1 1, k2 0\n"
     );
     assert_eq!(
         read(&d.join("out/g.fill")),
-        "puzzle-notation 1\nfill g\n  x = k1 1, k2 0\n"
+        "puzzlith 1\nfill g\n  x = k1 1, k2 0\n"
     );
     std::fs::write(
         d.join("g.puz"),
@@ -103,27 +104,27 @@ fn synth_with_tries_searches_any_puzzle() {
         (
             "0",
             "0..1",
-            "puzzle: `synth` needs at least 1 for <n>, got `0`",
+            "puzzlith: `synth` needs at least 1 for <n>, got `0`",
         ),
         (
             "many",
             "0..1",
-            "puzzle: `synth` needs a whole number for <n>, got `many`",
+            "puzzlith: `synth` needs a whole number for <n>, got `many`",
         ),
         (
             "9",
             "0-1",
-            "puzzle: `synth` needs <lo>..<hi> for --ints, got `0-1`",
+            "puzzlith: `synth` needs <lo>..<hi> for --ints, got `0-1`",
         ),
         (
             "9",
             "a..1",
-            "puzzle: `synth` needs <lo>..<hi> for --ints, got `a..1`",
+            "puzzlith: `synth` needs <lo>..<hi> for --ints, got `a..1`",
         ),
         (
             "9",
             "2..1",
-            "puzzle: `synth` needs <lo> no more than <hi> for --ints, got `2..1`",
+            "puzzlith: `synth` needs <lo> no more than <hi> for --ints, got `2..1`",
         ),
     ] {
         let (code, _, err) = synth(tries, ints);
@@ -144,7 +145,7 @@ fn extend_prints_a_skeleton_from_the_adds() {
         (code, out.as_str()),
         (
             0,
-            "puzzle-notation 1\npuzzle party-tables-extended extends party-tables\n  given Window(Colour)\n"
+            "puzzlith 1\npuzzle party-tables-extended extends party-tables\n  given Window(Colour)\n"
         ),
         "{err}"
     );
@@ -182,10 +183,10 @@ fn show_prints_defs_too() {
     let d = party("show-def");
     std::fs::write(
         d.join("d.puz"),
-        "puzzle-notation 1\npuzzle d\n  sort K\n  def D(x: K) := x = x\n",
+        "puzzlith 1\npuzzle d\n  sort K\n  def D(x: K) := x = x\n",
     )
     .unwrap_or_else(|e| panic!("{e}"));
-    std::fs::write(d.join("d.map"), "puzzle-notation 1\nmap d -> d\n  sort K => K\n    elements same\n  def D => D\n  drops none\n  adds none\n").unwrap_or_else(|e| panic!("{e}"));
+    std::fs::write(d.join("d.map"), "puzzlith 1\nmap d -> d\n  sort K => K\n    elements same\n  def D => D\n  drops none\n  adds none\n").unwrap_or_else(|e| panic!("{e}"));
     let (code, out, _) = run(&["show", &path(&d, "d.map")]);
     assert_eq!(code, 0);
     assert!(

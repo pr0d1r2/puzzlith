@@ -1,5 +1,5 @@
 [package]
-name = "puzzle-notation-fuzz"
+name = "puzzlith-fuzz"
 description = "Fuzz targets for every parser (syntax T6, root V5)"
 version = "0.0.0"
 edition = "2024"
@@ -11,7 +11,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-puzzle-notation = { path = ".." }
+puzzlith = { path = ".." }
 
 # Its own workspace: the fuzz build uses flags the main workspace must not.
 [workspace]

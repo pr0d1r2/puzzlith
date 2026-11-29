@@ -23,7 +23,7 @@ fn split_writes_one_brief_per_lens() {
     );
     assert_eq!(
         read(&brief.join("graph-colouring.given")),
-        "puzzle-notation 1\ngiven graph-colouring\n  Node = n1, n2, n3, n4\n  Colour = one, two\n  Edge = (n1, n2), (n2, n3), (n3, n4)\n"
+        "puzzlith 1\ngiven graph-colouring\n  Node = n1, n2, n3, n4\n  Colour = one, two\n  Edge = (n1, n2), (n2, n3), (n3, n4)\n"
     );
     assert!(!brief.join("party-tables.puz").exists());
 }
@@ -39,13 +39,13 @@ fn gather_resolves_with_the_colouring_answer() {
     assert_eq!(code, 3, "no answers yet: {out}");
     std::fs::write(
         results.join("colouring.fill"),
-        "puzzle-notation 1\nfill graph-colouring\n  paint = n1 one, n2 two, n3 one, n4 two\n",
+        "puzzlith 1\nfill graph-colouring\n  paint = n1 one, n2 two, n3 one, n4 two\n",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let (code, out, err) = run(&["gather", &lenses, &given, &results.display().to_string()]);
     assert_eq!(code, 0, "{err}");
     assert!(
-        out.starts_with("puzzle-notation 1\nreport party-tables\n  lens colouring\n")
+        out.starts_with("puzzlith 1\nreport party-tables\n  lens colouring\n")
             && out.contains("    resolved\n"),
         "{out}"
     );
@@ -88,17 +88,17 @@ fn gather_reads_a_none_claim_and_ends_impossible() {
         std::fs::write(&none, claim).unwrap_or_else(|e| panic!("{e}"));
         run(&["gather", &lenses, &given, &results.display().to_string()])
     };
-    let (code, out, err) = gather("puzzle-notation 1\nnone graph-colouring\n  exhausted 16\n");
+    let (code, out, err) = gather("puzzlith 1\nnone graph-colouring\n  exhausted 16\n");
     assert_eq!(code, 4, "{err}");
     assert!(out.contains("    impossible\n"), "{out}");
-    let (code, _, err) = gather("puzzle-notation 1\nnone party-tables\n  exhausted 16\n");
+    let (code, _, err) = gather("puzzlith 1\nnone party-tables\n  exhausted 16\n");
     assert_eq!(code, 2, "a claim about another puzzle: {err}");
     std::fs::write(
         results.join("colouring.fill"),
-        "puzzle-notation 1\nfill graph-colouring\n  paint = n1 one, n2 two, n3 one, n4 two\n",
+        "puzzlith 1\nfill graph-colouring\n  paint = n1 one, n2 two, n3 one, n4 two\n",
     )
     .unwrap_or_else(|e| panic!("{e}"));
-    let (code, _, err) = gather("puzzle-notation 1\nnone graph-colouring\n  exhausted 16\n");
+    let (code, _, err) = gather("puzzlith 1\nnone graph-colouring\n  exhausted 16\n");
     assert_eq!(code, 2, "an answer and a claim of none at once: {err}");
 }
 
@@ -110,14 +110,14 @@ fn lenses_over_an_extension_use_its_ladders() {
     std::fs::write(d.join("sunny.given"), data).unwrap_or_else(|e| panic!("{e}"));
     std::fs::write(
         d.join("sunny.lenses"),
-        "puzzle-notation 1\nlenses party-sunny\n  lens colouring via party-to-colouring.map\n",
+        "puzzlith 1\nlenses party-sunny\n  lens colouring via party-to-colouring.map\n",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let results = d.join("results");
     std::fs::create_dir_all(&results).unwrap_or_else(|e| panic!("{e}"));
     std::fs::write(
         results.join("colouring.fill"),
-        "puzzle-notation 1\nfill graph-colouring\n  paint = n1 two, n2 one, n3 two, n4 one\n",
+        "puzzlith 1\nfill graph-colouring\n  paint = n1 two, n2 one, n3 two, n4 one\n",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let (code, out, err) = run(&[
@@ -151,7 +151,7 @@ fn split_and_gather_refuse_what_they_cannot_do() {
     std::fs::create_dir_all(&results).unwrap_or_else(|e| panic!("{e}"));
     std::fs::write(
         results.join("colouring.fill"),
-        "puzzle-notation 1\nfill party-tables\n  seat = ana red\n",
+        "puzzlith 1\nfill party-tables\n  seat = ana red\n",
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let (code, _, err) = run(&["gather", &lenses, &given, &results.display().to_string()]);
@@ -182,8 +182,8 @@ fn split_and_gather_refuse_what_they_cannot_do() {
 /// and `gather` prints its `.report` byte for byte, exiting as it says.
 #[test]
 fn the_starter_catalogue_gathers_to_its_reports() {
-    use puzzle_notation::measure::check_assignment;
-    use puzzle_notation::syntax::{parse_fill, parse_given, parse_lenses, parse_puzzle};
+    use puzzlith::measure::check_assignment;
+    use puzzlith::syntax::{parse_fill, parse_given, parse_lenses, parse_puzzle};
     let cat = Path::new(env!("CARGO_MANIFEST_DIR")).join("catalogue");
     let mut sets: Vec<PathBuf> = std::fs::read_dir(&cat)
         .unwrap_or_else(|e| panic!("{e}"))
@@ -236,11 +236,8 @@ fn gather_refuses_a_bad_fill_at_its_line() {
     std::fs::create_dir_all(&results).unwrap_or_else(|e| panic!("{e}"));
     let fill = results.join("colouring.fill");
     let gather = |body: &str| {
-        std::fs::write(
-            &fill,
-            format!("puzzle-notation 1\nfill graph-colouring\n{body}"),
-        )
-        .unwrap_or_else(|e| panic!("{e}"));
+        std::fs::write(&fill, format!("puzzlith 1\nfill graph-colouring\n{body}"))
+            .unwrap_or_else(|e| panic!("{e}"));
         run(&[
             "gather",
             &path(&d, "party.lenses"),
@@ -283,26 +280,26 @@ fn a_long_unanswered_list_is_cut_after_ten() {
     let files = [
         (
             "big.puz",
-            "puzzle-notation 1\npuzzle big\n  sort Kid\n  sort Table\n  find seat: Kid -> Table\n  goal seat\n".to_owned(),
+            "puzzlith 1\npuzzle big\n  sort Kid\n  sort Table\n  find seat: Kid -> Table\n  goal seat\n".to_owned(),
         ),
         (
             "small.puz",
-            "puzzle-notation 1\npuzzle small\n  sort Node\n  sort Colour\n  find paint: Node -> Colour\n  goal paint\n".to_owned(),
+            "puzzlith 1\npuzzle small\n  sort Node\n  sort Colour\n  find paint: Node -> Colour\n  goal paint\n".to_owned(),
         ),
         (
             "big.given",
-            format!("puzzle-notation 1\ngiven big\n  Kid = {}\n  Table = red\n", kids.join(", ")),
+            format!("puzzlith 1\ngiven big\n  Kid = {}\n  Table = red\n", kids.join(", ")),
         ),
         (
             "big-to-small.map",
             format!(
-                "puzzle-notation 1\nmap big -> small\n  sort Kid => Node\n    elements {}\n  sort Table => Colour\n    elements red => one\n  find seat => paint\n  drops none\n  adds none\n",
+                "puzzlith 1\nmap big -> small\n  sort Kid => Node\n    elements {}\n  sort Table => Colour\n    elements red => one\n  find seat => paint\n  drops none\n  adds none\n",
                 pairs.join(", ")
             ),
         ),
         (
             "big.lenses",
-            "puzzle-notation 1\nlenses big\n  lens small via big-to-small.map\n".to_owned(),
+            "puzzlith 1\nlenses big\n  lens small via big-to-small.map\n".to_owned(),
         ),
     ];
     for (name, text) in &files {

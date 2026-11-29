@@ -11,4 +11,4 @@ name = "puzzle-suggest"
 path = "main.rs"
 
 [dependencies]
-puzzle-notation = { path = ".." }
+puzzlith = { path = ".." }

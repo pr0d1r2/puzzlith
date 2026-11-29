@@ -1,9 +1,9 @@
 //! Mirror test for `map/deep.rs` (map V5 by a second method, D10, D56).
 
-use puzzle_notation::map::{deep, deep_lines};
-use puzzle_notation::oracle::{Bound, Verdict, truth};
-use puzzle_notation::syntax::ast::{Decl, Formula, Map, Name, Puzzle};
-use puzzle_notation::syntax::{check_puzzle, parse_map, parse_puzzle};
+use puzzlith::map::{deep, deep_lines};
+use puzzlith::oracle::{Bound, Verdict, truth};
+use puzzlith::syntax::ast::{Decl, Formula, Map, Name, Puzzle};
+use puzzlith::syntax::{check_puzzle, parse_map, parse_puzzle};
 
 fn fixture(name: &str) -> String {
     let path = format!("{}/tests/fixtures/party/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -15,7 +15,7 @@ fn n(s: &str) -> Name {
 }
 
 fn puzzle(name: &str, body: &str) -> Puzzle {
-    parse_puzzle("p", &format!("puzzle-notation 1\npuzzle {name}\n{body}"))
+    parse_puzzle("p", &format!("puzzlith 1\npuzzle {name}\n{body}"))
         .unwrap_or_else(|r| panic!("{r:?}"))
 }
 
@@ -58,7 +58,7 @@ fn the_party_lens_holds_on_every_model() {
     );
 }
 
-const MAP: &str = "puzzle-notation 1\nmap a -> b\n  sort K => L\n    elements same\n  given P => Q\n  given w => v\n  rule r => s\n  drops none\n  adds none\n";
+const MAP: &str = "puzzlith 1\nmap a -> b\n  sort K => L\n    elements same\n  given P => Q\n  given w => v\n  rule r => s\n  drops none\n  adds none\n";
 
 #[test]
 fn a_different_rule_shows_its_model() {

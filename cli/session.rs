@@ -1,4 +1,4 @@
-//! `puzzle split` and `puzzle gather`: briefs out, fills back in (lens).
+//! `puzzlith split` and `puzzlith gather`: briefs out, fills back in (lens).
 
 use super::*;
 

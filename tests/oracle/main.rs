@@ -3,9 +3,9 @@
 
 mod fill;
 
-use puzzle_notation::oracle::{self, Bound, Verdict, equivalent, truth};
-use puzzle_notation::syntax::ast::{Decl, Formula};
-use puzzle_notation::syntax::parse_puzzle;
+use puzzlith::oracle::{self, Bound, Verdict, equivalent, truth};
+use puzzlith::syntax::ast::{Decl, Formula};
+use puzzlith::syntax::parse_puzzle;
 
 #[test]
 fn node_names_its_directory() {
@@ -13,11 +13,8 @@ fn node_names_its_directory() {
 }
 
 fn rule(body: &str) -> Formula {
-    let p = parse_puzzle(
-        "p",
-        &format!("puzzle-notation 1\npuzzle p\n  rule r: {body}\n"),
-    )
-    .unwrap_or_else(|r| panic!("{body}: {r:?}"));
+    let p = parse_puzzle("p", &format!("puzzlith 1\npuzzle p\n  rule r: {body}\n"))
+        .unwrap_or_else(|r| panic!("{body}: {r:?}"));
     match p.decls.into_iter().next() {
         Some(Decl::Rule { body, .. }) => body,
         other => panic!("{other:?}"),
