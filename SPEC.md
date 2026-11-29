@@ -68,9 +68,9 @@ self|.|-
 - cmd: `puzzle check --cross <measures-dir>` → every implementation of every measure agrees within declared exactness (D36, D38)
 - cmd: `puzzle show <file.map>` → source & target side by side
 - cmd: `puzzle fmt [--check] <file>` → canonical layout; idempotent (D52)
-- cmd: `puzzle synth <file.puz> --size N --seed S` → `.given` + planted `.fill`, byte-identical per seed (D45, D56)
-- cmd: `puzzle split <file.lenses> <file.given>` → 1 brief dir per lens: lens puzzle + its translated data, ⊥ original (D9)
-- cmd: `puzzle gather [--confirm] [--foreground] <file.lenses> <results-dir>` → `.report` on stdout (D58)
+- cmd: `puzzle synth [--tries <n> --ints <lo>..<hi>] <file.puz> <size> <seed> <out-dir>` → `.given` + planted `.fill`, byte-identical per seed (D45, D56)
+- cmd: `puzzle split <file.lenses> <file.given> <out-dir>` → 1 brief dir per lens: lens puzzle + its translated data, ⊥ original (D9)
+- cmd: `puzzle gather <file.lenses> <file.given> <results-dir>` → `.report` on stdout (D58)
 - cmd: `puzzle extend <file.map>` → extension skeleton from mapping's `adds`, mechanical (D30)
 - exit: `check` · `fmt --check` · `split` · `extend` · `synth` → 0 ok · 1 refused · 2 bad input
 - exit: `check --cross` → 0 agree · 1 disagree | tolerance exceeded · 2 bad input
