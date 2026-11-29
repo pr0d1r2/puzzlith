@@ -58,6 +58,23 @@
       catalog = pkgs: pklith.legacyPackages.${pkgs.stdenv.hostPlatform.system}.catalog;
     in
     {
+      # `nix run github:pr0d1r2/puzzlith -- help`. The gate runs the tests;
+      # the package only builds the binary.
+      packages = forAll (pkgs: {
+        default = pkgs.rustPlatform.buildRustPackage {
+          pname = "puzzlith";
+          version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
+          src = ./.;
+          cargoLock.lockFile = ./Cargo.lock;
+          doCheck = false;
+          meta = {
+            description = "Puzzles, lenses and answers mapped back, checked deterministically";
+            license = pkgs.lib.licenses.mit;
+            mainProgram = "puzzlith";
+          };
+        };
+      });
+
       devShells = forAll (pkgs: {
         # pklith's consumer shell: hk, pkl, git, pklith and the tools its
         # generated nix/pklith.nix names; it points git at .githooks once
