@@ -28,7 +28,7 @@ sib|cli|the puzzle binary: args, files, printing
 ## §I INTERFACES
 
 - cmd: `puzzle-suggest <file.puz> <catalogue-dir>` → ≤3 names of catalogue puzzles, closest first, 1 per line. exit 0 ok; 2 bad args | unreadable | unparsable file. unreadable → `<path>: cannot read it: <reason>`, ⊥ `os error` codes (`.:V14`).
-- embedding: count vector over structure, ⊥ names: sorts; given rels by arity 1,2,≥3; given fns into number | sort | other; finds into sort | number | other; rules, defs, measures, objective, target parts; ∀ binders, ∃ binders, and/or/not, =>/<=>, =/!=, order cmps, arith ops; extends. `extends` base found in catalogue by name → its counts added (chain ≤ 64).
+- embedding: count vector over structure, ⊥ names: sorts; given rels by arity 1,2,≥3; given fns into number | sort | other; finds into sort | number | other; rules, defs, measures, objective, target parts; ∀ binders, ∃ binders, and/or/not, =>/<=>, =/!=, order cmps, arith ops; extends. `extends` base found in catalogue by name → its counts added (chain ≤ 64). weights: what a lens must keep (sorts, given rels, finds, rules, defs & their formulas, extends) ×4; what a lens may drop (given fns, measures, objective, target parts & their formulas) ×1.
 - rank: cosine, compared exactly as dot²·|b|² cross products in u128 ⊥ float; tie → name order. puzzle of same name as input ⊥ listed. catalogue = every `*.puz` in dir, ⊥ recurse.
 - first embedding hand-built, ⊥ learned model; a local model ? replace it behind same rank & output.
 
@@ -38,12 +38,14 @@ V1: output = names only; ⊥ writes mapping | lens file (D33).
 V2: ⊥ core crate reads its output (`.:V1`).
 V3: renaming every sort, element, relation, find, rule & variable ⊥ changes embedding.
 V4: same input & catalogue → same output, byte for byte.
+V5: ∀ catalogue `.map` `a -> b`: some `b` of `a` ranks first for `a`. known lenses = the benchmark.
 
 ## §T TASKS
 
 id|status|task|cites
 T1|x|embedding of puzzle structure & catalogue index|V1,V3
 T2|x|`puzzle-suggest` cmd|V1,V2,V4
+T3|x|kept structure outweighs droppable: every catalogue lens target ranks first|V5
 
 ## §B BUGS
 
