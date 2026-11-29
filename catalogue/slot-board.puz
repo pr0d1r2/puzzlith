@@ -1,0 +1,9 @@
+puzzle-notation 1
+puzzle slot-board
+  sort Slot
+  sort Part
+  given Passes(Slot, Part)
+  given score: Part -> Int
+  find pick: Slot -> Part
+  rule gated: forall s: Slot. Passes(s, pick(s))
+  goal pick

@@ -1,0 +1,3 @@
+puzzle-notation 1
+fill slot-board
+  pick = anchor p1, scissor p3, sink p4, beacon p5

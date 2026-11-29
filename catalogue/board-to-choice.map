@@ -1,0 +1,11 @@
+puzzle-notation 1
+map slot-board -> choice
+  sort Slot => Key
+    elements anchor => k1, scissor => k2, sink => k3, beacon => k4
+  sort Part => Value
+    elements p1 => v1, p2 => v2, p3 => v3, p4 => v4, p5 => v5
+  given Passes => Allowed
+  find pick => choose
+  rule gated => allowed
+  drops score
+  adds none

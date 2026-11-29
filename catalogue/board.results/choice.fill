@@ -1,0 +1,3 @@
+puzzle-notation 1
+fill choice
+  choose = k1 v1, k2 v3, k3 v4, k4 v5

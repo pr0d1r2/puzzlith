@@ -1,0 +1,8 @@
+puzzle-notation 1
+puzzle choice
+  sort Key
+  sort Value
+  given Allowed(Key, Value)
+  find choose: Key -> Value
+  rule allowed: forall k: Key. Allowed(k, choose(k))
+  goal choose

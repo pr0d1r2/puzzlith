@@ -1,0 +1,6 @@
+puzzle-notation 1
+given slot-board
+  Slot = anchor, scissor, sink, beacon
+  Part = p1, p2, p3, p4, p5
+  Passes = (anchor, p1), (anchor, p2), (scissor, p3), (sink, p2), (sink, p4), (beacon, p5)
+  score = p1 3, p2 1, p3 2, p4 5, p5 4

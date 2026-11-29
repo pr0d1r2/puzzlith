@@ -1,0 +1,15 @@
+puzzle-notation 1
+report slot-board
+  lens choice
+    via board-to-choice.map
+    checked slot-board
+    direction exact
+    keeps Slot, Part, Passes, pick, gated
+    drops score
+    adds none
+    answered pick
+    rule gated holds
+    resolved
+  conflicts none
+  dominates none
+  exit 0
