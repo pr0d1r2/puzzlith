@@ -181,7 +181,7 @@ push: Mapping<String, Config.Step> = new {
     check = "command -v cargo >/dev/null 2>&1 || { echo 'cargo-test: cargo is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; cargo test --workspace --all-targets --quiet || { echo 'cargo-test: a test fails (root T5)' >&2; exit 1; }"
   }
   ["tdd-order"] {
-    check = #"command -v pklith >/dev/null 2>&1 || { echo 'tdd-order: pklith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; pklith check --range "$(cat .tdd-base)..HEAD" || { echo 'tdd-order: a commit changed a module file before its mirror test; commit the test first or with it' >&2; exit 1; }"#
+    check = #"command -v git >/dev/null 2>&1 || { echo 'tdd-order: git is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; command -v pklith >/dev/null 2>&1 || { echo 'tdd-order: pklith is not on PATH; re-enter the dev shell. A MISSING TOOL, not a finding.' >&2; exit 1; }; git merge-base --is-ancestor "$(cat .tdd-base)" HEAD && pklith check --range "$(cat .tdd-base)..HEAD" || { echo 'tdd-order: a commit changed a module file before its mirror test, or .tdd-base names a commit outside this history; commit the test first or with it, or set .tdd-base to a commit of HEAD' >&2; exit 1; }"#
   }
   ["fuzz"] {
     glob = List("**/*.rs", "fuzz/Cargo.toml")

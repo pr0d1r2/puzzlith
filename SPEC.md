@@ -153,3 +153,4 @@ T19|x|fold `suggest` into the crate as `puzzlith suggest`: 1 crate to publish|V1
 
 id|date|cause|fix
 B1|2026-11-27|spec said 1 Cargo crate per node (D55). `sherd wave` & `seam` read only `use crate::` edges between module dirs of ONE crate ∴ workspace → 11 nodes, 0 edges, 1 round: wave planning blind. caught scaffolding T1, before any code|§C layout: 1 crate, node = module dir; V12 restated on the `use crate::` graph; split = extract module, then graft
+B2|2026-11-29|`.tdd-base` held `276aa19`, a hash of the twin repo this history was replayed from (same trees, other hashes) ∴ `276aa19..HEAD` = whole history & tdd-order refused T1's doc stubs, made before the mirror rule. caught by full gate before release|`.tdd-base` = `42d67fb`, same commit here; tdd-order refuses a base ⊥ ancestor of HEAD

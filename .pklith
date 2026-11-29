@@ -11,7 +11,7 @@ pklith-check|gate|-|-|pklith check|-|-|a tracked file type has no row in .pklith
 confirm|gate|-|-|pklith confirm|-|-|the gate is incomplete, stale, unrunnable or evaluates to no steps
 no-stash|gate|gnugrep|-|! grep -nE 'stash *= *(true\|"git"\|"patch-file")' hk.pkl|-|-|hk.pkl stashes in a hook; parallel wave worktrees share git stash (paradigm/V15)
 cargo-test|test|cargo|**/*.rs, **/Cargo.toml, Cargo.lock|cargo test --workspace --all-targets --quiet|-|-|a test fails (root T5)
-tdd-order|test|-|-|pklith check --range "$(cat .tdd-base)..HEAD"|-|-|a commit changed a module file before its mirror test; commit the test first or with it
+tdd-order|test|-|-|git merge-base --is-ancestor "$(cat .tdd-base)" HEAD && pklith check --range "$(cat .tdd-base)..HEAD"|-|-|a commit changed a module file before its mirror test, or .tdd-base names a commit outside this history; commit the test first or with it, or set .tdd-base to a commit of HEAD
 coverage|coverage|sherd|**/*.rs, **/Cargo.toml, .coverage|sherd coverage --check|-|-|line coverage fell below the floor in .coverage (root T6)
 cargo-deny|supply|cargo-deny|**/Cargo.toml, **/Cargo.lock, deny.toml|cargo deny --offline --workspace check licenses bans && cargo deny --offline --manifest-path fuzz/Cargo.toml check --config deny.toml licenses bans|-|-|a dependency licence is off the permissive list, or a ban is broken (root V13)
 shellcheck|lint|shellcheck|.githooks/*, .envrc|shellcheck --shell=bash {{files}}|-|-|shell script finding
