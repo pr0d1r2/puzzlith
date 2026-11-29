@@ -28,6 +28,14 @@
         nix-hk.follows = "nix-hk";
       };
     };
+    # Renders and checks .github/workflows from `.actlith` (root §C CI).
+    actlith = {
+      url = "github:pr0d1r2/actlith/v0.2.0";
+      inputs = {
+        nixpkgs-lock.follows = "nixpkgs-lock";
+        nix-hk.follows = "nix-hk";
+      };
+    };
   };
 
   outputs =
@@ -35,6 +43,7 @@
       nixpkgs,
       nix-hk,
       pklith,
+      actlith,
       ...
     }:
     let
@@ -76,6 +85,8 @@
               # Structural search and rewrite with a preview: moves Rust items
               # between files on the syntax tree when a file splits (sherd V50).
               pkgs.ast-grep
+              # CI workflows generated from `.actlith`.
+              actlith.packages.${pkgs.stdenv.hostPlatform.system}.default
               # Scripts; inside the shell the macOS python3 stub breaks.
               pkgs.python3
             ];

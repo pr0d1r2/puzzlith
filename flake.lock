@@ -1,13 +1,229 @@
 {
   "nodes": {
+    "actlith": {
+      "inputs": {
+        "characterminator": "characterminator",
+        "itok": "itok_3",
+        "microlith": "microlith_5",
+        "nix-hk": [
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "nixpkgs-lock"
+        ],
+        "pklith": "pklith",
+        "rekall": "rekall",
+        "sherd": "sherd_3",
+        "xenolith": "xenolith"
+      },
+      "locked": {
+        "lastModified": 1794293474,
+        "narHash": "sha256-Je4TvgPp34m+Qf0v9iAVRoi7lzHx8WQlSRLc675uHKQ=",
+        "owner": "pr0d1r2",
+        "repo": "actlith",
+        "rev": "ed479f9e014a0a93bfb2fc72d18ec00827553d6c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.2.0",
+        "repo": "actlith",
+        "type": "github"
+      }
+    },
+    "characterminator": {
+      "inputs": {
+        "itok": "itok",
+        "microlith": "microlith_2",
+        "nix-hk": [
+          "actlith",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "characterminator",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "nixpkgs-lock"
+        ],
+        "sherd": "sherd"
+      },
+      "locked": {
+        "lastModified": 1791099588,
+        "narHash": "sha256-XI3lTZGzDroNWVrFkL6RbzRTTr04wyhHkgEOOSL1GXM=",
+        "owner": "pr0d1r2",
+        "repo": "characterminator",
+        "rev": "283bc63cbf118036bba18589b48c5eabe9e909b2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.1.1",
+        "repo": "characterminator",
+        "type": "github"
+      }
+    },
     "itok": {
+      "inputs": {
+        "hk": [
+          "actlith",
+          "characterminator",
+          "nix-hk"
+        ],
+        "microlith": "microlith",
+        "nixpkgs": [
+          "actlith",
+          "characterminator",
+          "itok",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "characterminator",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787390756,
+        "narHash": "sha256-sqRCaH/geTFiANjUWoXkbbQnohFCuybCOgohK8gwk+Q=",
+        "owner": "pr0d1r2",
+        "repo": "itok",
+        "rev": "f6b6b7222d1858c1003906c519fdb363b36df2d9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.3.1",
+        "repo": "itok",
+        "type": "github"
+      }
+    },
+    "itok_2": {
+      "inputs": {
+        "hk": [
+          "actlith",
+          "characterminator",
+          "microlith",
+          "nix-hk"
+        ],
+        "microlith": "microlith_3",
+        "nixpkgs": [
+          "actlith",
+          "characterminator",
+          "microlith",
+          "itok",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "characterminator",
+          "microlith",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1788092230,
+        "narHash": "sha256-bKaQ5Ejf3X5ObtxiwDIDHpCbZCkjQ9Ttdr7H1cTkIxs=",
+        "owner": "pr0d1r2",
+        "repo": "itok",
+        "rev": "7bb0cc19947eaf45b97cd4d1787df91fddbdda90",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "repo": "itok",
+        "type": "github"
+      }
+    },
+    "itok_3": {
+      "inputs": {
+        "hk": [
+          "actlith",
+          "nix-hk"
+        ],
+        "microlith": "microlith_4",
+        "nixpkgs": [
+          "actlith",
+          "itok",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792963586,
+        "narHash": "sha256-c/KY9sfIWbPyTFcQGrpPUhWkaRE5UaU4nnDsIMUgVe0=",
+        "owner": "pr0d1r2",
+        "repo": "itok",
+        "rev": "07d97f78d9d20eb0aa9f528e00dfe6f83dea9e1e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.3.2",
+        "repo": "itok",
+        "type": "github"
+      }
+    },
+    "itok_4": {
+      "inputs": {
+        "hk": [
+          "actlith",
+          "pklith",
+          "microlith",
+          "nix-hk"
+        ],
+        "microlith": "microlith_7",
+        "nixpkgs": [
+          "actlith",
+          "pklith",
+          "microlith",
+          "itok",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "pklith",
+          "microlith",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1788092230,
+        "narHash": "sha256-bKaQ5Ejf3X5ObtxiwDIDHpCbZCkjQ9Ttdr7H1cTkIxs=",
+        "owner": "pr0d1r2",
+        "repo": "itok",
+        "rev": "7bb0cc19947eaf45b97cd4d1787df91fddbdda90",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "repo": "itok",
+        "type": "github"
+      }
+    },
+    "itok_5": {
       "inputs": {
         "hk": [
           "pklith",
           "microlith",
           "nix-hk"
         ],
-        "microlith": "microlith_2",
+        "microlith": "microlith_9",
         "nixpkgs": [
           "pklith",
           "microlith",
@@ -37,7 +253,266 @@
     },
     "microlith": {
       "inputs": {
-        "itok": "itok",
+        "nix-hk": [
+          "actlith",
+          "characterminator",
+          "itok",
+          "hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "characterminator",
+          "itok",
+          "microlith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "characterminator",
+          "itok",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1786709569,
+        "narHash": "sha256-KLxL48Qug7X0R9F/bG0MpJTsn/kmQz17CXQN4saLsks=",
+        "owner": "pr0d1r2",
+        "repo": "microlith",
+        "rev": "aa0380ac3b51b8d46bd536de28ea83452f01be90",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.6.1",
+        "repo": "microlith",
+        "type": "github"
+      }
+    },
+    "microlith_2": {
+      "inputs": {
+        "itok": "itok_2",
+        "nix-hk": [
+          "actlith",
+          "characterminator",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "characterminator",
+          "microlith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "characterminator",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1789925744,
+        "narHash": "sha256-uNVVUqzh7Od5UzDhKu5X7R3Xeje/8vmk0zOGbu5SsQE=",
+        "owner": "pr0d1r2",
+        "repo": "microlith",
+        "rev": "58a36c3bc90b76e1f561996b14cf3beaf9a40ed2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.7.3",
+        "repo": "microlith",
+        "type": "github"
+      }
+    },
+    "microlith_3": {
+      "inputs": {
+        "nix-hk": [
+          "actlith",
+          "characterminator",
+          "microlith",
+          "itok",
+          "hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "characterminator",
+          "microlith",
+          "itok",
+          "microlith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "characterminator",
+          "microlith",
+          "itok",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1786709569,
+        "narHash": "sha256-KLxL48Qug7X0R9F/bG0MpJTsn/kmQz17CXQN4saLsks=",
+        "owner": "pr0d1r2",
+        "repo": "microlith",
+        "rev": "aa0380ac3b51b8d46bd536de28ea83452f01be90",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.6.1",
+        "repo": "microlith",
+        "type": "github"
+      }
+    },
+    "microlith_4": {
+      "inputs": {
+        "nix-hk": [
+          "actlith",
+          "itok",
+          "hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "itok",
+          "microlith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "itok",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1786709569,
+        "narHash": "sha256-KLxL48Qug7X0R9F/bG0MpJTsn/kmQz17CXQN4saLsks=",
+        "owner": "pr0d1r2",
+        "repo": "microlith",
+        "rev": "aa0380ac3b51b8d46bd536de28ea83452f01be90",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.6.1",
+        "repo": "microlith",
+        "type": "github"
+      }
+    },
+    "microlith_5": {
+      "inputs": {
+        "nix-hk": [
+          "actlith",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "microlith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792966775,
+        "narHash": "sha256-KQDbP+absFB4dfU+YeWhNKFPb3JFrhJCzrZngiGmq6M=",
+        "owner": "pr0d1r2",
+        "repo": "microlith",
+        "rev": "6e5a9bc7d85a225e7e4b536aa02698523cb7b3d7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.7.5",
+        "repo": "microlith",
+        "type": "github"
+      }
+    },
+    "microlith_6": {
+      "inputs": {
+        "itok": "itok_4",
+        "nix-hk": [
+          "actlith",
+          "pklith",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "pklith",
+          "microlith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "pklith",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1789925744,
+        "narHash": "sha256-uNVVUqzh7Od5UzDhKu5X7R3Xeje/8vmk0zOGbu5SsQE=",
+        "owner": "pr0d1r2",
+        "repo": "microlith",
+        "rev": "58a36c3bc90b76e1f561996b14cf3beaf9a40ed2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.7.3",
+        "repo": "microlith",
+        "type": "github"
+      }
+    },
+    "microlith_7": {
+      "inputs": {
+        "nix-hk": [
+          "actlith",
+          "pklith",
+          "microlith",
+          "itok",
+          "hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "pklith",
+          "microlith",
+          "itok",
+          "microlith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "pklith",
+          "microlith",
+          "itok",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1786709569,
+        "narHash": "sha256-KLxL48Qug7X0R9F/bG0MpJTsn/kmQz17CXQN4saLsks=",
+        "owner": "pr0d1r2",
+        "repo": "microlith",
+        "rev": "aa0380ac3b51b8d46bd536de28ea83452f01be90",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.6.1",
+        "repo": "microlith",
+        "type": "github"
+      }
+    },
+    "microlith_8": {
+      "inputs": {
+        "itok": "itok_5",
         "nix-hk": [
           "pklith",
           "nix-hk"
@@ -68,7 +543,7 @@
         "type": "github"
       }
     },
-    "microlith_2": {
+    "microlith_9": {
       "inputs": {
         "nix-hk": [
           "pklith",
@@ -199,11 +674,51 @@
     "pklith": {
       "inputs": {
         "itok": [
+          "actlith",
           "pklith",
           "microlith",
           "itok"
         ],
-        "microlith": "microlith",
+        "microlith": "microlith_6",
+        "nix-hk": [
+          "actlith",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "pklith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "nixpkgs-lock"
+        ],
+        "sherd": "sherd_2"
+      },
+      "locked": {
+        "lastModified": 1792823894,
+        "narHash": "sha256-ud/BIji9tH36ZEdV6Kxx/Crr8+a33g2uIUof5RDE/2k=",
+        "owner": "pr0d1r2",
+        "repo": "pklith",
+        "rev": "66e0eb93f605499c52ae767166ccaae64e93a559",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "repo": "pklith",
+        "rev": "66e0eb93f605499c52ae767166ccaae64e93a559",
+        "type": "github"
+      }
+    },
+    "pklith_2": {
+      "inputs": {
+        "itok": [
+          "pklith",
+          "microlith",
+          "itok"
+        ],
+        "microlith": "microlith_8",
         "nix-cargo-release": "nix-cargo-release",
         "nix-hk": [
           "nix-hk"
@@ -216,7 +731,7 @@
         "nixpkgs-lock": [
           "nixpkgs-lock"
         ],
-        "sherd": "sherd"
+        "sherd": "sherd_4"
       },
       "locked": {
         "lastModified": 1795776256,
@@ -234,18 +749,165 @@
         "url": "https://github.com/pr0d1r2/pklith"
       }
     },
+    "rekall": {
+      "inputs": {
+        "itok": [
+          "actlith",
+          "itok"
+        ],
+        "microlith": [
+          "actlith",
+          "microlith"
+        ],
+        "nix-hk": [
+          "actlith",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "rekall",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "nixpkgs-lock"
+        ],
+        "sherd": [
+          "actlith",
+          "sherd"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792962659,
+        "narHash": "sha256-AzHQy5chGT0uuAxTzrXVZjIid+bqXhMK5yQWnoiO5Q0=",
+        "owner": "pr0d1r2",
+        "repo": "rekall",
+        "rev": "8d6ec866eec4a9327459b1b0c25deed228bf34ae",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v1.0.0",
+        "repo": "rekall",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
+        "actlith": "actlith",
         "nix-hk": "nix-hk",
         "nixpkgs": [
           "nixpkgs-lock",
           "nixpkgs"
         ],
         "nixpkgs-lock": "nixpkgs-lock",
-        "pklith": "pklith"
+        "pklith": "pklith_2"
       }
     },
     "sherd": {
+      "inputs": {
+        "nix-hk": [
+          "actlith",
+          "characterminator",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "characterminator",
+          "sherd",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "characterminator",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791020948,
+        "narHash": "sha256-eZhxU54+S5GY8UOSzzkEtqB/UIJVkofNw5U1sEBFxVo=",
+        "owner": "pr0d1r2",
+        "repo": "sherd",
+        "rev": "014357299f560b9a467341cd9db023e477347520",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.5.3",
+        "repo": "sherd",
+        "type": "github"
+      }
+    },
+    "sherd_2": {
+      "inputs": {
+        "nix-hk": [
+          "actlith",
+          "pklith",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "pklith",
+          "sherd",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "pklith",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1790009200,
+        "narHash": "sha256-7/jJBzDlzFEKntVNydCvAym8lEMIwj2CT3Gmnl04mmQ=",
+        "owner": "pr0d1r2",
+        "repo": "sherd",
+        "rev": "3aea213095e1c35519f3d438c4f08c8d2b653f95",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.5.1",
+        "repo": "sherd",
+        "type": "github"
+      }
+    },
+    "sherd_3": {
+      "inputs": {
+        "nix-hk": [
+          "actlith",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "sherd",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791090047,
+        "narHash": "sha256-wBaJu8Irb/ZHFKjeCA3kS/3vmYBECVlyTc9EEVHGizA=",
+        "owner": "pr0d1r2",
+        "repo": "sherd",
+        "rev": "479b14c0d042c9b7700bf684c21e0113d0cf706a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.5.4",
+        "repo": "sherd",
+        "type": "github"
+      }
+    },
+    "sherd_4": {
       "inputs": {
         "nix-hk": [
           "pklith",
@@ -274,6 +936,46 @@
         "owner": "pr0d1r2",
         "ref": "v0.5.1",
         "repo": "sherd",
+        "type": "github"
+      }
+    },
+    "xenolith": {
+      "inputs": {
+        "itok": [
+          "actlith",
+          "itok"
+        ],
+        "microlith": [
+          "actlith",
+          "microlith"
+        ],
+        "nix-hk": [
+          "actlith",
+          "nix-hk"
+        ],
+        "nixpkgs": [
+          "actlith",
+          "xenolith",
+          "nixpkgs-lock",
+          "nixpkgs"
+        ],
+        "nixpkgs-lock": [
+          "actlith",
+          "nixpkgs-lock"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792963826,
+        "narHash": "sha256-GAJPFGLxysz03CkddOEyEP79FCqjAnEIJrR+auiraCk=",
+        "owner": "pr0d1r2",
+        "repo": "xenolith",
+        "rev": "1276b1022cf9c44fd2ee083c0a9ff9e4e6f2fad1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pr0d1r2",
+        "ref": "v0.2.0",
+        "repo": "xenolith",
         "type": "github"
       }
     }
