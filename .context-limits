@@ -13,7 +13,7 @@ canon      3800
 cli        4200
 eval       3700
 exact      3900
-lens       4200
+lens       4500
 map        4000
 measure    4800
 oracle     3800
@@ -58,3 +58,7 @@ synth      3700
 # 2026-11-27: cli raised 3800 -> 4200. The clarity audit (owner:
 # "messaging is important") adds the argument-error rules and fill
 # checking: chain 3,8xx.
+
+# 2026-11-29: lens raised 4200 -> 4500. Root gained the slot board (T16)
+# and the scenarios page (T17); every chain carries root, and lens had
+# the least slack: chain 4,220, ceiling ~7% above.
