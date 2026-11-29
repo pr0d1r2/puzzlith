@@ -22,7 +22,7 @@ fn catalogue_reports() -> Vec<(String, String)> {
 #[test]
 fn every_gathered_report_parses_and_is_already_canonical() {
     let reports = catalogue_reports();
-    assert_eq!(reports.len(), 5);
+    assert_eq!(reports.len(), 6);
     for (file, text) in reports {
         let r = parse_report(&file, &text).unwrap_or_else(|e| panic!("{e:?}"));
         assert!(!r.lenses.is_empty(), "{file}");
