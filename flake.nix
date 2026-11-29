@@ -73,6 +73,9 @@
               (catalog pkgs).microlith
               (catalog pkgs).sherd
               (catalog pkgs).itok
+              # Structural search and rewrite with a preview: moves Rust items
+              # between files on the syntax tree when a file splits (sherd V50).
+              pkgs.ast-grep
               # Scripts; inside the shell the macOS python3 stub breaks.
               pkgs.python3
             ];
