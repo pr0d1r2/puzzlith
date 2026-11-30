@@ -173,6 +173,8 @@ cargo install --git https://github.com/pr0d1r2/puzzlith puzzlith
 - [Catalogue scenarios](catalogue/SCENARIOS.md): every shipped lens set,
   run.
 - `puzzlith help`: every command form.
+- [Patent considerations](docs/PATENTS.md): how techniques are screened
+  against patents, and what the screens found.
 - [Contributing](docs/CONTRIBUTING.md), [security](docs/SECURITY.md), the
   [code of conduct](docs/CODE_OF_CONDUCT.md), the
   [changelog](CHANGELOG.md) and the

@@ -7,6 +7,11 @@ version may change the notation or the interface.
 
 ## [Unreleased]
 
+### Added
+
+- `docs/PATENTS.md`: how techniques are screened against patents, and
+  what the screens found.
+
 ## [0.1.0] - 2026-11-29
 
 First release.
