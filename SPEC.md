@@ -107,7 +107,7 @@ R22|robust predicates|float filter, exact only when undecided ∴ precision ladd
 R23|certifying algorithms|answer + witness, simple checker|Mehlhorn, Näher et al., LEDA 1990s
 R24|reproducible sums|binned summation: bit-identical float sums any order. 2013 ∴ patent search first|Demmel & Nguyen, ReproBLAS
 R25|N-version|independent versions fail on same inputs ∴ agreement = evidence ⊥ proof|Knight & Leveson 1986
-R26|D44 sweep|2026-11-29: techniques dated; pre-2006 ⊥ search: canon, eval, map, cli, measure. rest in node §R, lens, syntax, oracle & suggest rerun w/ claims read. ⊥ live claim reads on the code; lens & suggest INCONCLUSIVE. ⊥ FTO opinion|Google Patents, USPTO ppubs
+R26|D44 sweep|2026-11-29: techniques dated; pre-2006 ⊥ search: canon, eval, map, cli, measure. rest in node §R, lens, syntax, oracle & suggest rerun w/ claims read. 2026-11-30 slow rerun read the rest: ⊥ live claim reads on the code. ⊥ FTO opinion|Google Patents, USPTO ppubs
 
 ## §V INVARIANTS
 

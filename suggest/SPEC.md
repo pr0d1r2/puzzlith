@@ -36,7 +36,7 @@ sib|cli|the puzzlith binary: args, files, printing
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, structure counts → similar catalogue puzzle|2026-11-29 rerun: claim 1 read from USPTO PDFs: Adobe US10657574B2 & US11354720B2 (user data, learned matrix), Microsoft US7890439B2 (CP features + learned runtime model + solver params), MathWorks US7664720B1 (GUI, recommends solver), IBM US9547821B1 (CNN), D-Wave US9881256B2, Fujitsu US11132422B2 (runs solver): each ! element ⊥ here ∴ ⊥ reads. candidates from web index only, patent DB query & status blocked ∴ INCONCLUSIVE. count vector + cosine = Salton 1975|Salton 1975; image-ppubs.uspto.gov
+R1|patent search, structure counts → similar catalogue puzzle|2026-11-29/30, Google Patents (5 queries, CPC & priority ≥ 2005-11-29; claims & legal events read) + USPTO PDFs: Microsoft US7890439B2 (CP features + learned runtime model) lapsed 2023, MathWorks US7664720B1 (GUI) lapsed 2022; live: Adobe US10657574B2 & US11354720B2 (user data, learned matrix), IBM US9547821B1 (CNN), D-Wave US8874629B2 (quantum), Fujitsu US11132422B2 (runs solver); pending CN121412643A (clusters, tunes & runs solver), CN122797851A (meta-learning, runs algorithms). each ! element ⊥ here ∴ CLEAR. count vector + cosine = Salton 1975|Salton 1975; patents.google.com
 
 ## §V INVARIANTS
 
