@@ -50,7 +50,7 @@ on puzzlith's code. Each row below links to its full record.
 
 | Technique | Where | Published | Result |
 | --- | --- | --- | --- |
-| Exact float accumulation | [`exact`](../exact/SPEC.md) R2 | 1981 (Kulisch) | Nearby live patents from Huawei, Intel and Arm all claim hardware accumulator circuits. None claims an exact sum in software. |
+| Exact float accumulation | [`exact`](../exact/SPEC.md) R2 | 1981 (Kulisch) | The nearest are Huawei's pending application (allowed, not yet granted) and Arm's live patent. Both claim hardware: a floating-point unit or a storage element of programmable significance. Intel's lapsed in 2025. None claims an exact sum in software. |
 | Binned reproducible summation | [`exact`](../exact/SPEC.md) R1 | 2013 | **Not used.** puzzlith accumulates exactly instead. |
 | SplitMix64 stream | [`synth`](../synth/SPEC.md) R1 | 2014 | The filing on SplitMix itself (US20150095389A1) is abandoned. Oracle's live family needs two or more generators, or salted streams on parallel threads. puzzlith uses one stream. |
 | Counter-keyed SplitMix64 draws | [`oracle`](../oracle/SPEC.md) R1 | 2011 (Random123) | Each live claim read needs an element the code lacks: several generators, a salt, an entropy source, a machine instruction or a cipher. |
