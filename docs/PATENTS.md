@@ -46,7 +46,9 @@ Google Patents' copies and machine translations.
 ## What was found
 
 Screens ran on 2026-11-29 and 2026-11-30. No live or pending claim read
-on puzzlith's code. Each row below links to its full record.
+on puzzlith's code. Each row below links to its full record, and
+[`PATENT-CLAIMS.md`](PATENT-CLAIMS.md) splits every live or pending claim
+1 into its elements against the code.
 
 | Technique | Where | Published | Result |
 | --- | --- | --- | --- |

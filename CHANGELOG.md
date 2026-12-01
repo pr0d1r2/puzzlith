@@ -11,6 +11,8 @@ version may change the notation or the interface.
 
 - `docs/PATENTS.md`: how techniques are screened against patents, and
   what the screens found.
+- `docs/PATENT-CLAIMS.md`: claim 1 of every live or pending patent the
+  screens found, element by element against the code.
 
 ## [0.1.0] - 2026-11-29
 
