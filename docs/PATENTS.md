@@ -49,20 +49,23 @@ searched by hand for the two random-number techniques.
 
 ## What was found
 
-Screens ran on 2026-11-29 and were re-read on 2026-11-30 and 2026-12-01.
-For most hits only independent claim 1 was read (see [Limits](#limits)).
+The first screens ran on 2026-11-29; some of them were web searches only.
+On 2026-11-30 every technique was searched in patent databases and the
+closest claims were read, and on 2026-12-01 further filings were read and
+statuses checked. For most hits only independent claim 1 was read (see
+[Limits](#limits)).
 In the claims read, no live patent or pending application read on
 puzzlith's code. Each row below links to its spec record.
 
 | Technique | Where | Published | Result |
 | --- | --- | --- | --- |
-| Exact float accumulation | [`exact`](../exact/SPEC.md) R2 | 1981 (Kulisch) | The nearest filings claim hardware: a floating-point unit datapath, or a register of programmable significance. None claims an exact sum in software. |
+| Exact float accumulation | [`exact`](../exact/SPEC.md) R2 | 1981 (Kulisch) | The nearest filings claim hardware: a floating-point unit datapath, or a register of programmable significance. No claim read covers an exact sum in software. |
 | Binned reproducible summation | [`exact`](../exact/SPEC.md) R1 | 2013 | **Not used.** puzzlith accumulates exactly instead. |
-| SplitMix64 stream | [`synth`](../synth/SPEC.md) R1 | 2014 | SplitMix's own filing was abandoned. Live claims need two or more generators combined, a pseudorandom salt, parallel threads or a hardware seed generator. puzzlith uses one stream. |
-| Counter-keyed SplitMix64 draws | [`oracle`](../oracle/SPEC.md) R1 | 2011 (Random123) | Each live claim needs an element the code lacks: several generators, a pseudorandom salt, an entropy source, a machine instruction or a cipher. The closest pairs an index with a salt; puzzlith has the index but no salt. |
-| Coverage-guided fuzzing | [`syntax`](../syntax/SPEC.md) R1 | 2013 (AFL) | Each live claim needs something stock libFuzzer lacks. The fuzzer runs only in the test gate and is not part of the published crate. |
-| Checked reformulation, answers mapped back | [`lens`](../lens/SPEC.md) R1 | before 2006, as a combination: see note | The closest US patent lapsed in 2021. Each live or pending claim needs affine masking, quantum hardware, solver containers, a generative-AI loop, an LLM-built knowledge base or swarm co-evolution. |
-| Structure counts and cosine ranking | [`suggest`](../suggest/SPEC.md) R1 | 1975 (Salton) | The closest patent lapsed in 2023. Each live or pending claim needs a learned model, a GUI, user data, a quantum processor, clustering, or tuning and running a solver. |
+| SplitMix64 stream | [`synth`](../synth/SPEC.md) R1 | 2014 | SplitMix's own filing was abandoned. Live claims read need two or more generators combined, a pseudorandom salt, parallel threads or a hardware seed generator. puzzlith uses one stream. |
+| Counter-keyed SplitMix64 draws | [`oracle`](../oracle/SPEC.md) R1 | 2011 (Random123) | Each live claim read needs an element the code lacks: several generators, a pseudorandom salt, an entropy source, a machine instruction or a cipher. The closest pairs an index with a salt; puzzlith has the index but no salt. |
+| Coverage-guided fuzzing | [`syntax`](../syntax/SPEC.md) R1 | 2013 (AFL) | Each live claim read needs something stock libFuzzer lacks. The fuzzer runs only in the test gate and is not part of the published crate. |
+| Checked reformulation, answers mapped back | [`lens`](../lens/SPEC.md) R1 | before 2006, as a combination: see note | The closest US patent lapsed in 2021. Each live or pending claim read needs affine masking, quantum hardware, solver containers, a generative-AI loop, an LLM-built knowledge base or swarm co-evolution. |
+| Structure counts and cosine ranking | [`suggest`](../suggest/SPEC.md) R1 | 1975 (Salton) | The closest patent lapsed in 2023. Each live or pending claim read needs a learned model, a GUI, user data, a quantum processor, clustering, or tuning and running a solver. |
 
 Note: the lens check combines ideas that are each old: abstract
 interpretation (1977), refinement and CEGAR (2000). The combination was
