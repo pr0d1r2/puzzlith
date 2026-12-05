@@ -36,7 +36,7 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, SplitMix64|2026-11-29: Google Patents splittable & pseudorandom, assignee Oracle, inventor Steele; "weyl sequence" & mix ≥2007; web. live: EP3362887B1 / US10922052B2 (prio 2015-10-12), claim 1 ! ≥2 PRNGs combined nonlinearly; US11392350B2 (prio 2019-06-18), salted collection on ≥2 parallel threads. US20150095389A1 (prio 2013, SplitMix itself) ABANDONED. here 1 Weyl stream + 1 mix, 1 thread ∴ ⊥ reads on claims ∴ CLEAR. US claims of US10922052B2 ⊥ read (EP only). ⊥ FTO opinion|Steele, Lea, Flood OOPSLA 2014
+R1|patent search, SplitMix64|2026-11-29, claims re-read 2026-12-01: Google Patents, USPTO, Espacenet. each live claim read ! an element `SplitMix64` lacks: ≥2 generators combined, a pseudorandom salt, parallel threads, a hardware seed generator. SplitMix's own filing abandoned ∴ CLEAR. numbers & claim reads: private record (D44). ⊥ FTO opinion|Steele, Lea, Flood OOPSLA 2014
 
 ## §V INVARIANTS
 

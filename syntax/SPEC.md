@@ -45,7 +45,7 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, coverage-guided fuzzing|2026-11-29, web only: filings exist (e.g. US11620129B1), claims ⊥ read. `cargo-fuzz`/libFuzzer only RUN as a test, ⊥ shipped ∴ LOW, INCONCLUSIVE|Zalewski AFL 2013; libFuzzer 2015
+R1|patent search, coverage-guided fuzzing|2026-11-30: Google Patents, USPTO; claim 1 & status read. each live claim ! what stock libFuzzer lacks: kernel monitoring, source rewriting, dormant-coverage instrumentation, hardware breakpoints, ranked queues, resource feedback, a neural model ∴ CLEAR. fuzz runs in the gate only, ⊥ shipped. numbers & claim reads: private record (D44)|Zalewski AFL 2013; libFuzzer 2015
 
 ## §V INVARIANTS
 
