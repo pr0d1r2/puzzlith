@@ -10,8 +10,7 @@ puzzlith matters commercially to you, get your own opinion.
 
 ## The rule
 
-The root spec holds the rule ([`SPEC.md`](../SPEC.md) §C, decision D44 in
-[`SPEC-PROMPT.md`](../SPEC-PROMPT.md)). A technique, or a combination of
+The root spec holds the rule ([`SPEC.md`](../SPEC.md) §C, decision D44). A technique, or a combination of
 techniques, first published less than 21 years ago needs a dated patent
 search before it ships. The result is recorded in the `§R` table of the
 module that owns the technique.
@@ -49,23 +48,27 @@ searched by hand for the two random-number techniques.
 
 ## What was found
 
-The first screens ran on 2026-11-29; some of them were web searches only.
-On 2026-11-30 every technique was searched in patent databases and the
-closest claims were read, and on 2026-12-01 further filings were read and
-statuses checked. For most hits only independent claim 1 was read (see
-[Limits](#limits)).
+On 2026-11-29 exact float accumulation, SplitMix64 and fuzzing were
+searched in Google Patents, while the lens, oracle and suggest screens
+relied partly or wholly on web searches. On 2026-11-30 those three were
+searched in patent databases and the closest claims read. On 2026-12-01
+every filing the screens named was read again from its patent page, with
+its legal status. For most hits only independent claim 1 was read (see
+[Limits](#limits)). Binned reproducible summation is the exception: it
+was searched on the web only (2026-11-27), stays `INCONCLUSIVE`, and is
+not used.
 In the claims read, no live patent or pending application read on
 puzzlith's code. Each row below links to its spec record.
 
 | Technique | Where | Published | Result |
 | --- | --- | --- | --- |
 | Exact float accumulation | [`exact`](../exact/SPEC.md) R2 | 1981 (Kulisch) | The nearest filings claim hardware: a floating-point unit datapath, or a register of programmable significance. No claim read covers an exact sum in software. |
-| Binned reproducible summation | [`exact`](../exact/SPEC.md) R1 | 2013 | **Not used.** puzzlith accumulates exactly instead. |
-| SplitMix64 stream | [`synth`](../synth/SPEC.md) R1 | 2014 | SplitMix's own filing was abandoned. Live claims read need two or more generators combined, a pseudorandom salt, parallel threads or a hardware seed generator. puzzlith uses one stream. |
-| Counter-keyed SplitMix64 draws | [`oracle`](../oracle/SPEC.md) R1 | 2011 (Random123) | Each live claim read needs an element the code lacks: several generators, a pseudorandom salt, an entropy source, a machine instruction or a cipher. The closest pairs an index with a salt; puzzlith has the index but no salt. |
-| Coverage-guided fuzzing | [`syntax`](../syntax/SPEC.md) R1 | 2013 (AFL) | Each live claim read needs something stock libFuzzer lacks. The fuzzer runs only in the test gate and is not part of the published crate. |
-| Checked reformulation, answers mapped back | [`lens`](../lens/SPEC.md) R1 | before 2006, as a combination: see note | The closest US patent lapsed in 2021. Each live or pending claim read needs affine masking, quantum hardware, solver containers, a generative-AI loop, an LLM-built knowledge base or swarm co-evolution. |
-| Structure counts and cosine ranking | [`suggest`](../suggest/SPEC.md) R1 | 1975 (Salton) | The closest patent lapsed in 2023. Each live or pending claim read needs a learned model, a GUI, user data, a quantum processor, clustering, or tuning and running a solver. |
+| Binned reproducible summation | [`exact`](../exact/SPEC.md) R1 | 2013 | **Not used.** Searched on the web only, so `INCONCLUSIVE`; puzzlith accumulates exactly instead. |
+| SplitMix64 stream | [`synth`](../synth/SPEC.md) R1 | 2014 | SplitMix's own filing was abandoned. Claim 1 of each closest live filing needs two or more generators combined, a pseudorandom salt, parallel threads or a hardware seed generator. puzzlith uses one stream. |
+| Counter-keyed SplitMix64 draws | [`oracle`](../oracle/SPEC.md) R1 | 2011 (Random123) | Claim 1 of each closest live or pending filing needs an element the code lacks: several generators, a pseudorandom salt, an entropy source, a machine instruction or a cipher. The closest pairs an index with a salt; puzzlith has the index but no salt. |
+| Coverage-guided fuzzing | [`syntax`](../syntax/SPEC.md) R1 | 2013 (AFL) | Claim 1 of each closest live filing needs something stock libFuzzer lacks. The fuzzer runs only in the test gate and is not part of the published crate. |
+| Checked reformulation, answers mapped back | [`lens`](../lens/SPEC.md) R1 | before 2006, as a combination: see note | The closest US patent lapsed in 2021. Claim 1 of each closest live or pending filing needs affine masking, quantum hardware, solver containers, a generative-AI loop, an LLM-built knowledge base or swarm co-evolution. |
+| Structure counts and cosine ranking | [`suggest`](../suggest/SPEC.md) R1 | 1975 (Salton) | The closest patent lapsed in 2023. Claim 1 of each closest live or pending filing needs a learned model, a GUI, user data, a quantum processor, clustering, or tuning and running a solver. |
 
 Note: the lens check combines ideas that are each old: abstract
 interpretation (1977), refinement and CEGAR (2000). The combination was

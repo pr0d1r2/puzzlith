@@ -36,7 +36,7 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, SplitMix64|2026-11-29, claims re-read 2026-12-01: Google Patents, USPTO, Espacenet. each live claim read ! an element `SplitMix64` lacks: ≥2 generators combined, a pseudorandom salt, parallel threads, a hardware seed generator. SplitMix's own filing abandoned ∴ CLEAR. numbers & claim reads: private record (D44). ⊥ FTO opinion|Steele, Lea, Flood OOPSLA 2014
+R1|patent search, SplitMix64|2026-11-29, claims re-read 2026-12-01: Google Patents, USPTO, Espacenet. ⊥ pending filing found. claim 1 of each closest live filing read ! an element `SplitMix64` lacks: ≥2 generators combined, a pseudorandom salt, parallel threads, a hardware seed generator. SplitMix's own filing abandoned ∴ CLEAR for claims read. numbers & claim reads: private record (D44). ⊥ FTO opinion|Steele, Lea, Flood OOPSLA 2014
 
 ## §V INVARIANTS
 
