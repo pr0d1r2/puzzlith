@@ -38,7 +38,7 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, checked reformulation w/ answers mapped back|2026-11-30: Google Patents, USPTO; claims & legal events read. nearest US patent lapsed 2021. claim 1 of each closest live or pending filing read ! an element lenses lack: affine masking, quantum hardware, solver containers, a generative-AI loop, an LLM-built knowledge base, swarm co-evolution ∴ CLEAR for claims read. numbers & claim reads: private record (D44)|`.:R13`, `.:R14`
+R1|patent search, checked reformulation w/ answers mapped back|2026-11-30, more claims read 2026-12-01: Google Patents, USPTO; claims & legal events read. combination's first publication: date unknown, parts 1977 & 2000 ∴ screened as recent. nearest US patent lapsed 2021. claim 1 of each closest live or pending filing read ! an element lenses lack: affine masking, quantum hardware, solver containers, a generative-AI loop, an LLM-built knowledge base, swarm co-evolution ∴ CLEAR for claims read. numbers & claim reads: private record (D44)|`.:R13`, `.:R14`
 
 ## §V INVARIANTS
 
