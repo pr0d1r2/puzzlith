@@ -16,9 +16,10 @@ techniques, first published less than 21 years ago needs a dated patent
 search before it ships. The result is recorded in the `§R` table of the
 module that owns the technique.
 
-- **Why 21 years.** A patent lasts 20 years from filing in the US and at the
-  EPO. A US inventor may file up to a year after publishing, hence the
-  extra year. Anything older is either expired or prior art.
+- **Why 21 years.** A patent usually lasts 20 years from filing in the US
+  and at the EPO. A US inventor may file up to a year after publishing,
+  hence the extra year. Anything older is usually expired or prior art,
+  but not always: see [Limits](#limits).
 - **Why combinations.** The base ideas may be decades old, while a later
   patent claims one particular way of putting them together.
 - **What counts as a search.** It must query a patent database (Google
@@ -48,9 +49,10 @@ searched by hand for the two random-number techniques.
 
 ## What was found
 
-Screens ran on 2026-11-29 and were re-read claim by claim on 2026-11-30
-and 2026-12-01. No live patent or pending application read on puzzlith's
-code. Each row below links to its spec record.
+Screens ran on 2026-11-29 and were re-read on 2026-11-30 and 2026-12-01.
+For most hits only independent claim 1 was read (see [Limits](#limits)).
+In the claims read, no live patent or pending application read on
+puzzlith's code. Each row below links to its spec record.
 
 | Technique | Where | Published | Result |
 | --- | --- | --- | --- |
@@ -89,6 +91,12 @@ or when the code gains an element a claim needed.
   most non-US filings were reached only through Google Patents.
 - Only independent claim 1 was read for most hits. Other independent
   claims are usually the system or medium form of the same method.
+- The 21-year cutoff can miss a patent still in force. A US term can run
+  past 20 years by patent term adjustment for office delays (35 U.S.C.
+  154(b)) or term extension, which is mostly for drugs and medical
+  devices (35 U.S.C. 156). The techniques skipped here were first
+  published decades before the cutoff, so it does not change their
+  result.
 
 ## The licence
 
