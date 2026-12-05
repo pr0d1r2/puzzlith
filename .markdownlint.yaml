@@ -1,3 +1,7 @@
 # Spec files keep one statement per line (microlith V3), so a line cap
 # would force the hard wraps mth fmt removes. Pages stay short by review.
 MD013: false
+# Keep a Changelog repeats `### Added` under every version, so a heading
+# may repeat under a different parent; siblings still may not.
+MD024:
+  siblings_only: true

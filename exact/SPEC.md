@@ -38,7 +38,7 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 
 id|topic|finding|src
 R1|patent search, binned reproducible summation|2026-11-27: 3 web searches (inventors Demmel, Ahrens, Hong Diep Nguyen; assignee terms; generic "reproducible floating-point accumulation") found papers & tech reports, ⊥ patent. web search ⊥ queries patent databases ∴ INCONCLUSIVE, ⊥ clear. binned method not used; exact accumulation instead|Demmel & Nguyen ARITH 2013; Ahrens, Demmel, Nguyen TOMS 2020 (doi 10.1145/3389360); UCB/EECS-2015-229
-R2|patent search, exact float accumulation|2026-11-29, D44 sweep: Google Patents "long accumulator" & exact sum, ≥2007 → Huawei US20230092574A1 Kulisch accumulator (prio 2020), Intel US11169776B2 (2019), Arm HPA family US9766857 & kin (prio 2015): all claim hardware circuits w/ anchor. ⊥ claim on software exact sum seen ∴ `repro_sum` CLEAR. ⊥ FTO opinion|Kulisch & Miranker 1981
+R2|patent search, exact float accumulation|2026-11-29, claims re-read 2026-12-01: Google Patents, USPTO. nearest live & pending filings claim hardware: an FPU dot-product datapath, a register of programmable significance; one lapsed 2025. ⊥ claim read covers a software exact sum ∴ `repro_sum` CLEAR for claims read. numbers & claim reads: private record (D44). ⊥ FTO opinion|Kulisch & Miranker 1981
 
 ## §V INVARIANTS
 

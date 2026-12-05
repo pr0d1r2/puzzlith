@@ -40,6 +40,8 @@ refuses, it is working, and its message says what to do.
   `guardrails`, `release`, and so on). The commit-msg hook checks it.
 - A new gate step comes with proof, in its commit body, that it refuses a
   planted violation.
+- A technique, or combination, first published less than 21 years ago
+  needs a dated patent screen first: see [`PATENTS.md`](PATENTS.md).
 - A user-visible change adds a line under `## [Unreleased]` in
   [`CHANGELOG.md`](../CHANGELOG.md).
 
