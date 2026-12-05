@@ -41,7 +41,7 @@ self|.|-
 - core runs on CPU (D31). measures ? any hardware (GPU, matrix units, SIMD), behind declared exactness.
 - notation = own text format (D19). ⊥ JSON/YAML/KDL subset. JSON only on measure process wire (D12).
 - licence: MIT (D44). deps ! permissive: MIT · Apache-2.0 · BSD · ISC · Zlib · Unicode · CC0 · public domain · NCSA · MPL-2.0 unmodified (D44, D54). GPL · LGPL · AGPL · proprietary ⊥: reimpl from paper. `cargo-deny` enforces.
-- patents: technique first published after 2006 → dated patent search in owning node §R BEFORE it ships (D44).
+- patents: technique | combination published < 21 y ago (20 y term + 1 y grace) → dated search in a patent DB (⊥ web only), claims & legal status read, in owning node §R BEFORE it ships (D44). row = date, DBs, verdict; patent numbers & claim reads: private record.
 - built here (D55): every §F node. deps: `proptest`, `cargo-fuzz`/`libfuzzer-sys`, `arbitrary`, big-int (`num-bigint`) if needed. `z3`, `pumpkin-solver` OPTIONAL, behind features, for measures & `--deep` only.
 - ideas from blogs stated anonymously; papers & public repos cited by name (D15, D44).
 - caveman encoding ∀ spec text.
