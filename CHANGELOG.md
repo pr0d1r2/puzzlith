@@ -7,6 +7,16 @@ version may change the notation or the interface.
 
 ## [Unreleased]
 
+### Added
+
+- `docs/PATENTS.md`: how techniques are screened against patents, and
+  what the screens found.
+
+### Changed
+
+- Spec patent rows record the date, databases and verdict, and no longer
+  name patents.
+
 ## [0.1.0] - 2026-11-29
 
 First release.

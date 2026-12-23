@@ -10,16 +10,16 @@
 
 SPEC.md    5000
 canon      3800
-cli        4200
-eval       3700
-exact      3900
+cli        4500
+eval       4000
+exact      4200
 lens       4500
-map        4000
+map        4300
 measure    4800
 oracle     3800
 suggest    4100
 syntax     4500
-synth      3700
+synth      4000
 
 # 2026-11-27: syntax raised 3900 -> 4500. Writing the parser added the
 # lexis, precedence and check rules (syntax §I, V8, V9) the grammar had
@@ -66,3 +66,10 @@ synth      3700
 # 2026-11-29: suggest raised 3700 -> 4100. Folding it into the crate
 # (root T19) states its library call beside the command, and the D44
 # sweep adds its dated patent row: chain 3,719, room for both.
+
+# 2026-11-29: cli raised 4200 -> 4500, eval 3700 -> 4000, exact 3900 ->
+# 4200, map 4000 -> 4300, synth 3700 -> 4000. None of them grew: the root
+# D44 rule gains a rolling cutoff (20 y term + 1 y grace), combinations of
+# techniques, and the evidence a patent row must cite (owner, after the
+# D44 sweep: web search alone is not enough). Root grew 52 tokens and all
+# five sat within 25 tokens of their ceilings.

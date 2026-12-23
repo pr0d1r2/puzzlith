@@ -36,7 +36,7 @@ sib|cli|the puzzlith binary: args, files, printing
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, structure counts → similar catalogue puzzle|2026-11-29, web only: recommender patents (US11354720, US10657574), ⊥ claim on constraint models. count vector + cosine = Salton 1975 ∴ LOW|Salton 1975
+R1|patent search, structure counts → similar catalogue puzzle|2026-11-30, more claims read 2026-12-01: Google Patents, USPTO; claims & legal events read. nearest patent lapsed 2023. claim 1 of each closest live or pending filing read ! an element `suggest` lacks: a learned model, a GUI, user data, a quantum processor, clustering, tuning or running a solver ∴ CLEAR for claims read. numbers & claim reads: private record (D44)|Salton 1975
 
 ## §V INVARIANTS
 

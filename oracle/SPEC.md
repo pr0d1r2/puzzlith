@@ -38,7 +38,7 @@ sib|suggest|optional lens-suggestion companion, `puzzlith suggest`
 ## §R RESEARCH
 
 id|topic|finding|src
-R1|patent search, SplitMix64 draws|2026-11-29: numbered models hashed w/ SplitMix64 finaliser: same search as `synth:R1` ∴ CLEAR. counter-based RNG (Random123): web only, ⊥ patent found|Salmon et al. SC 2011
+R1|patent search, counter-keyed SplitMix64 draws|2026-11-30, claims re-read 2026-12-01: Google Patents, USPTO, Espacenet. claim 1 of each closest live or pending filing read ! an element `draw` lacks: ≥2 generators, a pseudorandom salt, a true-random source, a machine instruction, a cipher, a rendering hash map. closest: index-keyed generators + a pseudorandom salt; `draw` has the index, ⊥ salt. adding a salt ! new search ∴ CLEAR for claims read. numbers & claim reads: private record (D44)|Salmon et al. SC 2011
 
 ## §V INVARIANTS
 

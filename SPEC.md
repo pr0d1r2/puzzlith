@@ -41,7 +41,7 @@ self|.|-
 - core runs on CPU (D31). measures ? any hardware (GPU, matrix units, SIMD), behind declared exactness.
 - notation = own text format (D19). ⊥ JSON/YAML/KDL subset. JSON only on measure process wire (D12).
 - licence: MIT (D44). deps ! permissive: MIT · Apache-2.0 · BSD · ISC · Zlib · Unicode · CC0 · public domain · NCSA · MPL-2.0 unmodified (D44, D54). GPL · LGPL · AGPL · proprietary ⊥: reimpl from paper. `cargo-deny` enforces.
-- patents: technique first published after 2006 → dated patent search in owning node §R BEFORE it ships (D44).
+- patents: technique | combination published < 21 y ago (20 y term + 1 y grace) → dated search in a patent DB (⊥ web only), claims & legal status read, in owning node §R BEFORE it ships (D44). row = date, DBs, verdict; patent numbers & claim reads: private record.
 - built here (D55): every §F node. deps: `proptest`, `cargo-fuzz`/`libfuzzer-sys`, `arbitrary`, big-int (`num-bigint`) if needed. `z3`, `pumpkin-solver` OPTIONAL, behind features, for measures & `--deep` only.
 - ideas from blogs stated anonymously; papers & public repos cited by name (D15, D44).
 - caveman encoding ∀ spec text.
@@ -107,7 +107,7 @@ R22|robust predicates|float filter, exact only when undecided ∴ precision ladd
 R23|certifying algorithms|answer + witness, simple checker|Mehlhorn, Näher et al., LEDA 1990s
 R24|reproducible sums|binned summation: bit-identical float sums any order. 2013 ∴ patent search first|Demmel & Nguyen, ReproBLAS
 R25|N-version|independent versions fail on same inputs ∴ agreement = evidence ⊥ proof|Knight & Leveson 1986
-R26|D44 sweep|2026-11-29: every node's techniques dated. pre-2006 ∴ ⊥ search: canon, eval, map, cli, measure. searched: exact, synth, oracle, syntax, lens, suggest (their §R). ⊥ live patent found that reads on the code; lens, syntax & suggest rows web only ∴ INCONCLUSIVE. ⊥ FTO opinion|Google Patents, web
+R26|D44 sweep|2026-11-29: techniques dated; pre-2006 ⊥ search: canon, eval, map, cli, measure. rest in node §R. 2026-11-30..12-01 claims read: ⊥ live claim reads on the code. ⊥ FTO opinion|Google Patents, USPTO, Espacenet
 
 ## §V INVARIANTS
 
